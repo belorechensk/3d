@@ -6,3 +6,29 @@ for(const id of ['53426046','53426060','wm-1042609','wm-3701218'])assert.equal(p
 assert(read('src/blocks/skazka-univermag.js').includes('полукруглое крыльцо 3701218'));
 assert(read('docs/sources/univermag-review-2010-2013.md').includes('CC BY-SA 3.0'));
 console.log('PASS: corroborating 2010/2013 department store views, entry and capitals');
+// Execute the actual building block with real THREE and terrain. Extract the
+// bounded model section, excluding unrelated street-scene side effects.
+import * as THREE from '../vendor/three/build/three.module.js';
+globalThis.matchMedia=()=>({matches:false});globalThis.location={search:''};
+const {H}=await import('../src/core/height.js');
+const source=read('src/blocks/skazka-univermag.js');
+const pre=source.slice(source.indexOf('{const Q=Math.PI/2;')+1,source.indexOf(' /* --- «Сказка»'));
+const block=source.slice(source.indexOf('{const J=[-332.2,-437.9]'),source.indexOf('  {{const BQ=(s,v)'));
+const LM=new THREE.Group();
+const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,...o});
+const GM=(c,e,k)=>M(c,{emissive:e,emissiveIntensity:0});
+const canvasTex=(draw,w,h)=>{const gradient={addColorStop(){}};const ctx=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},{get:(o,k)=>k in o?o[k]:()=>{}});draw(ctx,w,h);return new THREE.Texture({width:w,height:h})};
+new Function('THREE','H','M','GM','canvasTex','LM',pre+block+'}')(THREE,H,M,GM,canvasTex,LM);
+const model=LM.getObjectByName('univermag-lenina-78');
+assert(model,'department-store group not attached');
+const materials=new Set();let measured=0;
+model.traverse(o=>{if(!o.isMesh)return;materials.add(o.material);
+ if(o.material.bumpMap===o.material.map&&o.material.map){const uv=o.geometry.attributes.uv;
+  assert(uv&&uv.count===o.geometry.attributes.position.count&&uv.array.every(Number.isFinite));
+  measured+=uv.count;
+ }});
+assert(measured>100,'missing metric UV for plaster/roof');
+assert([...materials].some(m=>m.color.getHexString()==='a3a8ac'&&m.map),'grey cornice material missing');
+const bounds=new THREE.Box3().setFromObject(model);
+assert(bounds.min.x>-346&&bounds.max.x<-280&&bounds.min.z>-475&&bounds.max.z<-380);
+console.log('PASS: model geometry, textured cornice and metric UV');
