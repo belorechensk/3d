@@ -73,7 +73,7 @@ const PHOTO_REFS=[
   "id": "53426046",
   "provider": "Wikimedia Commons",
   "group": "Центральная площадь",
-  "title": "Красная: фасады и перспектива улицы",
+  "title": "Ленина: фасады и перспектива от Красной",
   "date": "09.09.2010",
   "author": "Victor Belousov",
   "lat": 44.76501,

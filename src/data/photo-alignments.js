@@ -1,6 +1,7 @@
 // Independent holdout landmarks: share within 2% image width, not a GPS
 // probability. The fitted landmarks are excluded from this score. Unknown ≠ 0.
 const ALIGNMENTS={
+ 'wm-3701210':{percent:100,within:6,checks:6,checkRms:13.0,tolerance:20.5,note:'Шесть отложенных точек по карнизу, поясам этажей и дуге эркера; EXIF даёт фокусное, не направление/GPS. Исторические вывески отличаются.'},
  '64664547':{percent:100,within:2,checks:2,checkRms:10.7,tolerance:20.5},
  '63488873':{percent:50,within:2,checks:4,checkRms:18.6,tolerance:20.5},
  'wm-3548067':{percent:100,within:5,checks:5,checkRms:6.8,tolerance:20.5,note:'Пять отложенных точек после обновления арки; геометрия построена по тому же фото, не доказательство GPS.'},

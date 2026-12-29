@@ -12,8 +12,8 @@ const text=[],LM=new THREE.Group();
 globalThis.__elnaTest={
   THREE,LM,
   canvasTex(draw,w,h){
-    const ctx=new Proxy({fillText:s=>text.push(s)},{get:(o,k)=>k in o?o[k]:()=>{}});
-    draw(ctx,w,h);return new THREE.Texture();
+    const ctx=new Proxy({fillText:s=>text.push(s),createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>k in o?o[k]:()=>{}});
+    draw(ctx,w,h);return new THREE.Texture({width:w,height:h});
   },
   M:(c,o)=>new THREE.MeshStandardMaterial({color:c,...o})
 };
@@ -49,6 +49,9 @@ model.traverse(o=>{
 });
 assert(vertices>3000&&vertices<50000,'unexpected model complexity');
 assert.equal(text.join(''),'КРИСТАЛЛ');
+assert(model.children.filter(m=>m.material.map).length>=5,'procedural glass/roof/panel/trim/sign materials');
+assert(model.children.some(m=>m.material.bumpMap),'roof relief');
+assert(model.children.filter(m=>m.material.map).every(m=>m.material.map.image.width<=1024&&m.material.map.image.height<=512));
 assert(bounds.min.x>-308&&bounds.max.x<-269&&bounds.min.z>-623&&bounds.max.z<-583,'out of DB 427 area');
 assert(Math.abs(bounds.max.y-top)<.1,'fronton height drift');
 LM.remove(model);

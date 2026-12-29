@@ -12,7 +12,7 @@ const text=[],LM=new THREE.Group();
 globalThis.__elnaTest={
   THREE,LM,
   canvasTex(draw,w,h){
-    const ctx=new Proxy({fillText:s=>text.push(s)},{get:(o,k)=>k in o?o[k]:()=>{}});
+    const ctx=new Proxy({fillText:s=>text.push(s),createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>k in o?o[k]:()=>{}});
     draw(ctx,w,h);return new THREE.Texture();
   },
   M:(c,o)=>new THREE.MeshStandardMaterial({color:c,...o})
@@ -47,6 +47,9 @@ model.traverse(o=>{
   assert.equal(a.position.count,a.normal.count);assert.equal(a.position.count,a.uv.count);
   vertices+=a.position.count;
 });
+assert(model.children.filter(o=>o.material.map).length>=5,'missing authored material maps');
+assert(model.children.some(o=>o.material.bumpMap&&o.material.bumpScale>0),'roof/wall relief lost');
+assert(model.children.some(o=>o.material.map&&o.geometry.attributes.uv.array.some(v=>v>2)),'meter-scale texture repeats lost');
 assert(vertices>3000&&vertices<40000,'unexpected model complexity');
 assert.equal(text.join(''),'ЭЛЬНА');
 assert(bounds.min.x>-344&&bounds.max.x<-286&&bounds.min.z>-575&&bounds.max.z<-526,'out of DB 427 area');

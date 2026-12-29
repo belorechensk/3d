@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const {PHOTO_REFS}=await import('../src/data/photo-refs.js');
+const {PHOTO_CALIBRATIONS}=await import('../src/data/photo-calibrations.js');
+const {photoAlignment}=await import('../src/data/photo-alignments.js');
+const red=PHOTO_REFS.find(f=>f.id==='53426046'),c=PHOTO_CALIBRATIONS[red.id];
+assert(red.title.startsWith('Ленина:')&&red.lat===44.76501&&red.lon===39.867958&&red.heading===null);
+assert(!c.marker&&!c.camera&&c.heading>135&&c.heading<150);
+const v=JSON.parse(readFileSync(new URL('../docs/sources/kosmos-alignment-2026-12-29.json',import.meta.url),'utf8'))[0],k=PHOTO_CALIBRATIONS[v.id],a=photoAlignment(v.id);
+assert.deepEqual(k.marker,v.camera);assert.equal(k.heading,v.heading);assert.equal(k.fov,v.fov);
+assert.equal(a.checks,6);assert.equal(a.within,6);assert.equal(a.checkRms,v.fitted.checkRms);
+assert.equal(v.fitted.points.filter(p=>p.role==='check').length,6);
+assert.equal(v.fitted.points.filter(p=>p.role==='fit').length,6);
+assert(v.fitted.fitRms<v.initial.fitRms&&v.fitted.checkRms<v.initial.checkRms);
+console.log('PASS: Lenina direction and fixed photo marker, Kosmos measured holdout controls');

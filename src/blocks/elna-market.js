@@ -31,30 +31,56 @@ export function elnaMarket({P,top}) {
   const dMain=depths.reduce((s,d)=>s+d,0)/depths.length,
     wingX=Math.min(...local.filter(p=>p[1]>D-1).map(p=>p[0]));
   const W=(x,d)=>[a[0]+u[0]*x+n[0]*d,a[1]+u[1]*x+n[1]*d];
-  const wall=M('#dddeda',{roughness:.86}), stone=M('#bebfba',{roughness:.88,side:THREE.DoubleSide}),
+  // Авторские карты материалов по наблюдаемым признакам 2010: серые
+  // оштукатуренные стены, сетка светлых панелей башни, синие стекло и профлист.
+  // Привязка UV в метрах, без пикселей архивной фотографии.
+  const rng=(seed)=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+  const grain=(c,w,h,base,seed)=>{const r=rng(seed);c.fillStyle=base;c.fillRect(0,0,w,h);
+    for(let i=0;i<3200;i++){c.fillStyle=i%2?'rgba(110,105,100,.055)':'rgba(250,250,246,.085)';c.fillRect(r()*w,r()*h,1+r()*2,1+r()*3)}};
+  const plaster=canvasTex((c,w,h)=>grain(c,w,h,'#d3d2ce',427),256,256);
+  const panels=canvasTex((c,w,h)=>{grain(c,w,h,'#e4e5e5',82);
+    const r=rng(821);for(let j=0;j<2;j++)for(let i=0;i<2;i++){const d=Math.floor(r()*12)-6;
+      c.fillStyle='rgba('+(d>0?'255,255,255':'90,90,92')+','+Math.abs(d)/90+')';
+      c.fillRect(i*w/2+1,j*h/2+1,w/2-2,h/2-2)}
+    c.fillStyle='#939b9e';for(const x of [0,w/2])c.fillRect(x,0,2,h);
+    for(const y of [0,h/2])c.fillRect(0,y,w,2);
+    c.fillStyle='#eff0ed';for(const x of [2,w/2+2])c.fillRect(x,0,1,h);
+    for(const y of [2,h/2+2])c.fillRect(0,y,w,1);
+  },256,256);
+  const glassTex=canvasTex((c,w,h)=>{const gr=c.createLinearGradient(0,0,w*.6,h);
+    gr.addColorStop(0,'#6a9ebd');gr.addColorStop(.23,'#477ea8');gr.addColorStop(.56,'#315b81');
+    gr.addColorStop(.8,'#52748e');gr.addColorStop(1,'#274e6c');c.fillStyle=gr;c.fillRect(0,0,w,h);
+    const r=rng(717);for(let i=0;i<24;i++){c.fillStyle=i%2?'rgba(203,225,237,.05)':'rgba(18,48,75,.08)';
+      c.fillRect(r()*w,r()*h,w*(.12+r()*.25),1+r()*h*.035)}
+  },128,256,true,false);
+  const roofTexture=canvasTex((c,w,h)=>{c.fillStyle='#285baa';c.fillRect(0,0,w,h);
+    for(let x=0;x<w;x+=16){const gr=c.createLinearGradient(x,0,x+16,0);
+      gr.addColorStop(0,'#173f83');gr.addColorStop(.25,'#2454a1');gr.addColorStop(.45,'#4278ba');gr.addColorStop(.65,'#3164ad');gr.addColorStop(1,'#23529a');
+      c.fillStyle=gr;c.fillRect(x,0,16,h)}
+    c.fillStyle='rgba(12,35,78,.24)';for(let y=0;y<h;y+=64)c.fillRect(0,y,w,2);
+  },256,256);
+  const wall=M('#fff',{map:plaster,bumpMap:plaster,bumpScale:.012,roughness:.88}), stone=M('#bebfba',{roughness:.88,side:THREE.DoubleSide}),
     trim=M('#efeee7',{roughness:.74}), plinth=M('#333637',{roughness:.91}),
-    white=M('#e6e8e8',{roughness:.65}), frames=M('#d8dce0',{roughness:.6}),
-    panelJoint=M('#b5bdbf',{roughness:.8}), dark=M('#3c505b',{roughness:.42,metalness:.18}),
-    glass=M('#4b708b',{roughness:.29,metalness:.28}), door=M('#435b69',{roughness:.38}),
+    white=M('#fff',{map:panels,roughness:.72}), frames=M('#d8dce0',{roughness:.6}),
+    dark=M('#b0b0b0',{map:glassTex,roughness:.42,metalness:.12}),
+    glass=M('#fff',{map:glassTex,roughness:.29,metalness:.18}), door=M('#435b69',{roughness:.38}),
     blue=M('#2469b2',{roughness:.72,metalness:.08}), ac=M('#c7c8c1',{roughness:.82}),
-    grille=M('#737a7c',{roughness:.88});
-  const roofTexture=canvasTex((c,w,h)=>{
-    c.fillStyle='#fff';c.fillRect(0,0,w,h);
-    c.strokeStyle='#aab5c0';c.lineWidth=2;
-    for(let x=0;x<w;x+=16){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}
-    c.strokeStyle='#c5cbd1';c.lineWidth=1.5;
-    for(let y=0;y<h;y+=16){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}
-  },128,128,true,true);
-  const roof=M('#2355a2',{map:roofTexture,roughness:.74,metalness:.06,side:THREE.DoubleSide});
+    grille=M('#737a7c',{roughness:.88}),
+    roof=M('#fff',{map:roofTexture,bumpMap:roofTexture,bumpScale:.012,roughness:.7,metalness:.12,side:THREE.DoubleSide});
   const box=(w,h,d,m,x,y,z,ry=0)=>{
-    const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.y=ry;g.add(o);return o;
+    const geom=new THREE.BoxGeometry(w,h,d);
+    // BoxGeometry UV разворачивается по каждой грани, а не растягивается на 52 м.
+    if(m===wall||m===white){const uv=geom.attributes.uv,normal=geom.attributes.normal,tile=m===white?2.5:2;
+      for(let i=0;i<uv.count;i++){const xface=Math.abs(normal.getX(i))>.5,yface=Math.abs(normal.getY(i))>.5;
+        uv.setXY(i,uv.getX(i)*(xface?d:w)/tile,uv.getY(i)*(yface?d:h)/tile)}}
+    const o=new THREE.Mesh(geom,m);o.position.set(x,y,z);o.rotation.y=ry;g.add(o);return o;
   };
   const boxLocal=(w,h,d,m,x,y,v,ry=front.ry)=>{const p=W(x,v);return box(w,h,d,m,p[0],y,p[1],ry)};
   const planeLocal=(w,h,m,x,y,v)=>{
     const p=W(x,v),o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(p[0],y,p[1]);o.rotation.y=front.ry;g.add(o);return o;
   };
   const quad=(v,m)=>{
-    const idx=v.length===3?[0,1,2]:[0,1,2,0,2,3],pts=idx.flatMap(i=>v[i]),uv=idx.flatMap(i=>[dot([v[i][0],v[i][2]],u)/4,(v[i][1]+dot([v[i][0],v[i][2]],n))/4]);
+    const idx=v.length===3?[0,1,2]:[0,1,2,0,2,3],pts=idx.flatMap(i=>v[i]),uv=idx.flatMap(i=>[dot([v[i][0],v[i][2]],u)/(m===roof?3.2:4),(v[i][1]+dot([v[i][0],v[i][2]],n))/(m===roof?4.8:4)]);
     g.add(new THREE.Mesh(geoFrom(pts,uv),m));
   };
   const v=(x,d,y)=>{const p=W(x,d);return[p[0],y,p[1]]};
@@ -103,15 +129,7 @@ export function elnaMarket({P,top}) {
   boxLocal(3.65,glassH,.06,glass,glassX,(glassLo+glassHi)/2,-.065);
   for(let i=0;i<=4;i++)boxLocal(.055,glassH,.08,frames,glassX-1.825+3.65*i/4,(glassLo+glassHi)/2,-.103);
   for(let i=0;i<=7;i++)boxLocal(3.65,.055,.08,frames,glassX,glassLo+glassH*i/7,-.105);
-  // Швы панельной облицовки вне стеклянной секции.
-  for(let x=L-tw+1.2;x<L-.4;x+=1.2){
-    boxLocal(.026,glassLo-low,.035,panelJoint,x,(glassLo+low)/2,-.077);
-    boxLocal(.026,th-glassHi,.035,panelJoint,x,(th+glassHi)/2,-.077);
-  }
-  for(let y=low+1.25;y<th-.2;y+=1.25){
-    if(y>glassLo&&y<glassHi)continue;
-    boxLocal(tw-.15,.025,.035,panelJoint,tx,y,-.075);
-  }
+  // Сетка панельных швов находится в тайловой карте всей башни, включая боковые грани.
 
   // Нижние два этажа: светлые простенки, белые рамки, входы и синяя полоса.
   // Вывеска — обычный текст, не копия логотипа или остальных арендаторов.
