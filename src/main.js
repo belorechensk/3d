@@ -113,6 +113,8 @@ import './blocks/photo-fit/pwm3548078.js';
 import './blocks/photo-fit/p53426156.js';
 import './blocks/photo-fit/p53426006.js';
 import './blocks/photo-fit/pwm159649.js';
+import './blocks/photo-fit/mira-frames.js';
+import './blocks/photo-fit/mira-frames-north.js';
 import './vegetation/tree-places.js';
 import './vegetation/tree-dedupe.js';
 import './vegetation/maples.js';

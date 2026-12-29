@@ -6,6 +6,7 @@ import {scene} from '../core/scene.js';
 import {canvasTex} from '../core/textures.js';
 import {drapedPoly,geoFrom,mkB} from '../core/draping.js';
 import {tileTex} from '../core/surfaces.js';
+import {asfGrain} from '../roads/asphalt.js';
 import {roadMat} from '../roads/streets.js';
 import {foot,tri} from '../buildings/common.js';
 
@@ -76,26 +77,38 @@ const pane=(a,b,h0,h1,y)=>{const Bg=[pt(a[0],y+h0,a[1]),pt(b[0],y+h0,b[1]),pt(b[
 // у перекрёстка настоящая ось Мира на ~2 м западнее прямой s/o: всё западное у бордюра сдвинуто
 const WEST=1.9;
 const busSign=(g,w,h)=>{g.fillStyle='#1557b0';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.fillRect(14,30,100,132);g.fillStyle='#111';g.fillRect(28,66,72,52);g.fillStyle='#fff';g.fillRect(36,76,24,20);g.fillRect(68,76,24,20);g.fillStyle='#111';g.fillRect(34,118,16,16);g.fillRect(78,118,16,16)};
-function stop(s,d,signS,k=0){const F=10.45*d+k,R=12.2*d+k,y=Y(s,11.3*d+k),white='#e2e6e6';
+function stop(s,d,signS,k=0,ht=2.75){const F=10.45*d+k,R=12.2*d+k,y=Y(s,11.3*d+k),white='#e2e6e6';
+ const t=y+ht-2.75;// верх павильона поднимается вместе с ht
  ground(s-5,s+5,6.75*d+k,12.5*d+k,.222,'#8f8d88',tileTex);
- for(const a of[s-2.5,s+2.5])for(const o of[F,R])box(a-.12,a+.12,o-.12,o+.12,y,y+2.75,white);
- for(const o of[F,R])box(s-2.62,s+2.62,o-.13,o+.13,y+2.45,y+2.72,white);for(const a of[s-2.5,s+2.5])box(a-.13,a+.13,Math.min(F,R),Math.max(F,R),y+2.45,y+2.72,white);
- box(s-2.7,s+2.7,Math.min(F,R)-.2,Math.max(F,R)+.2,y+2.72,y+3.05,'#17191c');
+ for(const a of[s-2.5,s+2.5])for(const o of[F,R])box(a-.12,a+.12,o-.12,o+.12,y,t+2.75,white);
+ for(const o of[F,R])box(s-2.62,s+2.62,o-.13,o+.13,t+2.45,t+2.72,white);for(const a of[s-2.5,s+2.5])box(a-.13,a+.13,Math.min(F,R),Math.max(F,R),t+2.45,t+2.72,white);
+ box(s-2.7,s+2.7,Math.min(F,R)-.2,Math.max(F,R)+.2,t+2.72,t+3.05,'#17191c');
  pane([s-2.4,R],[s+2.4,R],.35,2.35,y);for(const a of[s-2.5,s+2.5])pane([a,R],[a,R-d*1.2],.35,2.35,y);
  for(const a of[s-.8,s+.8])box(a-.04,a+.04,R-.04,R+.04,y,y+2.45,'#6d747a');
  box(s-2,s+2,R-d*.75-.22,R-d*.75+.22,y+.45,y+.52,'#5d4230');for(const a of[s-1.8,s+1.8])box(a-.05,a+.05,R-d*.75-.18,R-d*.75+.18,y,y+.45,'#24262a');
  plate(s-1.6,R-d*.08,1.55,.55,.75,0,(g,w,h)=>{g.fillStyle='#d9c92e';g.fillRect(0,0,w,h);g.fillStyle='#333';for(let i=0;i<6;i++)g.fillRect(14,30+i*24,100-i%2*30,8)});
  post(signS,7.3*d+k,2.9,.045,'#d8dad6');post(signS,7.3*d+k,.8,.05,'#1c1d20');plate(signS,7.3*d+k,3.25,.7,1.05,Math.PI/2,busSign);
  for(const a of[s-2.5,s+2.5])block(a-.12,a+.12,F-.12,F+.12,y+2.75);block(s-2.5,s+2.5,R-.08,R+.08,y+2.5)}
-stop(128,1,123.8,WEST);// западная, за перекрёстком (снимки 174 и 468); дальше z≈478 модель кончается, поэтому прижата к перекрёстку
+stop(142,1,137,WEST,3.4);// западная, за перекрёстком (снимки 174 и 468)
 stop(58,-1,61.5);// восточная, встречная (снимок 188, вдали слева)
 // рекламный щит у западной остановки
-for(const s of[123.6,125])post(s,11.4+WEST,2.5,.05,'#8b9298');
-plate(124.3,11.4+WEST,1.65,1.5,1.7,0,(g,w,h)=>{g.fillStyle='#14181c';g.fillRect(0,0,w,h);g.fillStyle='#2b6cb0';g.fillRect(0,0,w,28);g.fillStyle='#9ccc3c';g.beginPath();g.arc(20,46,9,0,7);g.fill();g.fillStyle='#e8e8e8';for(const y of[44,66,80,128])g.fillRect(36,y,76,6);g.font='800 34px Arial';g.textAlign='center';g.fillText('ГАГАРИНА',w/2,170,w-8)});
+for(const s of[136.1,137.5])post(s,11.4+WEST,2.5,.05,'#8b9298');
+plate(136.8,11.4+WEST,1.65,1.5,1.7,0,(g,w,h)=>{g.fillStyle='#14181c';g.fillRect(0,0,w,h);g.fillStyle='#2b6cb0';g.fillRect(0,0,w,28);g.fillStyle='#9ccc3c';g.beginPath();g.arc(20,46,9,0,7);g.fill();g.fillStyle='#e8e8e8';for(const y of[44,66,80,128])g.fillRect(36,y,76,6);g.font='800 34px Arial';g.textAlign='center';g.fillText('ГАГАРИНА',w/2,170,w-8)});
 // синяя колонка у юго-западного угла
 post(122,15.5,1.1,.09,'#2a62a8');
 // бордюры с чёрно-белой покраской: у западной остановки и на восточной стороне перед перекрёстком
-for(const[s0,s1,o]of[[123,130,6.68+WEST],[68,86,-6.68]])for(let s=s0,i=0;s<s1;s+=1,i++)at(s,s+1,o-.1,o+.1,-.05,.27,i%2?'#1d1e20':'#e4e3dd');
+for(const[s0,s1,o]of[[123,156,6.68+WEST],[68,86,-6.68]])for(let s=s0,i=0;s<s1;s+=1,i++)at(s,s+1,o-.1,o+.1,-.05,.27,i%2?'#1d1e20':'#e4e3dd');
+
+/* ---------- Мира за перекрёстком с 40 лет ВЛКСМ (снимки 468 и 174) ---------- */
+// проезжая часть обрывалась сразу за переходом (s 130): продолжение, разметка, тротуар остановки
+{const Bg=mkB();drapedPoly([W(129,-4.4),W(235,-4.4),W(235,8.62),W(129,8.62)],.1,4,4,Bg);const m=new THREE.Mesh(geoFrom(Bg.p,Bg.u),roadMat('#4a4c4f',asfGrain,1,.92,1));m.receiveShadow=true;scene.add(m)}
+for(let s=133;s<232;s+=8)at(s,s+3,2.03,2.17,.09,.115,'#dddbd3');
+ground(123,137,8.6,12.5,.222,'#8f8d88',tileTex);
+// опиленные стволы по обеим сторонам
+for(const[s,o]of[[136,-7.2],[143,-7.6],[149,-7],[157,-7.5],[164,-7.1],[172,-7.8],[181,-7.2],[190,-7.6],[154,10.4],[161,10.9],[168,10.2],[177,11],[186,10.5],[196,10.8]]){const y=Y(s,o),h=3.6+(s%5)*.25;beam([s,y-.1,o],[s,y+h,o],.2,'#3f3933');at(s-.22,s+.22,o-.22,o+.22,0,1.1,'#d9d6cc');
+ for(const[ds,dy,dz]of[[-.8,1.4,-.3],[.6,1.7,.4],[.1,2,-.5],[-.3,1.1,.7]])beam([s,y+h-.3,o],[s+ds,y+h+dy,o+dz],.05,'#4a4038')}
+// деревянная опора с фонарём за остановкой
+{const s=150.6,o=11,y=Y(s,o);beam([s,y-.2,o],[s,y+8.4,o],.12,'#4e453b');beam([s,y+8.4,o],[s,y+9,o-1.6],.05,'#8f969c');box(s-.16,s+.16,o-2.1,o-1.5,y+8.9,y+9.07,'#3b3f44')}
 
 /* ---------- север перекрёстка, западная сторона (снимок 116) ---------- */
 fence(56,88,24.5,2,'#2c5c44',null,2.5);

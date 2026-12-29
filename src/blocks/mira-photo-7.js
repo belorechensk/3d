@@ -139,7 +139,7 @@ import {trees} from '../vegetation/tree-places.js';
  const wire=(a,b,sag=.4)=>{const pts=[];for(let i=0;i<=10;i++){const t=i/10;pts.push(new THREE.Vector3(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-sag*4*t*(1-t),a[2]+(b[2]-a[2])*t))}root.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x1d1f21})))};
  const w=[[-510,11],[-564,10.5],[-605,10],[-646,10.2],[-682,8.8],[-730,-10],[-770,-10]].map(([z,o])=>wpole(z,o,z===-682));
  for(let i=1;i<w.length;i++){wire(w[i-1],w[i]);wire([w[i-1][0],w[i-1][1]-.45,w[i-1][2]],[w[i][0],w[i][1]-.45,w[i][2]])}
- const e=[[-545,-9],[-603,-9],[-660,-9.5]].map(([z,o])=>wpole(z,o));wire(e[0],e[1]);wire(e[1],e[2]);wire(e[2],w[4]);wire(e[0],w[1]);
+ const e=[[-537,-9],[-603,-9],[-660,-9.5]].map(([z,o])=>wpole(z,o));wire(e[0],e[1]);wire(e[1],e[2]);wire(e[2],w[4]);wire(e[0],w[1]);
 
  /* ---------- деревья ---------- */
  const tree=(z,off,sc)=>{const p=road(z,off);trees.push([p.x,p.z,sc,Math.abs(z*.73+off)%6.28,Math.abs(Math.round(z+off))%4])};
