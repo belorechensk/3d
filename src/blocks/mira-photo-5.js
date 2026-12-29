@@ -94,7 +94,7 @@ import {trees} from '../vegetation/tree-places.js';
  {const g=post(-301,6.95);cyl(g,.045,2.9,steel,0,1.45,0);sign(g,.7,.7,0,3.2,.02,board('#1c5fb8','#ffffff',['P'],.8));
   sign(g,.7,.4,0,2.6,.02,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);c.fillStyle='#111';c.fillRect(w*.2,h*.35,w*.6,h*.28);c.fillRect(w*.32,h*.18,w*.34,h*.2);for(const x of[.3,.7]){c.beginPath();c.arc(w*x,h*.68,h*.12,0,7);c.fill()}})}
  // круглый знак над «пешеходным переходом» у северного конца ряда (460539881901692, 471863344046864)
- {const g=post(-386,6.95);cyl(g,.045,3.2,steel,0,1.6,0);
+ {const g=post(-369,6.95);cyl(g,.045,3.2,steel,0,1.6,0);
   sign(g,.7,.7,0,3.65,.02,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#d3252b';c.beginPath();c.arc(w/2,h/2,w/2-1,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(w/2,h/2,w*.36,0,7);c.fill()},0,{alphaTest:.5,side:THREE.DoubleSide});
   sign(g,.7,.7,0,2.9,.02,(c,w,h)=>{c.fillStyle='#1c5fb8';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.beginPath();c.moveTo(w/2,h*.08);c.lineTo(w*.94,h*.88);c.lineTo(w*.06,h*.88);c.fill();txt(c,'🚶',w/2,h*.6,h*.42,'#111',w*.5)})}
 
