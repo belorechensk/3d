@@ -18,18 +18,31 @@ const canopy=poly(440), station=poly(423), c=mid(canopy), sMid=mid(station);
 const g=new THREE.Group();
 
 // ---------- Процедурные текстуры ----------
-// Профлист для зелёной кровли (базовый цвет #3f8a55 сохраняется в material.color).
+// Покрытия рисуются с нуля. Зелёная кровля имеет узкие рёбра вниз по
+// скатам, как на открытом фото 53426076; UV разворачивается в плоскости ската.
+const rand=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
 const roofTex=canvasTex((ctx,w,h)=>{
-  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);
-  for(let x=0;x<w;x+=8){
-    ctx.fillStyle='#d4e2d8';ctx.fillRect(x,0,3,h);
-    ctx.fillStyle='#eef5f0';ctx.fillRect(x+3,0,2,h);
-    ctx.fillStyle='#b8cbbe';ctx.fillRect(x+5,0,3,h);
-  }
-  ctx.strokeStyle='rgba(0,0,0,0.08)';ctx.lineWidth=1;
-  for(let y=0;y<h;y+=48){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
-},128,128,true,false);
-if(roofTex.wrapS!==undefined){roofTex.wrapS=roofTex.wrapT=THREE.RepeatWrapping}
+ const r=rand(440);ctx.fillStyle='#f5f6f1';ctx.fillRect(0,0,w,h);
+ const pitch=w/12;
+ for(let i=0;i<12;i++){const x=i*pitch,gr=ctx.createLinearGradient(x,0,x+pitch,0);
+  gr.addColorStop(0,'#b8c5bb');gr.addColorStop(.18,'#d6e0da');gr.addColorStop(.36,'#f7fbf8');
+  gr.addColorStop(.52,'#eef4ef');gr.addColorStop(.70,'#cddad2');gr.addColorStop(1,'#d7e2d9');
+  ctx.fillStyle=gr;ctx.fillRect(x,0,pitch+1,h)}
+ for(let y=0;y<h;y+=h/3){ctx.fillStyle='rgba(73,99,82,.14)';ctx.fillRect(0,y,w,1.5)}
+ for(let i=0;i<1500;i++){ctx.fillStyle='rgba(255,255,255,.045)';ctx.fillRect(r()*w,r()*h,1+r()*2,1+r()*3)}
+},256,256);
+const mineralTex=canvasTex((ctx,w,h)=>{
+ const r=rand(423);ctx.fillStyle='#e2e1dc';ctx.fillRect(0,0,w,h);
+ for(let i=0;i<3800;i++){ctx.fillStyle=i%2?'rgba(66,63,60,.075)':'rgba(255,255,248,.11)';
+  ctx.fillRect(r()*w,r()*h,1+r()*2,1+r()*3)}
+},256,256);
+const glassTex=canvasTex((ctx,w,h)=>{
+ const gr=ctx.createLinearGradient(0,0,w*.4,h);gr.addColorStop(0,'#577c8e');
+ gr.addColorStop(.26,'#42616e');gr.addColorStop(.62,'#2a414a');gr.addColorStop(1,'#1c2d35');
+ ctx.fillStyle=gr;ctx.fillRect(0,0,w,h);
+ ctx.fillStyle='rgba(198,217,218,.08)';ctx.fillRect(w*.10,0,w*.065,h);
+ ctx.fillStyle='rgba(188,207,211,.07)';ctx.fillRect(0,h*.11,w,h*.035);
+},128,256,true,false);
 
 // Единый атлас для вывесок и цветных деталей (экономит draw calls — всего 10 материалов).
 // Верхняя половина (v: 0.5..1.0): белый рифлёный фриз «БЕЛОРЕЧЕНСК».
@@ -43,12 +56,13 @@ if(roofTex.wrapS!==undefined){roofTex.wrapS=roofTex.wrapT=THREE.RepeatWrapping}
 const atlasTex=canvasTex((ctx,w,h)=>{
   const hh=h/2;
   // Белый рифлёный фриз «БЕЛОРЕЧЕНСК» (y: 0..hh)
-  ctx.fillStyle='#eceee9';ctx.fillRect(0,0,w,hh);
+  const fascia=ctx.createLinearGradient(0,0,0,hh);fascia.addColorStop(0,'#f2f5f1');fascia.addColorStop(.85,'#e5e9e4');fascia.addColorStop(1,'#cbd2cb');
+  ctx.fillStyle=fascia;ctx.fillRect(0,0,w,hh);
   for(let x=0;x<w;x+=12){
     ctx.fillStyle='#dde0da';ctx.fillRect(x,0,4,hh);
     ctx.fillStyle='#f4f5f1';ctx.fillRect(x+4,0,4,hh);
   }
-  ctx.fillStyle='#1b7563';
+  ctx.fillStyle='#287965';
   ctx.font='bold 64px Arial, sans-serif';
   ctx.textAlign='center';ctx.textBaseline='middle';
   const text='БЕЛОРЕЧЕНСК', span=w*0.56;
@@ -80,15 +94,15 @@ const atlasTex=canvasTex((ctx,w,h)=>{
 },1024,256,true,false);
 
 // Материалы (ровно 10 штук -> 10 draw calls после bake)
-const white=M('#eceee8',{roughness:.76,side:THREE.DoubleSide}),
-  teal=M('#6aa89b',{roughness:.76,side:THREE.DoubleSide}),
-  green=M('#3f8a55',{map:roofTex,roughness:.66,metalness:.14,side:THREE.DoubleSide}),
-  brown=M('#8c584a',{roughness:.80,side:THREE.DoubleSide}),
-  stucco=M('#dfd9cc',{roughness:.85,side:THREE.DoubleSide}),
-  roof=M('#5c6566',{roughness:.80,metalness:.12,side:THREE.DoubleSide}),
+const white=M('#eceee8',{map:mineralTex,roughness:.76,side:THREE.DoubleSide}),
+  teal=M('#6aa89b',{map:mineralTex,roughness:.76,side:THREE.DoubleSide}),
+  green=M('#3f8a55',{map:roofTex,bumpMap:roofTex,bumpScale:.012,roughness:.66,metalness:.14,side:THREE.DoubleSide}),
+  brown=M('#8c584a',{map:mineralTex,roughness:.80,side:THREE.DoubleSide}),
+  stucco=M('#dfd9cc',{map:mineralTex,bumpMap:mineralTex,bumpScale:.009,roughness:.85,side:THREE.DoubleSide}),
+  roof=M('#5c6566',{map:mineralTex,roughness:.80,metalness:.12,side:THREE.DoubleSide}),
   dark=M('#313836',{roughness:.90,side:THREE.DoubleSide}),
-  post=M('#b2b6b0',{roughness:.78}),
-  glass=M('#2f4852',{roughness:.25,metalness:.30,side:THREE.DoubleSide}),
+  post=M('#b2b6b0',{map:mineralTex,roughness:.78}),
+  glass=M('#ffffff',{map:glassTex,roughness:.31,metalness:.12,side:THREE.DoubleSide}),
   atlas=M('#ffffff',{map:atlasTex,roughness:.72,side:THREE.DoubleSide});
 
 // ---------- Геометрические помощники ----------
@@ -115,6 +129,10 @@ const box=(w,h,d,mat,x,y,z,ry=0,uvBox=null,flatUV=null)=>{
   const geo=new THREE.BoxGeometry(w,h,d);
   if(flatUV)setUV(geo,...flatUV);
   else if(uvBox)mapUV(geo,...uvBox);
+  else if(mat.map===mineralTex||mat===green){
+    const tile=mat===green?2.4:2,uv=geo.attributes.uv,n=geo.attributes.normal;
+    for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*(Math.abs(n.getX(i))>.5?d:w)/tile,uv.getY(i)*(Math.abs(n.getY(i))>.5?d:h)/tile);
+  }
   return addMesh(geo,mat,x,y,z,ry);
 };
 const plane=(w,h,mat,x,y,z,ry=0,uvBox=null)=>{
@@ -124,12 +142,16 @@ const plane=(w,h,mat,x,y,z,ry=0,uvBox=null)=>{
 };
 const quad=(pts,mat,uvScale=3)=>{
   const ids=pts.length===3?[0,1,2]:[0,1,2,0,2,3];
-  const u0=pts[0];
-  const geo=geoFrom(
-    ids.flatMap(i=>pts[i]),
-    ids.flatMap(i=>[Math.hypot(pts[i][0]-u0[0],pts[i][2]-u0[2])/uvScale,pts[i][1]/uvScale])
-  );
-  g.add(new THREE.Mesh(geo,mat));
+  const p0=new THREE.Vector3(...pts[0]),p1=new THREE.Vector3(...pts[1]),p2=new THREE.Vector3(...pts[2]);
+  const normal=p1.clone().sub(p0).cross(p2.clone().sub(p0)).normalize();
+  // Горизонтальная линия в плоскости ската; рёбра текстуры идут перпендикулярно ей,
+  // а не радиально от вершины треугольника. Для плоской грани — первая сторона.
+  const U=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),normal);
+  if(U.lengthSq()<1e-8)U.copy(p1).sub(p0);
+  U.normalize();const V=new THREE.Vector3().crossVectors(normal,U).normalize();
+  const uv=ids.flatMap(i=>{const d=new THREE.Vector3(...pts[i]).sub(p0);return [
+    d.dot(U)/(mat===green?2.4:uvScale),d.dot(V)/(mat===green?3.0:uvScale)]});
+  g.add(new THREE.Mesh(geoFrom(ids.flatMap(i=>pts[i]),uv),mat));
 };
 const edges=P=>P.map((a,i)=>{
   const b=P[(i+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -143,7 +165,6 @@ const edges=P=>P.map((a,i)=>{
 const UV_SIGN=[0,0.5,1,1];
 const UV_AVIA=[0,0,0.38,0.5];
 const UV_ROSP=[0.38,0,0.68,0.5];
-const SW_CONC=[0.72,0.25];
 const SW_YELL=[0.80,0.25];
 const SW_BLUE=[0.88,0.25];
 const SW_GLB=[0.96,0.25];
@@ -291,7 +312,9 @@ const addGable=(sCenter,dCenter,yBaseG,halfW,heightG,depthBack,ry)=>{
     y,
     o[1]+uS[1]*sCenter+nD[1]*dCenter+sideVec[1]*x+dirVec[1]*d
   ];
-  const peak=yBaseG+heightG, backY=yBaseG+Math.min(2.6,depthBack*.35);
+  // Плоские скаты фронтона: задние карнизы на той же высоте,
+  // долина образуется пересечением с основной вальмой, без скрученного четырёхугольника.
+  const peak=yBaseG+heightG, backY=yBaseG;
   const L=p(-halfW,0,yBaseG),R=p(halfW,0,yBaseG),T=p(0,0,peak);
   quad([L,R,T],white,2);
   // Скаты фронтона, уходящие назад в основную кровлю
@@ -360,8 +383,7 @@ for(const e of cEdges){
 // Бетонная платформа под навесом (повторяет рельеф) + жёлтый бордюр безопасности со стороны автобусов
 const pad=mkB();drapedPoly(canopy,.13,4,2,pad);
 const padGeo=geoFrom(pad.p,pad.u);
-setUV(padGeo,...SW_CONC);
-g.add(new THREE.Mesh(padGeo,atlas));
+g.add(new THREE.Mesh(padGeo,post));
 
 // Жёлтая кромка бордюра вдоль посадочного края (видна на фото #53426076)
 {const gy=H(faceSide.m[0],faceSide.m[1]);
