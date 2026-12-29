@@ -7,12 +7,14 @@ import * as THREE from '../vendor/three/build/three.module.js';
 globalThis.matchMedia=()=>({matches:false});
 globalThis.location={search:''};
 const LM=new THREE.Group(), M=(c,o)=>new THREE.MeshStandardMaterial({color:c,...o});
-globalThis.__squareTest={THREE,LM,M,GM:(c,e,k)=>new THREE.MeshStandardMaterial({color:c,emissive:e,emissiveIntensity:k})};
+const canvasTex=(draw,w,h)=>{const g={addColorStop(){}};const c=new Proxy({createLinearGradient:()=>g,createRadialGradient:()=>g},{get:(o,k)=>k in o?o[k]:()=>{}});draw(c,w,h);return new THREE.Texture({width:w,height:h})};
+globalThis.__squareTest={THREE,LM,M,canvasTex,GM:(c,e,k)=>new THREE.MeshStandardMaterial({color:c,emissive:e,emissiveIntensity:k})};
 const figures=readFileSync(new URL('../src/park/figures.js',import.meta.url),'utf8');
 const bakeSource=figures.slice(figures.indexOf('function bake('),figures.indexOf('// сужающийся',figures.indexOf('function bake(')));
 const mocks=new Map([
  ['/core/loader.js','export const {THREE}=globalThis.__squareTest;'],
  ['/core/renderer.js','export {};'],
+ ['/core/textures.js','export const {canvasTex}=globalThis.__squareTest;'],
  ['/landmarks/common.js','export const {LM,M,GM}=globalThis.__squareTest;'],
  ['/park/figures.js','const {THREE}=globalThis.__squareTest;'+bakeSource+'\nexport {bake};']
 ]);

@@ -9,6 +9,7 @@ import {geoFrom} from '../../core/draping.js';
 import {foot} from '../../buildings/common.js';
 import {GM,LM,M} from '../../landmarks/common.js';
 import {bake} from '../../park/figures.js';
+import {plasterMap,tileMap,redTileMap,boxMetric,quadMetric,material,glass} from '../square-photo-materials.js';
 
 {const g=new THREE.Group();
  // E — торец крыла, K — условная вершина скруглённого угла; дальше фасад уходит на восток-северо-восток
@@ -20,37 +21,38 @@ import {bake} from '../../park/figures.js';
  const front=[E,...round,R2],P=[...front,Q,B];
  const y0=Math.max(H(...J),H(...E))+.1,low=Math.min(...P.map(p=>H(...p)))-.4;
 
- const white=M('#e6e6e2',{roughness:.82,side:THREE.DoubleSide}),brown=M('#6f3d38',{roughness:.9,side:THREE.DoubleSide}),frame=M('#f4f4f0',{roughness:.6}),
-  red=M('#9c352f',{roughness:.5,metalness:.3,side:THREE.DoubleSide}),rib=M('#7f2925',{roughness:.55,metalness:.3}),step=M('#b59f88',{roughness:.9}),rail=M('#777b80',{metalness:.6,roughness:.4}),dark=M('#3b4048',{roughness:.5,metalness:.4});
+ const white=material('corner-white-plaster','#efefeb',plasterMap,[1.5,1.5],{side:THREE.DoubleSide}),brown=material('corner-brown-plinth','#75483e',plasterMap,[1.2,1.2],{side:THREE.DoubleSide}),frame=M('#f4f4f0',{roughness:.6}),
+  red=material('corner-red-metal-tile','#fff',redTileMap,[1.0,1.12],{roughness:.55,metalness:.17,side:THREE.DoubleSide}),flatRed=M('#87453d',{roughness:.85,side:THREE.DoubleSide}),rib=M('#7f2925',{roughness:.55,metalness:.3}),step=material('corner-step-tile','#e4d8c6',tileMap,[1.6,1.6],{roughness:.92}),rail=M('#777b80',{metalness:.6,roughness:.4}),dark=M('#3b4048',{roughness:.5,metalness:.4});
  const tex=(w,h,draw,k=.18)=>{const t=canvasTex(draw,w,h,true,false),m=GM('#ffffff','#ffffff',k);m.map=m.emissiveMap=t;m.roughness=.35;return m};
  const panel=(M2,w,h)=>new THREE.Mesh(new THREE.PlaneGeometry(w,h),M2);
  // ломаная фасада: at(s,o) — точка на расстоянии s по фасаду от торца крыла, o — наружу
  const seg=[];let len=0;for(let i=0;i<front.length-1;i++){const a=front[i],b=front[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.01)continue;const d=[(b[0]-a[0])/L,(b[1]-a[1])/L];seg.push({a,d,n:[-d[1],d[0]],s:len,L});len+=L}
  const at=(s,o=0)=>{const q=seg.find(q=>s<=q.s+q.L)||seg.at(-1),k=s-q.s;return{x:q.a[0]+q.d[0]*k+q.n[0]*o,z:q.a[1]+q.d[1]*k+q.n[1]*o,ry:Math.atan2(q.n[0],q.n[1])}};
  const put=(m,s,y,o)=>{const p=at(s,o);m.position.set(p.x,y0+y,p.z);m.rotation.y=p.ry;g.add(m);return m};
- const box=(w,h,d,m,s,y,o)=>put(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m),s,y,o);
- const wall=(ring,a,b,m)=>{const p=[],uv=[];for(let i=0;i<ring.length-1;i++){const c=ring[i],d=ring[i+1];p.push(c[0],a,c[1],d[0],a,d[1],d[0],b,d[1],c[0],a,c[1],d[0],b,d[1],c[0],b,c[1]);uv.push(0,0,1,0,1,1,0,0,1,1,0,1)}g.add(new THREE.Mesh(geoFrom(p,uv),m))};
+ const box=(w,h,d,m,s,y,o)=>{const geo=new THREE.BoxGeometry(w,h,d);if(m.userData.metric)boxMetric(geo,...m.userData.metric);return put(new THREE.Mesh(geo,m),s,y,o)};
+ const wall=(ring,a,b,m)=>{const p=[],uv=[];let s=0;for(let i=0;i<ring.length-1;i++){const c=ring[i],d=ring[i+1],L=Math.hypot(d[0]-c[0],d[1]-c[1]),su=m.userData.metric?.[0]??1,sv=m.userData.metric?.[1]??1,u0=s/su,u1=(s+L)/su,v=(b-a)/sv;p.push(c[0],a,c[1],d[0],a,d[1],d[0],b,d[1],c[0],a,c[1],d[0],b,d[1],c[0],b,c[1]);uv.push(u0,0,u1,0,u1,v,u0,0,u1,v,u0,v);s+=L}g.add(new THREE.Mesh(geoFrom(p,uv),m))};
  const ring=[...P,E];
  wall(ring,low,y0+1.85,brown);wall(ring,y0+1.85,y0+11.65,white);
  // красная кровля: крутой скат по периметру и плоский верх
  {const cx=P.reduce((s,p)=>s+p[0],0)/P.length,cz=P.reduce((s,p)=>s+p[1],0)/P.length;
   const out=P.map((p,i)=>{const d=Math.hypot(p[0]-cx,p[1]-cz);return[p[0]+(p[0]-cx)/d*.35,p[1]+(p[1]-cz)/d*.35]});
   const top=P.map(p=>[p[0]+(cx-p[0])*.14,p[1]+(cz-p[1])*.14]),p=[],uv=[];
-  P.forEach((_,i)=>{const j=(i+1)%P.length,a=out[i],b=out[j],c=top[j],d=top[i];p.push(a[0],y0+11.6,a[1],b[0],y0+11.6,b[1],c[0],y0+13,c[1],a[0],y0+11.6,a[1],c[0],y0+13,c[1],d[0],y0+13,d[1]);uv.push(0,0,1,0,1,1,0,0,1,1,0,1)});
-  THREE.ShapeUtils.triangulateShape(top.map(q=>new THREE.Vector2(...q)),[]).forEach(f=>f.forEach(i=>{p.push(top[i][0],y0+13,top[i][1]);uv.push(0,0)}));
+  let s=0;P.forEach((_,i)=>{const j=(i+1)%P.length,a=out[i],b=out[j],c=top[j],d=top[i],aa=[a[0],y0+11.6,a[1]],bb=[b[0],y0+11.6,b[1]],cc=[c[0],y0+13,c[1]],dd=[d[0],y0+13,d[1]];p.push(...aa,...bb,...cc,...aa,...cc,...dd);const q=quadMetric(aa,bb,cc,dd,...red.userData.metric);uv.push(...q.map((v,k)=>k%2?v:v+s/red.userData.metric[0]));s+=Math.hypot(b[0]-a[0],b[1]-a[1])});
   g.add(new THREE.Mesh(geoFrom(p,uv),red));
+  const fp=[],fu=[];THREE.ShapeUtils.triangulateShape(top.map(q=>new THREE.Vector2(...q)),[]).forEach(f=>f.forEach(i=>{fp.push(top[i][0],y0+13,top[i][1]);fu.push(top[i][0],top[i][1])}));
+  g.add(new THREE.Mesh(geoFrom(fp,fu),flatRed));
   for(let i=0;i<out.length;i++){const a=out[i],b=out[(i+1)%out.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),m=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,L),rib);m.position.set((a[0]+b[0])/2,y0+11.63,(a[1]+b[1])/2);m.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);g.add(m)}}
 
  const s1=seg[0].L,s2=len-15+t; // конец левой стены и начало прямого правого фасада
  // ленточное остекление: секции повторяют изломы фасада
- const glassM=GM('#4f6173','#ffd9a0',.25);glassM.roughness=.15;glassM.metalness=.35;
- const ribbonWin=(a,b,y,h,mats)=>{const n=Math.max(1,Math.round((b-a)/.82)),w=(b-a)/n;for(let i=0;i<n;i++){const s=a+(i+.5)*w;box(w+.02,h,.06,mats?mats(i,s):glassM,s,y,.02);box(.07,h+.06,.1,frame,a+i*w,y,.05)}
+ const glassM=[0,1,2].map(i=>glass('corner',i));
+ const ribbonWin=(a,b,y,h,mats)=>{const n=Math.max(1,Math.round((b-a)/.82)),w=(b-a)/n;for(let i=0;i<n;i++){const s=a+(i+.5)*w;box(w+.02,h,.06,mats?mats(i,s):glassM[i%3],s,y,.02);box(.07,h+.06,.1,frame,a+i*w,y,.05)}
   for(let i=0;i<n;i++){const s=a+(i+.5)*w;box(w+.03,.09,.12,frame,s,y-h/2,.05);box(w+.03,.09,.12,frame,s,y+h/2,.05);box(w,.05,.08,frame,s,y+h*.24,.05)}};
  const poster=k=>tex(64,128,(q,w,h)=>{q.fillStyle=['#2b8fa8','#d9e4e8','#1f6f8c','#c23b36','#e8eef0','#4aa06a'][k];q.fillRect(0,0,w,h);q.fillStyle=k%2?'#2b6f9a':'#f2f4f4';q.beginPath();q.arc(w*.55,h*.62,w*.36,0,7);q.fill();q.fillStyle='#22272e';for(const[x,y,r]of[[.55,.62,.09],[.3,.55,.05],[.8,.56,.05],[.42,.76,.05],[.72,.75,.05]]){q.beginPath();for(let i=0;i<5;i++)q.lineTo(w*x+Math.cos(i*1.2566+k)*w*r,h*y+Math.sin(i*1.2566+k)*w*r);q.fill()}q.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<5;i++)q.fillRect((i*29+k*11)%52,(i*41+k*17)%50,9,9)});
  const posters=[0,1,2,3,4,5].map(poster);
  ribbonWin(.4,len-2,9.7,1.7,i=>posters[(i*5+3)%6]);
  const ball=tex(64,128,(q,w,h)=>{q.fillStyle='#dfe3e4';q.fillRect(0,0,w,h);q.fillStyle='#343a42';q.beginPath();q.ellipse(w/2,h*.6,w*.45,h*.2,0,0,7);q.fill()});
- ribbonWin(.4,len-2,6.75,2,(i,s)=>s>s1-.4&&s<s2+.4?(i%2?ball:frame):glassM);
+ ribbonWin(.4,len-2,6.75,2,(i,s)=>s>s1-.4&&s<s2+.4?(i%2?ball:frame):glassM[i%3]);
  // карнизные пояса
  for(const q of seg)for(const y of[1.85,11.55])box(q.L+.04,.12,.14,y<2?brown:frame,q.s+q.L/2,y,.03);
 
