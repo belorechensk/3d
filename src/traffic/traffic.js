@@ -8,6 +8,7 @@ import {inDetail} from '../ground/terrain.js';
 import {roadLines} from '../roads/roads.js';
 import {ONEWAY,isOneWay} from '../roads/street-plan.js';
 import {NET} from '../roads/streets.js';
+import {MIRA} from '../data/lane-plan.js';
 import {nightHooks} from '../landmarks/common.js';
 import {dm,tcol} from '../vegetation/maples.js';
 import {CARSPEC,buildCar,carMats,creaseGeo,wheelChrome} from './car-models.js';
@@ -24,7 +25,8 @@ const movers=[],lanes=[];
   const D=[];for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],m=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/1.5));for(let t=0;t<m;t++)D.push([lerp(a[0],b[0],t/m),lerp(a[1],b[1],t/m),b[2]])}D.push(pts[pts.length-1]);
   const oneAll=D.filter(p=>isOneWay(p[2])).length/D.length>.5;
   for(const side of oneAll?[1,-1]:[1]){// одностороннее: две попутные полосы
-   let off=D.map(p=>p[2].w===12?(side>0?3:0):Math.min(1.8,p[2].w/4)*(isOneWay(p[2])?side:1));for(let k=0;k<12;k++)off=off.map((v,i)=>(off[Math.max(0,i-1)]+v+off[Math.min(off.length-1,i+1)])/3);
+   let off=D.map((p,i)=>{if(p[2].bus)return side>0?3:0;const a=D[Math.max(0,i-1)],b=D[Math.min(D.length-1,i+1)],plan=p[2].plan||(p[2].n==='улица Мира'&&MIRA.k(p[0],p[1])?MIRA:null);
+    return plan?plan.drive(p[0],p[1],(b[0]-a[0])*plan.dir[0]+(b[1]-a[1])*plan.dir[1]>0):Math.min(1.8,p[2].w/4)*(isOneWay(p[2])?side:1)});for(let k=0;k<12;k++)off=off.map((v,i)=>(off[Math.max(0,i-1)]+v+off[Math.min(off.length-1,i+1)])/3);
    let P=D.map((p,i)=>{const a=D[Math.max(0,i-2)],b=D[Math.min(D.length-1,i+2)],tx=b[0]-a[0],tz=b[1]-a[1],l=Math.hypot(tx,tz)||1;return[p[0]-tz/l*off[i],p[1]+tx/l*off[i]]});
    for(let k=0;k<6;k++)P=P.map((p,i)=>i&&i<P.length-1?[(P[i-1][0]+p[0]+P[i+1][0])/3,(P[i-1][1]+p[1]+P[i+1][1])/3]:p);
    const cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const len=cum[cum.length-1];if(len<60)continue;

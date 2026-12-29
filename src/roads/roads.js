@@ -6,6 +6,7 @@ import {roadSrc} from '../core/center.js';
 import {H} from '../core/height.js';
 import {mkB,offsetLine} from '../core/draping.js';
 import {late} from '../core/late.js';
+import {gogolPlan} from '../data/lane-plan.js';
 
 /* ================= roads ================= */
 lmsg.textContent='Прокладываю улицы…';
@@ -22,12 +23,13 @@ function disc(p,r,off,B,uvW){const h=(x,z)=>H(x,z)+off;for(let j=0;j<10;j++){con
 {const M=[421,445.5],at=(p,x,z)=>Math.hypot(p[0]-x,p[1]-z)<1.5;let n=0;
  roadSrc.forEach(r=>{if(r.n!=='улица 40 лет ВЛКСМ')return;if(at(r.P[0],419.3,443.2)){r.P=[M,...r.P.slice(1)];n++}else if(at(r.P[r.P.length-1],420.1,447.8)){r.P=[...r.P.slice(0,-1),M];n++}});
  if(n===2)roadSrc.push({k:'t',n:'улица 40 лет ВЛКСМ',P:[M,[438,435.2],[456,424.6]]})}
-roadSrc.forEach(({k,n,P:P0})=>{let P=P0;const st=RW[k]||RW.s;let w=st[0];const off=st[1];if(k==='s'){P=adminDrive(P);if(!P)return}if(n==='улица Ленина'){const q=lenaUnivermag(P);if(!q)return;if(q!==P){P=q;w=12}}
+roadSrc.forEach(({k,n,P:P0})=>{let P=P0,bus=false;const st=RW[k]||RW.s;let w=st[0];const off=st[1];if(k==='s'){P=adminDrive(P);if(!P)return}if(n==='улица Ленина'){const q=lenaUnivermag(P);if(!q)return;if(q!==P){P=q;w=12;bus=true}}
+ let plan;if(n==='улица Гоголя'){plan=gogolPlan(P);w=plan.w}
  if(k==='f'){ 
   const Dn=[];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.max(1,Math.ceil(L/2));for(let t=0;t<m;t++)Dn.push([lerp(a[0],b[0],t/m),lerp(a[1],b[1],t/m)])}Dn.push(P[P.length-1]);
   if(Dn.some(p=>inPolyL(p[0],p[1],GP.h))){const R=[];let cur=[];Dn.forEach(p=>{if(inPolyL(p[0],p[1],GP.h)){if(cur.length>1)R.push(cur);cur=[]}else cur.push(p)});if(cur.length>1)R.push(cur);
    R.forEach(Q=>roadLines.push({k,n,P:Q,w}));return}}
- roadLines.push({k,n,P,w});
+ roadLines.push({k,n,P,w,bus,lanes:plan?plan.lanes:bus?3:0,plan});
  if(k!=='f'){ribbon(P,w,off,rB.asph,12);P.forEach(p=>{if(![[456,424.6],[419.1,473.1]].some(e=>Math.hypot(p[0]-e[0],p[1]-e[1])<.5))disc(p,w/2,off,rB.asph,12)});// rd2: у конца отрезка за границей центра торец прямой
  }
  if(n){let len=0;for(let i=1;i<P.length;i++)len+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(!names[n]||names[n].len<len)names[n]={len,P}}});
