@@ -520,5 +520,9 @@
     "год": "2010",
     "проверено": true
   }
-]
+],
+ "market-entrance-3172216463": [{"url": "https://www.openstreetmap.org/node/3172216463", "название": "Вход на рынок с Красной", "источник": "© OpenStreetMap contributors, ODbL 1.0", "год": "выгрузка 29.12.2026", "проверено": true}],
+ "market-entrance-3172216474": [{"url": "https://www.openstreetmap.org/node/3172216474", "название": "Главный вход на рынок (Мира)", "источник": "© OpenStreetMap contributors, ODbL 1.0", "год": "выгрузка 29.12.2026", "проверено": true}],
+ "market-entrance-3172215636": [{"url": "https://www.openstreetmap.org/node/3172215636", "название": "Вход на рынок с юго-востока", "источник": "© OpenStreetMap contributors, ODbL 1.0", "год": "выгрузка 29.12.2026", "проверено": true}],
+ "market-entrance-3172215622": [{"url": "https://www.openstreetmap.org/node/3172215622", "название": "Вход на рынок с юга", "источник": "© OpenStreetMap contributors, ODbL 1.0", "год": "выгрузка 29.12.2026", "проверено": true}]
 }
