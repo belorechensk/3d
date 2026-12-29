@@ -21,6 +21,8 @@ const PHOTO_CALIBRATIONS={
  'wm-3548070':{marker:[44.76518116,39.86829254],heading:9,pitch:3.5,eye:1.7,fov:39.35},
  'wm-3701215':{marker:[44.763949,39.869082],heading:356.31,pitch:10.56,eye:2.52,fov:38.7},
  'wm-3701210':{marker:[44.762811,39.869840],heading:72.71,pitch:13.78,eye:1.87,fov:38.7},
- 'wm-159649':{marker:[44.761050,39.872760],heading:347.43,pitch:-6.93,eye:26.735,fov:37.74}
+ 'wm-159649':{marker:[44.761050,39.872760],heading:347.43,pitch:-6.93,eye:26.735,fov:37.74},
+ // Ленина 85: EXIF 6 мм, кадр обрезан по высоте; приближённая ориентация от южного торца.
+ 'wm-3701186':{marker:[44.75620615,39.87583523],heading:282.42,pitch:6.38,eye:1.7,fov:35.25}
 };
 export {PHOTO_CALIBRATIONS};

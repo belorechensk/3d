@@ -3,6 +3,7 @@ import {lerp,rnd,setSeed} from '../core/geo.js';
 import {offsetLine} from '../core/draping.js';
 import {roadLines} from '../roads/roads.js';
 import {kTree} from '../data/lenina-40-public-space.js';
+import {approaches as k84Approaches} from '../data/krasnaya-84-grounds.js';
 import {schTrees} from '../blocks/school-9.js';
 import {distSeg,onBuilding} from '../core/occupancy.js';
 
@@ -60,6 +61,8 @@ const trees=[];setSeed(4242);
    const sc=1.4+rnd()*.35,rot=rnd()*6.283,v=(rnd()*4)|0;if(side<0&&z>4&&z<40)continue;if(!cross(x,z)&&!onBuilding(x,z)&&!taken(x,z))trees.push([x,z,sc,rot,v])}acc-=len}}}
 // Большое лиственное дерево слева от «Кассандры» на фото Igor_S 1042528; координата оценочная.
 {const [x,z]=kTree;if(!onBuilding(x,z)&&!roadLines.some(r=>r.P.slice(1).some((b,i)=>distSeg(x,z,r.P[i],b)<r.w/2+2))&&!trees.some(t=>Math.hypot(t[0]-x,t[1]-z)<5)&&!(globalThis.floraSpots||[]).some(s=>Math.hypot(s[1]-x,s[2]-z)<5))trees.push([x,z,1.1,.8,2])}
+// Не ставим стволы на двух новых пешеходных подходах Красная 84.
+for(let i=trees.length-1;i>=0;i--){const [x,z]=trees[i];if(k84Approaches.some(r=>r.P.slice(1).some((b,j)=>distSeg(x,z,r.P[j],b)<r.w/2+.45)))trees.splice(i,1)}
 trees.push(...schTrees);// школа №9
 
 export {trees};

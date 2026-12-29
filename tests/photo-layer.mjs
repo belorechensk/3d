@@ -39,12 +39,12 @@ const {inCenter}=await import('../src/core/center.js');
 const {H}=await import('../src/core/height.js');
 const {ll}=await import('../src/core/geo.js');
 const el=id=>document.getElementById(id);
-assert.equal(PHOTO_REFS.length,82);
-assert.equal(PHOTO_REFS.filter(p=>p.provider==='Wikimapia').length,37);
+assert.equal(PHOTO_REFS.length,83);
+assert.equal(PHOTO_REFS.filter(p=>p.provider==='Wikimapia').length,38);
 assert.equal(PHOTO_REFS.filter(p=>p.provider==='Mapillary').length,32);
 assert.equal(PHOTO_REFS.filter(p=>p.provider==='Wikimedia Commons').length,13);
-assert.equal(new Set(PHOTO_REFS.map(p=>p.id)).size,82);
-assert(ATLAS_COLS*ATLAS_ROWS>=82&&existsSync(fileURLToPath(ATLAS_URL)));
+assert.equal(new Set(PHOTO_REFS.map(p=>p.id)).size,83);
+assert(ATLAS_COLS*ATLAS_ROWS>=83&&existsSync(fileURLToPath(ATLAS_URL)));
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 for(const key of dom.keys())assert(html.includes('id="'+key+'"'),key+' missing');
 assert.equal(scene.children.length,0,'disabled layer should add no geometry/textures');
@@ -65,10 +65,10 @@ for(const [i,p] of PHOTO_REFS.entries()){
 }
 setPhotoEnabled(true);
 const layer=scene.getObjectByName('reference-photo-layer'),markerRoot=el('photoMarkers'),buttons=markerRoot.children.slice(1);
-assert(layer.visible);assert.equal(buttons.length,82);assert.equal(buttons.filter(b=>b.dataset.alignment!=='↔ —').length,6);assert(!markerRoot.hidden&&!el('photoPanel').hidden);
-assert.equal(el('photoCount').textContent,'82');
-assert.equal(loaded.length,0,'overview must use only thumbnail atlas, not 82 WebGL textures');
-hooks.forEach(f=>f());assert.equal(buttons.filter(b=>!b.hidden).length,82,'overview must show every curated frame');
+assert(layer.visible);assert.equal(buttons.length,83);assert.equal(buttons.filter(b=>b.dataset.alignment!=='↔ —').length,6);assert(!markerRoot.hidden&&!el('photoPanel').hidden);
+assert.equal(el('photoCount').textContent,'83');
+assert.equal(loaded.length,0,'overview must use only thumbnail atlas, not 83 WebGL textures');
+hooks.forEach(f=>f());assert.equal(buttons.filter(b=>!b.hidden).length,83,'overview must show every curated frame');
 assert.equal(flights.length,1);
 buttons[known].fire('click');
 assert.equal(loaded.length,1);assert.equal(flights.length,2);
@@ -81,7 +81,7 @@ assert.equal(loaded.length,2);assert(el('photoCredit').textContent.includes('А�
 assert.equal(el('photoAuthor').textContent,PHOTO_REFS[unknown].author);
 // Six user-reviewed Commons frames: fly to the calibrated position, face the
 // photo plane directly, preserve all original metadata, restore FOV on exit.
-assert.equal(Object.keys(PHOTO_CALIBRATIONS).length,14);
+assert.equal(Object.keys(PHOTO_CALIBRATIONS).length,15);
 for(const id of Object.keys(PHOTO_CALIBRATIONS)){
  const i=PHOTO_REFS.findIndex(p=>p.id===id),p=PHOTO_REFS[i],pose=photoPose(p);
  el('photoSelect').value=String(i);el('photoSelect').fire('change');
@@ -102,7 +102,7 @@ assert(!plane.visible&&el('photoOpacity').disabled&&!el('photoProviderHome').hid
 assert(el('photoGoto').textContent.includes('камера неизвестна'));
 assert(el('photoCredit').textContent.includes('Азимут неизвестен'));
 el('photoOverview').fire('click');assert(!plane.visible);assert.equal(camera.fov,46);assert(!el('photoOpacity').disabled);
-hooks.forEach(f=>f());assert.equal(buttons.filter(b=>!b.hidden).length,82);
+hooks.forEach(f=>f());assert.equal(buttons.filter(b=>!b.hidden).length,83);
 setPhotoEnabled(false);assert(!layer.visible&&el('photoPanel').hidden&&markerRoot.hidden);
 setPhotoEnabled(true);assert(layer.visible);assert.equal(scene.children.length,1);
-console.log('PASS: 82 actual photos, all overview cards, no full texture until chosen, GPS/heading/unknown heading, opacity, labels restore');
+console.log('PASS: 83 actual photos, all overview cards, no full texture until chosen, GPS/heading/unknown heading, opacity, labels restore');
