@@ -1,0 +1,13 @@
+{
+  "name": "Белореченск в 3D",
+  "short_name": "Белореченск 3D",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0b1118",
+  "theme_color": "#0b1118",
+  "icons": [
+    {"src": "./assets/app-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

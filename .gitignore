@@ -1,0 +1,4 @@
+comments.json*
+.comments-*
+.DS_Store
+__pycache__/

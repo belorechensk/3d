@@ -1,0 +1,141 @@
+// Жилые дома из DB и доработки фасадов
+import {THREE} from '../core/loader.js';
+import {DB} from '../data/db.js';
+import {inPoly,parse,rnd,setSeed} from '../core/geo.js';
+import {bKeep,centroid} from '../core/center.js';
+import {H} from '../core/height.js';
+import {float,mix,normalWorld,scene,texture,tsmooth,uSnow,uWet,uv,vec3,vertexColor} from '../core/scene.js';
+import {FL,FT,KINDS,flatTex,roofTex} from '../core/textures.js';
+import {area2} from '../ground/areas.js';
+import {BFlat,BP,BRoof,BW,ROOFC,SP,WALL,bInfo,cap,col,col2,foot,obb,pitched,specials,tags,tri,walls} from './common.js';
+
+
+
+const IQ={
+ 474:{w:'#e6dcc4'},475:{w:'#e6dcc4'},476:{w:'#e6dcc4'},// детсады «Росинка», «Василёк», «Теремок» (OSM; цвет стен условный, фото нет)
+ 477:{w:'#d9d4c8'},// спортшкола №1, Интернациональная, 2А (OSM, 2 этажа; цвет условный)
+
+ 41:{g:1,rc:'#74483c'},464:{w:'#bcb8ae',g:1,rc:'#c4603c'},465:{w:'#8b7b6c',g:1,rc:'#6f4b41'},466:{w:'#8b7b6c',g:1,rc:'#6f4b41'},467:{w:'#8b7b6c',g:1,rc:'#6f4b41'},
+ 34:{w:'#b8a284'},
+ 37:{w:'#d9b55a'},// Щорса, 85: жёлтая пятиэтажка с балконами (по фото улицы)
+ 35:{w:'#cdbfa3'},// Красная, 84: светлый силикатный кирпич (по фото улицы)
+53:{w:'#cbc0aa'},162:{w:'#8c6a55'},17:{w:'#cac8c2'},100:{rc:'#6f4b41'},
+ 97:{f:1,h:7.2,w:'#dcdbd7',rc:'#c3c5c6'},121:{f:1,h:8,w:'#3a3f46',rc:'#c4c7ca'},122:{f:1,h:8,w:'#33373d',rc:'#c4c7ca'},
+ 425:{k:'shop',f:1,h:4.4,w:'#d9d6cc'},// не пятиэтажка: на снимках 2010 и 2013 годов перед гостиницей низкие магазины
+ 430:{k:'shop',f:1,h:4.4},// на снимках 11.03.2018 (745235259504138, 520539055626674) здесь не пятиэтажка: над низкой застройкой чистое небо
+ 74:{g:2,h:6.2,w:'#e9e8e3',rc:'#2c4f94'},21:{f:1,h:7.4,w:'#e4e3de',rc:'#26467c'},197:{g:2,h:6.2,w:'#dcddd8',rc:'#3e7c78'},471:{f:1,w:'#e6e5e0',rc:'#284c8e'},
+ 473:{f:1,k:'shop',h:2.1,w:'#d9d9d4',rc:'#b9bab8'}};// со стороны Первомайской — низкая белая пристройка (469336637622458, 26.01.2021)
+DB.trim().split('\n').forEach((line,idx)=>{
+ const[lv,cs]=line.split('|');let P=parse(cs);if(!bKeep[idx])return;if(area2(P)<0)P.reverse();
+ if(idx===440){P.walkable=true;foot.push(P);return}// навес автовокзала: крыша без стен, свой блок ниже
+ if(idx===234){foot.push(P);return}// «Адмирал» строится отдельным блоком ниже
+ if(idx===20){foot.push(P);return}// универмаг — тоже
+ if(idx===456||idx===461){foot.push(P);return}// ТЦ «Смолевичи» и музыкальная школа — отдельным блоком ниже
+ if(idx===412){foot.push(P);return}// угол Красной и Ленина («Мода микс») — отдельным блоком ниже
+ if(idx===33||idx===413||idx===414){foot.push(P);return}// p3: полосы навесов рынка строятся блоком p3 ниже
+ if(idx===60||idx===103||idx===69){foot.push(P);return}// «Космос» и дом Ленина, 70: вместо коробок строится отдельный блок ниже
+ if(idx===47)return;// дом с детской поликлиникой (Ленина, 121) строится отдельным блоком ниже
+ if(idx===78){foot.push(P);return}// школа №9 — отдельным блоком ниже
+ if(idx===75||idx===79){foot.push(P);return}// bg: бассейн и «Эльна Плаза» — отдельным блоком ниже
+ if(idx===128){foot.push(P);return}// красный двухэтажный дом — photo-fit/p1016142442251267
+ if(idx===208){foot.push(P);return}// mira5: торговый ряд на Мира — отдельным блоком mira-photo-5
+ if(idx===213){foot.push(P);return}// кафе «Рио» — отдельным блоком ниже
+ if(idx===125){foot.push(P);return}// p1: павильон «Продукты» — отдельным блоком p1 ниже
+ if(idx===140||idx===135||idx===470){foot.push(P);return}// Ленина, 50, 52 и 48 — отдельным блоком l50 ниже
+ if(idx===422||idx===463||idx===454){foot.push(P);return}// дома у площади по снимкам — блок square-photo
+ if(idx===431){foot.push(P);return}// дом с арками — photo-fit/p53426006
+ if(idx===457){foot.push(P);return}// одноэтажный магазин на северном перекрёстке — photo-fit/p745235259504138
+ if(idx===444||idx===447){foot.push(P);return}// дома с фронтонами у площади — photo-fit/p53426156
+ const A=Math.abs(area2(P))/2;const L=+lv;let gx=0,gz=0;P.forEach(p=>{gx+=p[0];gz+=p[1]});gx/=P.length;gz/=P.length;
+ let tg=null,bd=12;tags.forEach(t=>{const d=Math.hypot(t.x-gx,t.z-gz);if(d<bd){bd=d;tg=t.t}});
+ setSeed(idx*9973+11);
+ let kind,h,roofType;
+ if(SP[tg]){kind=SP[tg][0];h=tg==='kristall'?10.5:tg==='busst'?4.8:tg==='elna'?7.4:(L||2)*3.5+.9;roofType=SP[tg][2]?'special':'flat'}
+ else if(tg==='garages'||tg==='garage'){kind='garage';h=2.7;roofType='flat'}
+ else if(tg==='retail'||tg==='commercial'||tg==='pavilion'){kind='shop';h=L>0?L*3.3+.6:(tg==='pavilion'?3.4:4.4);roofType='flat'}
+ else if(tg==='school'){kind='office';h=L>0?L*3.6+.8:11;roofType='flat'}
+ else if(L>=3||(!L&&A>700)){kind='panel';h=(L||5)*2.9+.8;roofType='flat'}
+ else if(A<38){kind='garage';h=2.4;roofType=rnd()<.5?'flat':'gable'}
+ else{kind='house';h=L>0?L*3.1:(A<260?3.3:6.3);roofType='pitched';if(L===0&&A>260&&rnd()<.5)kind='office'}
+ const iq=IQ[idx];if(iq){if(iq.k)kind=iq.k;if(iq.h)h=iq.h;if(iq.f){kind=kind==='panel'?kind:'shop';roofType='flat'}if(iq.g){roofType='iq';if(kind!=='panel')kind='shop'}}
+ const ys=P.map(p=>H(p[0],p[1]));const g0=Math.min(...ys),g1=Math.max(...ys);const y0=g0-.4,top=g1+h;
+ const wc=SP[tg]?col.set(SP[tg][1]).clone():col.set(WALL[kind][(rnd()*WALL[kind].length)|0]).offsetHSL(0,0,-.1+(rnd()-.5)*.06).clone();if(SP[tg])specials.push({t:tg,P,top,gx,gz});
+ if(idx===67){foot.push(P);bInfo.push({x:gx,z:gz,top:g1+10.6,kind:'office',A});walls(BW.office,P,y0,g1+7.2,col2.set('#ecebe6'),true,0);walls(BP,P,y0,g1+.75,col2.set('#8d8d8a'),false,0,.06);let R=obb(P).P;if(area2(R)<0)R.reverse();pitched(R,g1+7.2,true,col2.set('#2253b8').clone(),wc,.7);return} 
+ if(idx===24){foot.push(P);return}// «Олимпик»: вместо коробки строится отдельный блок ниже
+ foot.push(P);bInfo.push({x:gx,z:gz,top,kind,A});
+ if(idx===427&&tg==='elna'){bInfo[bInfo.length-1].top=top+5.15;return}// Эльна: свой фасад/мансарда/башня в elnaMarket()
+ if(idx===448&&tg==='kristall'){bInfo[bInfo.length-1].top=g1+15.8;return}// Кристалл: свой стеклянный фасад и арочный фронтон
+ if(idx===446){bInfo[bInfo.length-1].top=g1+10.45;return}// Ленина 145: три фронтона, собственный блок
+ if(idx===206){bInfo[bInfo.length-1].top=g1+7.3;return}// дом с зелёной мансардой у стадиона — photo-fit/pwm159649
+ if(idx===424){bInfo[bInfo.length-1].top=g1+9*3.2+3.4+.23;return}// гостиница Белореченск: собственный фасад
+ if(idx===423&&tg==='busst'){bInfo[bInfo.length-1].top=g1+8.25;return}// автовокзал: свой корпус и кровля в blocks/bus-station.js
+
+
+ if(tg==='townhall'){bInfo[bInfo.length-1].top=top+2.2;return} // свои стены и кровля — в townhall()
+ if([130,198,223,227,235,239,385,199].includes(idx))return;// mira: кварталы Гоголя и Мира — свои фасады (блок mira)
+ if(idx===15)return;// lc: дом с магазином «Лицей» (Ленина, 129) строится отдельным блоком ниже
+ if(idx===36)return;// n12: пятиэтажка за остановкой «Универмаг» строится отдельным блоком ниже
+ if(idx===31||idx===72)return;// «Навигатор» и зоомагазин строятся отдельным блоком ниже
+ if(idx===48)wc.set('#cbbfa4');// дом стоматологии из силикатного кирпича
+ if(iq&&iq.w)wc.set(iq.w);
+ walls(BW[kind],P,y0,top,wc,true,0);
+ // plinth band
+ walls(BP,P,y0,g1+.75,col2.copy(wc).multiplyScalar(.62),false,0,.06);
+ let pitchedOk=false,R=P;
+ if(roofType==='iq'){const o=obb(P);R=o.P;if(area2(R)<0)R.reverse();const rc=col2.set(iq.rc).clone();const rh=pitched(R,top,iq.g===2,rc,wc,.55);bInfo[bInfo.length-1].top=top+rh;
+  if(kind==='panel'){const d=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]),Q=d(R[0],R[1])>d(R[1],R[2])?R:[R[1],R[2],R[3],R[0]],m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],a=m(Q[0],Q[3]),b=m(Q[1],Q[2]),L=d(a,b),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,n=Math.round(L/11);
+   for(let k=0;k<n;k++){const s=(k+.5)*L/n,x=a[0]+ux*s,z=a[1]+uz*s,box=[[-.45,-.45],[.45,-.45],[.45,.45],[-.45,.45]].map(([u,v])=>[x+ux*u-uz*v,z+uz*u+ux*v]);if(area2(box)<0)box.reverse();walls(BP,box,top+rh-.6,top+rh+.9,col2.set('#9a5a48'),false);cap(BFlat,box,top+rh+.9,col2.set('#4a4a4c'))}}
+  return}
+ if(roofType==='special'){const o=obb(P);R=o.P;if(area2(R)<0)R.reverse();const rh=pitched(R,top,true,col2.set(SP[tg][2]).clone(),wc,.5);bInfo[bInfo.length-1].top=top+rh;return}
+ if(roofType==='pitched'||roofType==='gable'){if(P.length===4)pitchedOk=true;else{const o=obb(P);if(A/o.A>.82){pitchedOk=true;R=o.P;if(area2(R)<0)R.reverse()}}}
+ if(pitchedOk&&A<360){const rc=col2.set(ROOFC[(rnd()*ROOFC.length)|0]).offsetHSL(0,(rnd()-.5)*.05,(rnd()-.5)*.06).clone();const rh=pitched(R,top,roofType==='pitched'&&rnd()<.6,rc,wc,kind==='garage'?.15:.45);bInfo[bInfo.length-1].top=top+rh}
+ else{const rc=col2.set(kind==='panel'||kind==='office'?(rnd()<.5?'#5b5d60':'#7a776f'):kind==='garage'?'#5d6064':'#6c6e70').clone();if(iq&&iq.rc)rc.set(iq.rc);cap(BFlat,P,top,rc);
+  if(kind!=='garage'&&A>50){walls(BP,P,top,top+.85,col2.copy(wc).multiplyScalar(.86),false,0,0)}
+  if(kind==='panel'&&A>300&&(L||5)>=5){const used=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len<16)continue;const ux=(b[0]-a[0])/len,uz=(b[1]-a[1])/len,n=Math.max(1,Math.round(len/22));for(let k=0;k<n;k++)for(const d of[6,4.5,3]){const s0=(k+.5)*len/n,cx0=a[0]+ux*s0-uz*d,cz0=a[1]+uz*s0+ux*d;const box=[[-2,-1.5],[2,-1.5],[2,1.5],[-2,1.5]].map(([u,v])=>[cx0+ux*u-uz*v,cz0+uz*u+ux*v]);
+   if(used.some(q=>Math.hypot(q[0]-cx0,q[1]-cz0)<14)||![[-2.6,-2.1],[2.6,-2.1],[2.6,2.1],[-2.6,2.1],[0,0]].every(([u,v])=>inPoly(cx0+ux*u-uz*v,cz0+uz*u+ux*v,P)))continue;used.push([cx0,cz0]);if(area2(box)<0)box.reverse();walls(BP,box,top,top+2.4,col2.set('#b8b3a8'),false);cap(BFlat,box,top+2.4,col2.set('#55575a'));break}}}}
+});
+ 
+{const src=DB.trim().split('\n'),poly=i=>{const P=parse(src[i].split('|')[1]);if(area2(P)<0)P.reverse();return P},base=P=>Math.max(...P.map(p=>H(p[0],p[1])));
+ // полоса вдоль стен, смотрящих в сторону dir: куски длиной step, цвета по кругу
+ const band=(P,dir,y0,y1,cols,step,out)=>{let k=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;let nx=uz,nz=-ux;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(inPoly(m[0]+nx*.3,m[1]+nz*.3,P)){nx=-nx;nz=-nz}
+   if(dir&&nx*dir[0]+nz*dir[1]<.5)continue;const n=Math.max(1,Math.round(L/step));for(let j=0;j<n;j++){const q=s=>[a[0]+ux*s+nx*out,a[1]+uz*s+nz*out],p=q(j*L/n),r=q((j+1)*L/n),c=col2.set(cols[k++%cols.length]);
+    tri(BP,[p[0],y0,p[1]],[r[0],y1,r[1]],[r[0],y0,r[1]],c);tri(BP,[p[0],y0,p[1]],[p[0],y1,p[1]],[r[0],y1,r[1]],c)}}};
+ const north=[-.55,-.835];// в сторону ул. Чапаева
+ for(const i of[121,122]){const P=poly(i),g=base(P);band(P,null,g+6.5,g+8.9,['#70747b','#2c2f34','#565a61'],1.9,.14);band(P,null,g+3.15,g+3.85,['#202329'],3,.12)}
+ {const P=poly(122),g=base(P);band(P,north,g+3.9,g+6.5,['#1b232c','#26303b'],1.3,.1);band(P,north,g+.25,g+3.1,['#161c23','#222a33','#161c23'],2.2,.1)}
+ {const P=poly(121),g=base(P);band(P,north,g+3.9,g+6.5,['#1b232c','#26303b'],1.3,.1);band(P,north,g+.15,g+3.15,['#c4584d','#e6e5e0','#3e9b92','#c4584d','#3e9b92'],1.6,.1);band(P,north,g+3.15,g+3.85,['#4aa79c'],2,.16)}
+ // Чапаева, 64: бизнес-центр с башенкой и шатром
+ {const P=poly(74),g=base(P),c=[(P[0][0]+P[1][0])/2,(P[0][1]+P[1][1])/2],ux=(P[1][0]-P[0][0]),uz=(P[1][1]-P[0][1]),L=Math.hypot(ux,uz),u=[ux/L,uz/L],n=[u[1],-u[0]];
+  const box=r=>{const Q=[[-r,-r],[r,-r],[r,r],[-r,r]].map(([a,b])=>[c[0]+n[0]*.4+u[0]*a+n[0]*b,c[1]+n[1]*.4+u[1]*a+n[1]*b]);if(area2(Q)<0)Q.reverse();return Q};
+  const T=box(2.1);walls(BP,T,g+3.4,g+8.6,col2.set('#56728c'),false);band(T,null,g+5.9,g+6.1,['#e9e8e3'],5,.05);const Q=box(2.45),apex=[c[0]+n[0]*.4,g+12.4,c[1]+n[1]*.4];for(let i=0;i<4;i++){const a=Q[i],b=Q[(i+1)%4];tri(BRoof,[a[0],g+8.6,a[1]],[b[0],g+8.6,b[1]],apex,col2.set('#2c4f94'))}}
+ // Интернациональная, 28 (дом DB №21): розовая полоса и синяя остеклённая лестница со стороны улицы
+ {const P=poly(21),g=base(P),sw=[-.83,.56];band(P,sw,g+3.2,g+4.2,['#c2458a'],4,.1);
+  const a=[-111,325.7],b=[-125.5,304.2],L=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/L,(b[1]-a[1])/L],at=(s,d)=>[a[0]+u[0]*s+sw[0]*d,a[1]+u[1]*s+sw[1]*d];const T=[at(.3,0),at(9.5,0),at(9.5,1.6),at(.3,1.6)];if(area2(T)<0)T.reverse();
+  walls(BP,T,g-.2,g+7.8,col2.set('#8fa9bd'),false);cap(BFlat,T,g+7.8,col2.set('#2f55a0'));for(const y of[.1,2.5,5,7.55])band(T,null,g+y,g+y+.22,['#24408a'],12,.06);for(let s=.3;s<=9.6;s+=1.55){const q=[at(s-.07,1.62),at(s+.07,1.62),at(s+.07,1.7),at(s-.07,1.7)];if(area2(q)<0)q.reverse();walls(BP,q,g,g+7.8,col2.set('#24408a'),false)}}
+ // Щорса, 87 (дом DB №34): магазин на первом этаже; Ленина, 109 (дом DB №197): зелёный цоколь и козырёк входа
+ {const P=poly(34),g=base(P);band(P,[.49,.87],g+.7,g+2.7,['#34424e','#34424e','#8a5b45'],2.4,.12);band(P,[.49,.87],g+2.75,g+3.25,['#8a5b45'],6,.35)}
+ {const P=poly(197),g=base(P);band(P,null,g,g+.9,['#3d5b49'],5,.09);
+  const n=[.826,-.563],t=[.563,.826],at=(a,b)=>[34.35+t[0]*a+n[0]*b,221.75+t[1]*a+n[1]*b],box=(w,d0,d1)=>{const Q=[at(-w,d0),at(w,d0),at(w,d1),at(-w,d1)];if(area2(Q)<0)Q.reverse();return Q};
+  const C=box(2,0,1.3);walls(BP,C,g+2.75,g+3.05,col2.set('#e4e3de'),false);cap(BFlat,C,g+3.05,col2.set('#9a9d9c'));walls(BP,box(.8,0,.14),g,g+2.4,col2.set('#e9ebea'),false);walls(BP,box(.65,.14,.17),g+.1,g+2.25,col2.set('#3a4650'),false)}
+ // Щорса, 87: ряд высоких туй между тротуаром и стоянкой
+ for(let i=0;i<10;i++){const k=(i+.5)/10,x=-388+48*k,z=-234.6-26.8*k,y=H(x,z),h=3.6+.5*Math.sin(i*2.3),N=8,c=col2.set(i%2?'#35533a':'#3c5c40'),pt=(j,r,yy)=>[x+Math.cos(j/N*6.2832)*r,y+yy,z+Math.sin(j/N*6.2832)*r];
+  for(let j=0;j<N;j++){const a=pt(j,.3,.15),b=pt(j+1,.3,.15),m=pt(j,.65,h*.38),q=pt(j+1,.65,h*.38),top=[x,y+h,z];tri(BP,a,m,q,c);tri(BP,a,q,b,c);tri(BP,m,top,q,c)}}
+ // здания, которых нет в OSM
+ const add=(Q,h,kind,w,rc,pit)=>{if(area2(Q)<0)Q.reverse();const g=base(Q),top=g+h,wc=col.set(w).clone();walls(BW[kind],Q,g-.5,top,wc,true,0);walls(BP,Q,g-.5,g+.6,col2.copy(wc).multiplyScalar(.62),false,0,.06);
+  let t=top;if(pit){let R=obb(Q).P;if(area2(R)<0)R.reverse();t+=pitched(R,top,pit===2,col2.set(rc).clone(),wc,.4)}else{cap(BFlat,Q,top,col2.set(rc));walls(BP,Q,top,top+.5,col2.copy(wc).multiplyScalar(.9),false)}foot.push(Q);const[x,z]=centroid(Q);bInfo.push({x,z,top:t,kind,A:Math.abs(area2(Q))/2})};
+ const rect=(cx,cz,ux,uz,L,W)=>{const l=Math.hypot(ux,uz);ux/=l;uz/=l;return[[-L/2,-W/2],[L/2,-W/2],[L/2,W/2],[-L/2,W/2]].map(([u,v])=>[cx+ux*u-uz*v,cz+uz*u+ux*v])};
+ // белый двух-трёхэтажный магазин на Интернациональной, 38 (щиты и вывеска)
+ {const Q=rect(-379,-85,.86,-.5,13,11);add(Q,9.4,'shop','#dedcd6','#5d6064');const g=base(Q),w=[-.86,.5];band(Q,w,g+3.15,g+3.95,['#d9952f'],3,.1);band(Q,w,g+6.9,g+9.1,['#c9d0d4','#a9b4bb','#dfe2e0'],2.6,.11)}
+ // длинное одноэтажное здание с тёмно-красной крышей во дворе (пункт выдачи OZON)
+ add(rect(-418,-314,17,39,42,9),3.4,'shop','#cfc8bb','#6e4038',1);
+ // домик с шатровой серой крышей во дворе у Ленина, 109 — 40 лет ВЛКСМ
+ add(rect(158,507,.81,-.59,14,13),6.2,'house','#cfcac0','#75787c',2)}
+function bmesh(B,mat,{uv=true,cast=true}={}){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(B.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(B.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(B.c,3));if(uv&&B.u)g.setAttribute('uv',new THREE.Float32BufferAttribute(B.u,2));const m=new THREE.Mesh(g,mat);m.castShadow=cast;m.receiveShadow=true;scene.add(m);return m}
+const winMats=[];
+KINDS.forEach(k=>{if(!BW[k].p.length)return;const m=new THREE.MeshStandardMaterial({vertexColors:true,map:FT[k],roughness:.85,metalness:0});if(FL[k]){m.emissiveMap=FL[k];m.emissive=new THREE.Color(0xffffff);m.emissiveIntensity=0;winMats.push(m)}bmesh(BW[k],m)});
+bmesh(BP,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,side:THREE.DoubleSide}),{uv:false});
+const snowRoof=(m,tex,s)=>{const t=tex?texture(tex,uv()).rgb.mul(.55).add(.55):vec3(1);m.colorNode=mix(vertexColor().mul(t),vec3(.95,.96,.98),uSnow.mul(tsmooth(.25,.6,normalWorld.y)).mul(s));m.roughnessNode=float(.85).sub(uWet.mul(.4));return m};
+bmesh(BRoof,snowRoof(new THREE.MeshStandardNodeMaterial({side:THREE.DoubleSide,metalness:.1}),roofTex,1));
+bmesh(BFlat,snowRoof(new THREE.MeshStandardNodeMaterial({metalness:0}),flatTex,1));
+
+export {snowRoof,winMats};
