@@ -7,7 +7,7 @@ const o=reg['объекты'].find(o=>o.id==='b-57');
 assert(o&&o['состояние']!=='коробка'&&['159659','1042607'].every(i=>o['откуда_известно'].includes(i)&&doc.includes(i))&&doc.includes('на глаз'),'b-57 описан');
 assert(refs['b-57']&&refs['b-57'].length===2&&refs['b-57'].every(r=>/CC BY-SA 3\.0/.test(r['источник'])&&r.url.startsWith('https://photos.wikimapia.org/')),'ссылки с лицензией');
 assert.match(src,/\n 57:\{f:1,h:12\.2,/,'DB 57 трёхэтажный');
-const body=src.slice(src.indexOf('// узел связи (DB №57)'),src.indexOf('// здания, которых нет в OSM'));
+const body=src.slice(src.indexOf('// узел связи (DB №57)'),src.indexOf('// Вечерний рынок (DB №472)'));
 assert(body.length>200&&body.length<1700&&!/new THREE|Texture/.test(body),'детали компактные, без новых материалов');
 import {registerHooks} from 'node:module';
 import * as THREE from '../vendor/three/build/three.module.js';

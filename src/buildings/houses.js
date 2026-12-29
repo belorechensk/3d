@@ -26,6 +26,7 @@ const IQ={
  74:{g:2,h:6.2,w:'#e9e8e3',rc:'#2c4f94'},
  21:{g:2,h:7.4,w:'#e4e3de',rc:'#26467c',gc:'#2a54a6'},// бывш. «Домострой»: синяя двускатная кровля и синие фронтоны (Wikimapia, Igor_S 1042533/1042622, nachsek 159652)
  57:{f:1,h:12.2,w:'#d7d8d4',rc:'#9a9d9f'},// узел связи у рынка: трёхэтажный в светлой плитке (Wikimapia 2714556, nachsek 159659, Igor_S 1042607)
+ 472:{f:1,h:3.5,w:'#cfcfc9',rc:'#8f9294'},// Вечерний рынок на 40 лет ВЛКСМ: ряд одноэтажных павильонов (Wikimapia 5383152, osadvol 3701178/3701179)
  16:{w:'#cfcbc1'},// Гоголя, 53: светло-серые панели (Wikimapia, Igor_S 1042566/1042568, 1042622)
  197:{g:2,h:6.2,w:'#dcddd8',rc:'#3e7c78'},471:{f:1,w:'#e6e5e0',rc:'#284c8e'},
  473:{f:1,k:'shop',h:2.1,w:'#d9d9d4',rc:'#b9bab8'}};// со стороны Первомайской — низкая белая пристройка (469336637622458, 26.01.2021)
@@ -149,6 +150,11 @@ DB.trim().split('\n').forEach((line,idx)=>{
   band(P,null,g+5.7,g+7.1,['#3a4a58','#e2e3df'],1.3,.08);band(P,null,g+8.6,g+10.4,['#d7d8d4','#3a4a58','#d7d8d4','#d7d8d4'],1.6,.08);
   {const R=[at(5.3,-5.4),at(20.3,-5.4),at(20.3,-19.4),at(5.3,-19.4)];if(area2(R)<0)R.reverse();walls(BP,R,g+12.2,g+14.6,col2.set('#cfd0cc'),false);cap(BFlat,R,g+14.6,col2.set('#8f9294'))}
   for(const[d1,y]of[[3.4,.3],[2.3,.6],[1.2,.9]]){const S=[at(.6,0),at(25,0),at(25,d1),at(.6,d1)];if(area2(S)<0)S.reverse();walls(BP,S,g-.4,g+y,col2.set('#9c9a94'),false);cap(BFlat,S,g+y,col2.set('#aaa8a2'))}}
+ // Вечерний рынок (DB №472) вдоль 40 лет ВЛКСМ: витрины и ставни павильонов (жёлтые, серые, синие), синий цоколь,
+ // синий и белый козырёк над тротуаром (Wikimapia 5383152, фото osadvol 3701178, 3701179, 12.11.2013; на глаз)
+ {const P=poly(472),g=base(P),se=[.581,.814];band(P,se,g+.25,g+2.7,['#e3c62f','#9ea2a5','#2f5fb0','#c9cbc6','#e3c62f','#7f8a92'],4.2,.1);band(P,se,g-.2,g+.25,['#2f5fb0'],6,.11);
+  for(const[a,b]of[[[212.1,569.6],[188.8,586.1]],[[194.1,593.4],[170.8,610.1]],[[159.2,617.7],[118.4,646.8]]]){const n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/7)),o=1.6,p=k=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
+   for(let j=0;j<n;j++){const q=p(j/n),r=p((j+1)/n),c=col2.set(j%3===1?'#e8e9e6':'#2c5fb4');tri(BRoof,[q[0],g+3.5,q[1]],[r[0],g+3.5,r[1]],[r[0]+se[0]*o,g+2.85,r[1]+se[1]*o],c);tri(BRoof,[q[0],g+3.5,q[1]],[r[0]+se[0]*o,g+2.85,r[1]+se[1]*o],[q[0]+se[0]*o,g+2.85,q[1]+se[1]*o],c)}}}
  // здания, которых нет в OSM
  const add=(Q,h,kind,w,rc,pit)=>{if(area2(Q)<0)Q.reverse();const g=base(Q),top=g+h,wc=col.set(w).clone();walls(BW[kind],Q,g-.5,top,wc,true,0);walls(BP,Q,g-.5,g+.6,col2.copy(wc).multiplyScalar(.62),false,0,.06);
   let t=top;if(pit){let R=obb(Q).P;if(area2(R)<0)R.reverse();t+=pitched(R,top,pit===2,col2.set(rc).clone(),wc,.4)}else{cap(BFlat,Q,top,col2.set(rc));walls(BP,Q,top,top+.5,col2.copy(wc).multiplyScalar(.9),false)}foot.push(Q);const[x,z]=centroid(Q);bInfo.push({x,z,top:t,kind,A:Math.abs(area2(Q))/2})};
