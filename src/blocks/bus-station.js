@@ -403,9 +403,9 @@ plane(faceSide.L-.2,fasciaH-.12,atlas,
 }
 
 // ---------- 5. Киоски и фонари-шары (по фото #53426076 и #53426165) ----------
-// Синий киоск «РОСПЕЧАТЬ» под правым (SE) передним краем навеса (между опорами)
-{const x=faceSide.a[0]+(faceSide.b[0]-faceSide.a[0])*.115-faceSide.n[0]*1.35,
-   z=faceSide.a[1]+(faceSide.b[1]-faceSide.a[1])*.115-faceSide.n[1]*1.35,
+// Синий киоск «РОСПЕЧАТЬ» под правым (SE) передним краем навеса (ровно между опорами i=0 и i=1)
+{const x=faceSide.a[0]+(faceSide.b[0]-faceSide.a[0])*.091-faceSide.n[0]*1.35,
+   z=faceSide.a[1]+(faceSide.b[1]-faceSide.a[1])*.091-faceSide.n[1]*1.35,
    y=H(x,z)+.13;
  box(3.4,2.35,2.2,atlas,x,y+1.175,z,faceSide.ry,null,SW_BLUE);
  box(3.65,.52,2.45,atlas,x,y+2.60,z,faceSide.ry,UV_ROSP);
