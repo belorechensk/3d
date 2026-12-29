@@ -126,6 +126,7 @@ import './blocks/photo-fit/pwm159649.js';
 import './blocks/photo-fit/mira-frames.js';
 import './blocks/photo-fit/mira-frames-north.js';
 import './blocks/krasnaya-84-square.js';
+import './blocks/krasnaya-post-photo-details.js';
 import './vegetation/tree-places.js';
 import './vegetation/tree-dedupe.js';
 import './vegetation/maples.js';
