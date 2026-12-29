@@ -97,7 +97,7 @@ DB.trim().split('\n').forEach((line,idx)=>{
  walls(BP,P,y0,g1+.75,col2.copy(wc).multiplyScalar(.62),false,0,.06);
  let pitchedOk=false,R=P;
  if(roofType==='iq'){const o=obb(P);R=o.P;if(area2(R)<0)R.reverse();const rc=col2.set(iq.rc).clone();const rh=pitched(R,top,iq.g===2,rc,iq.gc?col.set(iq.gc).clone():wc,.55);bInfo[bInfo.length-1].top=top+rh;
-  if(kind==='panel'){const d=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]),Q=d(R[0],R[1])>d(R[1],R[2])?R:[R[1],R[2],R[3],R[0]],m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],a=m(Q[0],Q[3]),b=m(Q[1],Q[2]),L=d(a,b),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,n=Math.round(L/11);
+  if(kind==='panel'&&idx!==464&&idx!==465){const d=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]),Q=d(R[0],R[1])>d(R[1],R[2])?R:[R[1],R[2],R[3],R[0]],m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],a=m(Q[0],Q[3]),b=m(Q[1],Q[2]),L=d(a,b),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,n=Math.round(L/11);
    for(let k=0;k<n;k++){const s=(k+.5)*L/n,x=a[0]+ux*s,z=a[1]+uz*s,box=[[-.45,-.45],[.45,-.45],[.45,.45],[-.45,.45]].map(([u,v])=>[x+ux*u-uz*v,z+uz*u+ux*v]);if(area2(box)<0)box.reverse();walls(BP,box,top+rh-.6,top+rh+.9,col2.set('#9a5a48'),false);cap(BFlat,box,top+rh+.9,col2.set('#4a4a4c'))}}
   return}
  if(roofType==='special'){const o=obb(P);R=o.P;if(area2(R)<0)R.reverse();const rh=pitched(R,top,true,col2.set(SP[tg][2]).clone(),wc,.5);bInfo[bInfo.length-1].top=top+rh;return}
@@ -116,11 +116,7 @@ DB.trim().split('\n').forEach((line,idx)=>{
     tri(BP,[p[0],y0,p[1]],[r[0],y1,r[1]],[r[0],y0,r[1]],c);tri(BP,[p[0],y0,p[1]],[p[0],y1,p[1]],[r[0],y1,r[1]],c)}}};
  // DB 465, пятиэтажка за Вечерним рынком: серые панели и серая кровля, выступающие балконы
  // с серыми/белыми экранами и отдельными синими и бордовыми вставками (osadvol 3701178/79; места на глаз).
- {const P=poly(465),g=base(P),a=[198.3,558.1],b=[106.4,626.5],L=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[u[1],-u[0]],at=(s,d)=>[a[0]+u[0]*s+n[0]*d,a[1]+u[1]*s+n[1]*d];
-  const box=(s,d0,d1)=>[at(s-1.45,d0),at(s+1.45,d0),at(s+1.45,d1),at(s-1.45,d1)];
-  for(const [s,f,c] of[[17,3,'#2f5e9f'],[34,2,'#dddcd3'],[49,1,'#a8a9a4'],[64,3,'#e3e0d9'],[80,2,'#85706a'],[97,1,'#e0ddd5']]){
-   const y=g+f*2.9+.25,Q=box(s,.08,1.05);if(area2(Q)<0)Q.reverse();walls(BP,Q,y,y+.94,col2.set(c),false);cap(BFlat,Q,y+.94,col2.set(c));
-   const T=box(s,.12,.98);if(area2(T)<0)T.reverse();walls(BP,T,y+.94,y+2.35,col2.set('#8d9da1'),false);cap(BFlat,T,y+2.35,col2.set('#9d9f99'))}}
+ // Объёмные балконы и материал подтверждённых сторон — blocks/lenina-south-photo-details.js.
  const north=[-.55,-.835];// в сторону ул. Чапаева
  for(const i of[121,122]){const P=poly(i),g=base(P);band(P,null,g+6.5,g+8.9,['#70747b','#2c2f34','#565a61'],1.9,.14);band(P,null,g+3.15,g+3.85,['#202329'],3,.12)}
  {const P=poly(122),g=base(P);band(P,north,g+3.9,g+6.5,['#1b232c','#26303b'],1.3,.1);band(P,north,g+.25,g+3.1,['#161c23','#222a33','#161c23'],2.2,.1)}
