@@ -15,7 +15,7 @@ const IQ={
  474:{w:'#e6dcc4'},475:{w:'#e6dcc4'},476:{w:'#e6dcc4'},// детсады «Росинка», «Василёк», «Теремок» (OSM; цвет стен условный, фото нет)
  477:{w:'#d9d4c8'},// спортшкола №1, Интернациональная, 2А (OSM, 2 этажа; цвет условный)
 
- 41:{g:1,rc:'#74483c'},464:{w:'#bcb8ae',g:1,rc:'#c4603c'},465:{w:'#8b7b6c',g:1,rc:'#6f4b41'},466:{w:'#8b7b6c',g:1,rc:'#6f4b41'},467:{w:'#8b7b6c',g:1,rc:'#6f4b41'},
+ 41:{g:1,rc:'#74483c'},464:{w:'#bcb8ae',g:1,rc:'#c4603c'},465:{w:'#aeaeaa',g:1,rc:'#777975'},466:{w:'#8b7b6c',g:1,rc:'#6f4b41'},467:{w:'#8b7b6c',g:1,rc:'#6f4b41'},
  34:{w:'#b8a284'},
  37:{w:'#d9b55a'},// Щорса, 85: жёлтая пятиэтажка с балконами (по фото улицы)
  35:{w:'#cdbfa3'},// Красная, 84: светлый силикатный кирпич (по фото улицы)
@@ -106,6 +106,13 @@ DB.trim().split('\n').forEach((line,idx)=>{
  const band=(P,dir,y0,y1,cols,step,out)=>{let k=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;let nx=uz,nz=-ux;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(inPoly(m[0]+nx*.3,m[1]+nz*.3,P)){nx=-nx;nz=-nz}
    if(dir&&nx*dir[0]+nz*dir[1]<.5)continue;const n=Math.max(1,Math.round(L/step));for(let j=0;j<n;j++){const q=s=>[a[0]+ux*s+nx*out,a[1]+uz*s+nz*out],p=q(j*L/n),r=q((j+1)*L/n),c=col2.set(cols[k++%cols.length]);
     tri(BP,[p[0],y0,p[1]],[r[0],y1,r[1]],[r[0],y0,r[1]],c);tri(BP,[p[0],y0,p[1]],[p[0],y1,p[1]],[r[0],y1,r[1]],c)}}};
+ // DB 465, пятиэтажка за Вечерним рынком: серые панели и серая кровля, выступающие балконы
+ // с серыми/белыми экранами и отдельными синими и бордовыми вставками (osadvol 3701178/79; места на глаз).
+ {const P=poly(465),g=base(P),a=[198.3,558.1],b=[106.4,626.5],L=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[u[1],-u[0]],at=(s,d)=>[a[0]+u[0]*s+n[0]*d,a[1]+u[1]*s+n[1]*d];
+  const box=(s,d0,d1)=>[at(s-1.45,d0),at(s+1.45,d0),at(s+1.45,d1),at(s-1.45,d1)];
+  for(const [s,f,c] of[[17,3,'#2f5e9f'],[34,2,'#dddcd3'],[49,1,'#a8a9a4'],[64,3,'#e3e0d9'],[80,2,'#85706a'],[97,1,'#e0ddd5']]){
+   const y=g+f*2.9+.25,Q=box(s,.08,1.05);if(area2(Q)<0)Q.reverse();walls(BP,Q,y,y+.94,col2.set(c),false);cap(BFlat,Q,y+.94,col2.set(c));
+   const T=box(s,.12,.98);if(area2(T)<0)T.reverse();walls(BP,T,y+.94,y+2.35,col2.set('#8d9da1'),false);cap(BFlat,T,y+2.35,col2.set('#9d9f99'))}}
  const north=[-.55,-.835];// в сторону ул. Чапаева
  for(const i of[121,122]){const P=poly(i),g=base(P);band(P,null,g+6.5,g+8.9,['#70747b','#2c2f34','#565a61'],1.9,.14);band(P,null,g+3.15,g+3.85,['#202329'],3,.12)}
  {const P=poly(122),g=base(P);band(P,north,g+3.9,g+6.5,['#1b232c','#26303b'],1.3,.1);band(P,north,g+.25,g+3.1,['#161c23','#222a33','#161c23'],2.2,.1)}
