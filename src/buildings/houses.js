@@ -7,10 +7,24 @@ import {H} from '../core/height.js';
 import {float,mix,normalWorld,scene,texture,tsmooth,uSnow,uWet,uv,vec3,vertexColor} from '../core/scene.js';
 import {FL,FT,KINDS,flatTex,roofTex} from '../core/textures.js';
 import {area2} from '../ground/areas.js';
+import {profile,greenFront} from '../blocks/market-photo-materials.js';
 import {BFlat,BP,BRoof,BW,ROOFC,SP,WALL,bInfo,cap,col,col2,foot,obb,pitched,specials,tags,tri,walls} from './common.js';
 
 
 
+const marketRoof={p:[],n:[],c:[],u:[]},marketFront={p:[],n:[],c:[],u:[]};
+const marketGreen=new Set([499,504,530,532]),marketBlue=new Set([495,501,490]);
+// Открытый двор между существующими OSM-контурами; направление витрин приближённое,
+// не геопривязка архивной камеры. Профиль и стекло на обращённой к двору длинной стороне.
+function marketWalls(P,y0,top,wc,front){
+ const E=P.map((a,i)=>{const b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
+ return {a,b,l,score:((b[1]-a[1])*(-138-(a[0]+b[0])/2)-(b[0]-a[0])*(-515-(a[1]+b[1])/2))/l}});
+ const longest=Math.max(...E.map(e=>e.l)),candidate=E.filter(e=>e.l>=longest*.85).sort((a,b)=>b.score-a.score)[0];
+ let s=0;
+ for(const e of E){const {a,b,l}=e,A=[a[0],y0,a[1]],B=[b[0],y0,b[1]],C=[b[0],top,b[1]],D=[a[0],top,a[1]],isFront=front&&e===candidate&&e.score>0;
+ const batch=isFront?marketFront:BW.shop,color=isFront?col2.set('#ffffff'):wc,u0=isFront?0:Math.round(s/3)*3/12,u1=u0+l/(isFront?3:12),v1=isFront?1:(top-y0)/12;
+ tri(batch,A,C,B,color,[u0,0,u1,v1,u1,0]);tri(batch,A,D,C,color,[u0,0,u0,v1,u1,v1]);s+=l;}
+}
 const IQ={
  474:{w:'#e6dcc4'},475:{w:'#e6dcc4'},476:{w:'#e6dcc4'},// детсады «Росинка», «Василёк», «Теремок» (OSM; цвет стен условный, фото нет)
  477:{w:'#d9d4c8'},// спортшкола №1, Интернациональная, 2А (OSM, 2 этажа; цвет условный)
@@ -92,11 +106,11 @@ DB.trim().split('\n').forEach((line,idx)=>{
  if(idx===31||idx===72)return;// «Навигатор» и зоомагазин строятся отдельным блоком ниже
  if(idx===48)wc.set('#cbbfa4');// дом стоматологии из силикатного кирпича
  if(iq&&iq.w)wc.set(iq.w);
- walls(BW[kind],P,y0,top,wc,true,0);
+ if(marketGreen.has(idx))marketWalls(P,y0,top,wc,true);else walls(BW[kind],P,y0,top,wc,true,0);
  // plinth band
  walls(BP,P,y0,g1+.75,col2.copy(wc).multiplyScalar(.62),false,0,.06);
  let pitchedOk=false,R=P;
- if(roofType==='iq'){const o=obb(P);R=o.P;if(area2(R)<0)R.reverse();const rc=col2.set(iq.rc).clone();const rh=pitched(R,top,iq.g===2,rc,iq.gc?col.set(iq.gc).clone():wc,.55);bInfo[bInfo.length-1].top=top+rh;
+ if(roofType==='iq'){const o=obb(P);R=o.P;if(area2(R)<0)R.reverse();const rc=col2.set(iq.rc).clone();const rh=pitched(R,top,iq.g===2,rc,iq.gc?col.set(iq.gc).clone():wc,.55,marketGreen.has(idx)||marketBlue.has(idx)?marketRoof:null);bInfo[bInfo.length-1].top=top+rh;
   if(kind==='panel'&&idx!==464&&idx!==465){const d=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]),Q=d(R[0],R[1])>d(R[1],R[2])?R:[R[1],R[2],R[3],R[0]],m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],a=m(Q[0],Q[3]),b=m(Q[1],Q[2]),L=d(a,b),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,n=Math.round(L/11);
    for(let k=0;k<n;k++){const s=(k+.5)*L/n,x=a[0]+ux*s,z=a[1]+uz*s,box=[[-.45,-.45],[.45,-.45],[.45,.45],[-.45,.45]].map(([u,v])=>[x+ux*u-uz*v,z+uz*u+ux*v]);if(area2(box)<0)box.reverse();walls(BP,box,top+rh-.6,top+rh+.9,col2.set('#9a5a48'),false);cap(BFlat,box,top+rh+.9,col2.set('#4a4a4c'))}}
   return}
@@ -234,6 +248,8 @@ KINDS.forEach(k=>{if(!BW[k].p.length)return;const m=new THREE.MeshStandardMateri
 bmesh(BP,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,side:THREE.DoubleSide}),{uv:false});
 const snowRoof=(m,tex,s)=>{const t=tex?texture(tex,uv()).rgb.mul(.55).add(.55):vec3(1);m.colorNode=mix(vertexColor().mul(t),vec3(.95,.96,.98),uSnow.mul(tsmooth(.25,.6,normalWorld.y)).mul(s));m.roughnessNode=float(.85).sub(uWet.mul(.4));return m};
 bmesh(BRoof,snowRoof(new THREE.MeshStandardNodeMaterial({side:THREE.DoubleSide,metalness:.1}),roofTex,1));
+if(marketRoof.p.length){const m=bmesh(marketRoof,snowRoof(new THREE.MeshStandardNodeMaterial({side:THREE.DoubleSide,metalness:.12}),profile,1));m.name='market-photo-profile-roofs'}
+if(marketFront.p.length){const m=bmesh(marketFront,new THREE.MeshStandardMaterial({map:greenFront,vertexColors:true,roughness:.85}));m.name='market-photo-green-fronts'}
 bmesh(BFlat,snowRoof(new THREE.MeshStandardNodeMaterial({metalness:0}),flatTex,1));
 
 export {snowRoof,winMats};

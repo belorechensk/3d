@@ -7,18 +7,24 @@ import {canvasTex} from '../../core/textures.js';
 import {geoFrom} from '../../core/draping.js';
 import {LM,M,blockFoot} from '../../landmarks/common.js';
 import {bake} from '../../park/figures.js';
+import {siding,plaster,stone as stoneTex,pavers,panes,brownSheet,brownTile,silverSheet,boxMetric,quadMetric} from '../market-photo-materials.js';
 
 {const A=[-427,-739],f=[.767,-.641],n=[.641,.767],C=[-425.3,-724.5],v=[.344,-.939],r=[.939,.344];
  const y0=H(-421,-737),all=new THREE.Group();
  const frame=(p,ry)=>{const g=new THREE.Group();g.position.set(p[0],y0,p[1]);g.rotation.y=ry;all.add(g);return g};
  const F=frame(A,Math.atan2(n[0],n[1])),V=frame(C,Math.atan2(-v[0],-v[1]));
  const mm={};const col=(c,o)=>mm[c]??=M(c,{roughness:.82,side:THREE.DoubleSide,...o});
- const cream=col('#e9e2c9'),line=col('#c9c1a6'),yellow=col('#e3d29a'),white=col('#eeeeea'),grey=col('#c7c8c4'),dark=col('#3a3f44'),
-  plinth=col('#8f8a7a'),brown=col('#6e3f34'),wood=col('#7a5535'),pipe=col('#d9b02c'),steel=col('#aeb4b8',{roughness:.35,metalness:.6}),
-  iron=col('#8a9096',{roughness:.45,metalness:.55}),glass=col('#3d5468',{roughness:.25,metalness:.35}),pink=col('#b98f86'),asph=col('#57585a'),stone=col('#cfc8b4');
- const bx=(g,w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o};
+ const metric=(name,map,scale,roughness=.85,o={})=>{const m=M('#ffffff',{map,roughness,side:THREE.DoubleSide,...o});m.name=name;m.userData.metric=scale;return m};
+ const cream=metric('samson-photo-siding',siding,[1,.44]),yellow=metric('samson-photo-plaster',plaster,[1,1]),white=col('#eeeeea'),grey=col('#c7c8c4'),dark=col('#3a3f44'),
+  plinth=metric('samson-photo-stone',stoneTex,[1.1,.6]),brown=metric('samson-photo-sheet',brownSheet,[.88,1],.67,{metalness:.12}),
+  roofTile=metric('samson-photo-tile-roof',brownTile,[.88,1.2],.67,{metalness:.1}),silverRoof=metric('samson-photo-silver-sheet',silverSheet,[.88,1],.67,{metalness:.12}),
+  wood=col('#7a5535'),pipe=col('#d9b02c'),steel=col('#aeb4b8',{roughness:.35,metalness:.6}),
+  iron=col('#8a9096',{roughness:.45,metalness:.55}),asph=col('#57585a'),stone=metric('samson-photo-concrete',plaster,[1.2,1.2],.95,{color:'#b8b9b3'}),
+  pink=metric('samson-photo-pavers',pavers,[1.6,1.6]),glassM=panes.map((map,i)=>{const m=M('#fff',{map,roughness:.28,metalness:.14,side:THREE.DoubleSide});m.name='samson-photo-glass-'+i;return m}),glass=glassM[0];
+ let paneIndex=0;
+ const bx=(g,w,h,d,m,x,y,z)=>{const geo=new THREE.BoxGeometry(w,h,d);if(m===glass)m=glassM[paneIndex++%glassM.length];if(m.userData.metric)boxMetric(geo,...m.userData.metric);const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);g.add(o);return o};
  const rod=(g,a,b,t,m)=>{const va=new THREE.Vector3(...a),d=new THREE.Vector3(...b).sub(va),o=bx(g,t,d.length(),t,m,0,0,0);o.position.copy(va).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())};
- const quad=(g,a,b,c,d,m)=>g.add(new THREE.Mesh(geoFrom([a,b,c,a,c,d].flat(),[0,0,1,0,1,1,0,0,1,1,0,1]),m));
+ const quad=(g,a,b,c,d,m)=>g.add(new THREE.Mesh(geoFrom([a,b,c,a,c,d].flat(),m.userData.metric?quadMetric(a,b,c,d,...m.userData.metric):[0,0,1,0,1,1,0,0,1,1,0,1]),m));
  const sign=(g,w,h,x,y,z,draw,clear=false,ry=0)=>{const t=canvasTex(draw,Math.min(1024,Math.round(w*128)),Math.max(48,Math.round(h*128)),true,false),
   o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),M('#ffffff',{map:t,roughness:.6,transparent:clear,alphaTest:clear?.4:0,side:clear?THREE.DoubleSide:THREE.FrontSide}));o.position.set(x,y,z);o.rotation.y=ry;g.add(o)};
  const word=(text,color,font,edge)=>(c,w,h)=>{c.textAlign='center';c.textBaseline='middle';c.font=font(h);if(edge){c.strokeStyle=edge;c.lineWidth=h*.09;c.strokeText(text,w/2,h*.54,w*.98)}c.fillStyle=color;c.fillText(text,w/2,h*.54,w*.98)};
@@ -26,7 +32,7 @@ import {bake} from '../../park/figures.js';
 
  /* ---------- двухэтажная часть под сайдингом (x 0…9) ---------- */
  bx(F,9,8.6,.12,cream,4.5,4.1,.12);
- for(let h=.8;h<8.3;h+=.22)bx(F,9,.022,.02,line,4.5,h,.19);
+
  bx(F,9.05,.55,.16,plinth,4.5,.27,.15);bx(F,9.4,.2,.6,white,4.5,8.45,.3);
  // низ правее крыльца — гладкий жёлтый
  bx(F,6.6,3.2,.04,yellow,5.6,1.95,.2);
@@ -34,7 +40,7 @@ import {bake} from '../../park/figures.js';
  for(const x of[3.2,7.3]){bx(F,.95,1.95,.06,white,x,6.35,.21);bx(F,.78,1.8,.06,glass,x,6.33,.24);
   const a=new THREE.Mesh(new THREE.CircleGeometry(.48,20,0,Math.PI),white);a.position.set(x,7.32,.25);F.add(a);const b=new THREE.Mesh(new THREE.CircleGeometry(.39,20,0,Math.PI),glass);b.position.set(x,7.32,.262);F.add(b);
   bx(F,.05,2.15,.02,white,x,6.45,.28);for(const h of[5.95,6.65,7.32])bx(F,.8,.05,.02,white,x,h,.28)}
- for(const[x,h]of[[1.9,7.85],[4.45,7.75],[.8,3.8],[3.05,3.7]]){bx(F,1,.78,.34,white,x,h,.36);const c=new THREE.Mesh(new THREE.TorusGeometry(.26,.03,6,20),grey);c.position.set(x-.15,h,.55);F.add(c);const d=new THREE.Mesh(new THREE.CircleGeometry(.24,20),col('#8d9496'));d.position.set(x-.15,h,.545);F.add(d);bx(F,1.02,.04,.36,grey,x,h-.42,.36)}
+ for(const[x,h]of[[1.9,7.85],[4.45,7.75],[.8,3.8],[3.05,3.7]]){bx(F,1,.78,.34,white,x,h,.36);const c=new THREE.Mesh(new THREE.TorusGeometry(.26,.03,6,20),grey);c.position.set(x-.15,h,.55);F.add(c);const d=new THREE.Mesh(new THREE.CircleGeometry(.24,20),col('#8d9496'));d.position.set(x-.15,h,.545);F.add(d);bx(F,1.02,.04,.36,grey,x,h-.42,.36);for(let k=-3;k<=3;k++)bx(F,.41,.013,.012,dark,x-.15,h+k*.062,.57)}
  for(const[a,b]of[[[0,5,.26],[1.45,4.75,.26]],[[1.45,4.75,.26],[1.45,3,.26]],[[1.45,3,.26],[3.6,2.95,.26]],[[3.3,2.95,.26],[3.3,1.6,.26]]])rod(F,a,b,.06,pipe);
  rod(F,[9,.3,.3],[9,8.4,.3],.1,white);
  /* пристроенный тамбур с коричневой вальмовой крышей (x 2,7…8,3) */
@@ -44,7 +50,7 @@ import {bake} from '../../park/figures.js';
   bx(F,6.15,.12,.1,white,5.5,y,z1)}
  bx(F,1.05,1.6,.06,wood,6.6,1.95,1.77);bx(F,.85,1.4,.06,glass,6.6,1.95,1.79);for(const x of[6.33,6.6,6.87])bx(F,.05,1.4,.02,wood,x,1.95,1.83);bx(F,.9,.05,.02,wood,6.6,2.15,1.83);
  /* ---------- длинный корпус со стеклянной галереей (x 9…22) ---------- */
- bx(F,13.1,8.6,.12,cream,15.55,4.1,.12);for(let h=4.1;h<5.7;h+=.22)bx(F,13,.022,.02,line,15.55,h,.19);
+ bx(F,13.1,8.6,.12,cream,15.55,4.1,.12);
  bx(F,12.8,1.95,.05,white,15.55,6.8,.2);for(let i=0;i<14;i++){const x=9.6+i*.91;bx(F,.8,1.75,.05,glass,x,6.8,.23);bx(F,.05,1.75,.02,white,x,6.8,.265)}bx(F,12.8,.06,.02,white,15.55,7.2,.268);
  bx(F,12.6,2.9,.05,white,15.6,2.35,.2);for(let i=0;i<9;i++){const x=10+i*1.4;bx(F,1.25,2.7,.05,glass,x,2.35,.23);bx(F,.05,2.7,.02,white,x,2.35,.265)}
  sign(F,4.4,1.3,11.8,2.7,.28,(c,w,h)=>{c.clearRect(0,0,w,h);for(let i=0;i<46;i++){c.fillStyle=['#d77fb0','#e9a2c4','#c94f7d','#f0d9e4','#6d9a58'][i%5];c.beginPath();c.arc((i*37)%w,h*.35+(i*53)%(h*.6),h*.09,0,7);c.fill()}},true);
@@ -62,7 +68,7 @@ import {bake} from '../../park/figures.js';
  for(let x=23.5;x<47;x+=2.6){bx(F,2,2.4,.05,white,x,1.4,.17);bx(F,1.8,2.2,.05,glass,x,1.4,.2)}
  quad(F,[22,6,.9],[48.1,6,.9],[48.1,7,.12],[22,7,.12],brown);
  // бордовая кровля над корпусом
- {const D=12;quad(F,[0,8.5,.55],[9.2,8.5,.55],[9.2,9.6,-D/2],[0,9.6,-D/2],grey);quad(F,[0,9.6,-D/2],[9.2,9.6,-D/2],[9.2,8.5,-D],[0,8.5,-D],grey);
+ {const D=12;quad(F,[0,8.5,.55],[9.2,8.5,.55],[9.2,9.6,-D/2],[0,9.6,-D/2],silverRoof);quad(F,[0,9.6,-D/2],[9.2,9.6,-D/2],[9.2,8.5,-D],[0,8.5,-D],silverRoof);
   quad(F,[9.2,8.3,.7],[48.1,8.3,.7],[48.1,10.2,-D/2],[9.2,10.2,-D/2],brown);quad(F,[9.2,10.2,-D/2],[48.1,10.2,-D/2],[48.1,8.3,-D],[9.2,8.3,-D],brown);
   for(const x of[0,9.2,48.1])quad(F,[x,7.8,.1],[x,x?10.2:9.6,-D/2],[x,7.8,-D],[x,7.8,-D/2],cream)}
 
@@ -94,8 +100,8 @@ import {bake} from '../../park/figures.js';
 
  /* ---------- киоск «Мария» справа (фасад к камере, d=14,6) ---------- */
  {const x0=3.7,x1=8.4,w=x1-x0,cx=(x0+x1)/2,d=14.6,D=4;
-  bx(V,w,4.95,D,col('#ecebe4'),cx,2.47,-d-D/2);bx(V,w+.04,.5,D+.04,col('#4b4a4c'),cx,.25,-d-D/2);
-  quad(V,[x0-.45,4.95,-d+.4],[x1+.3,4.95,-d+.4],[x1+.3,5.95,-d-1.2],[x0-.1,5.95,-d-1.2],brown);quad(V,[x0-.1,5.95,-d-1.2],[x1+.3,5.95,-d-1.2],[x1+.3,4.95,-d-D-.3],[x0-.45,4.95,-d-D-.3],brown);
+  bx(V,w,4.95,D,col('#ecebe4'),cx,2.47,-d-D/2);bx(V,w+.04,.5,D+.04,plinth,cx,.25,-d-D/2);
+  quad(V,[x0-.45,4.95,-d+.4],[x1+.3,4.95,-d+.4],[x1+.3,5.95,-d-1.2],[x0-.1,5.95,-d-1.2],roofTile);quad(V,[x0-.1,5.95,-d-1.2],[x1+.3,5.95,-d-1.2],[x1+.3,4.95,-d-D-.3],[x0-.45,4.95,-d-D-.3],roofTile);
   quad(V,[x0,4.95,-d],[x0,5.95,-d-1.2],[x0,4.95,-d-D],[x0,4.95,-d-D/2],col('#ecebe4'));bx(V,w+.75,.12,.1,white,cx-.07,4.95,-d+.4);
   bx(V,2.75,2.65,.06,white,5.3,2.6,-d+.02);bx(V,2.55,2.45,.06,glass,5.3,2.6,-d+.05);bx(V,2.55,.08,.03,white,5.3,3.05,-d+.1);bx(V,.08,1.75,.03,white,5.35,2.22,-d+.1);
   sign(V,.55,.38,4.6,2.35,-d+.11,(c,W,h)=>{c.fillStyle='#e8eaee';c.fillRect(0,0,W,h);c.fillStyle='#b07848';for(const x of[.14,.56])c.fillRect(W*x,h*.3,W*.28,h*.55);c.fillStyle='#2a4f86';c.fillRect(W*.1,h*.1,W*.8,h*.1)});

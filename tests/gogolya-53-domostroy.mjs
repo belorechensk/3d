@@ -25,6 +25,7 @@ const node=new Proxy(function(){},{get:(o,k)=>k===Symbol.toPrimitive?()=>0:node,
 const mocks=new Map([
  ['/core/loader.js','export const THREE=globalThis.__g53.THREE;export const lmsg={};'],
  ['/core/scene.js','const n=globalThis.__g53.node;export const scene={add:m=>globalThis.__g53.meshes.push(m)};export const float=n,mix=n,normalWorld=n,texture=n,tsmooth=n,uSnow=n,uWet=n,uv=n,vec3=n,vertexColor=n;'],
+ ['/blocks/market-photo-materials.js','export const profile=null,greenFront=null;'],
  ['/core/textures.js',"const T=globalThis.__g53.THREE;export const KINDS=['panel','office','shop','house','garage'];export const FT={},FL={};KINDS.forEach(k=>{FT[k]=new T.Texture();FL[k]=null});export const flatTex=null,roofTex=null;"],
  ['/ground/areas.js','export function area2(P){let s=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];s+=a[0]*b[1]-b[0]*a[1]}return s}']
 ]);

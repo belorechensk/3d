@@ -17,14 +17,16 @@ function walls(B,P,y0,y1,color,tex,vOff=0,out=0){let s=0;for(let i=0;i<P.length;
  tri(B,a0,b1,b0,color,[u0,v0,u1,v1,u1,v0]);tri(B,a0,a1,b1,color,[u0,v0,u0,v1,u1,v1]);s+=len}}
 function cap(B,P,y,color,uvS=6){const tr=THREE.ShapeUtils.triangulateShape(P.map(p=>new THREE.Vector2(p[0],p[1])),[]);for(const t of tr){let a=[P[t[0]][0],y,P[t[0]][1]],b=[P[t[1]][0],y,P[t[1]][1]],c=[P[t[2]][0],y,P[t[2]][1]];const ny=(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]);if(ny<0){const k=b;b=c;c=k}tri(B,a,b,c,color,[a[0]/uvS,a[2]/uvS,b[0]/uvS,b[2]/uvS,c[0]/uvS,c[2]/uvS])}}
 function obb(P){let best=null;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);const c=Math.cos(ang),s=Math.sin(ang);let mn=[1e9,1e9],mx=[-1e9,-1e9];for(const p of P){const u=p[0]*c+p[1]*s,v=-p[0]*s+p[1]*c;mn=[Math.min(mn[0],u),Math.min(mn[1],v)];mx=[Math.max(mx[0],u),Math.max(mx[1],v)]}const A=(mx[0]-mn[0])*(mx[1]-mn[1]);if(!best||A<best.A)best={A,c,s,mn,mx}}const{c,s,mn,mx}=best;const T=(u,v)=>[u*c-v*s,u*s+v*c];return{A:best.A,P:[T(mn[0],mn[1]),T(mx[0],mn[1]),T(mx[0],mx[1]),T(mn[0],mx[1])]}}
-function pitched(P,y,hip,rc,wc,over){// P rectangle 4 pts CCW
+function pitched(P,y,hip,rc,wc,over,profileBatch=null){// P rectangle 4 pts CCW
  let Q=P;const d01=Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]),d12=Math.hypot(P[2][0]-P[1][0],P[2][1]-P[1][1]);if(d12>d01)Q=[P[1],P[2],P[3],P[0]];
  const cxp=(Q[0][0]+Q[2][0])/2,czp=(Q[0][1]+Q[2][1])/2;Q=Q.map(p=>{const dx=p[0]-cxp,dz=p[1]-czp,l=Math.hypot(dx,dz);return[p[0]+dx/l*over,p[1]+dz/l*over]});
  const Lg=Math.hypot(Q[1][0]-Q[0][0],Q[1][1]-Q[0][1]),Ls=Math.hypot(Q[2][0]-Q[1][0],Q[2][1]-Q[1][1]);const rh=Math.min(3.4,Ls*.34);
  const ux=(Q[1][0]-Q[0][0])/Lg,uz=(Q[1][1]-Q[0][1])/Lg;const m30=[(Q[3][0]+Q[0][0])/2,(Q[3][1]+Q[0][1])/2],m12=[(Q[1][0]+Q[2][0])/2,(Q[1][1]+Q[2][1])/2];
  const inset=hip?Math.min(Ls/2,Lg/2-0.3):0;const r1=[m30[0]+ux*inset,y+rh,m30[1]+uz*inset],r2=[m12[0]-ux*inset,y+rh,m12[1]-uz*inset];const q=Q.map(p=>[p[0],y,p[1]]);
- const U=(p)=>[p[0]/4,p[2]/4];const t=(a,b,c,cc)=>tri(BRoof,a,b,c,cc,[...U(a),...U(b),...U(c)]);
+ // Для профильных листов ось u вдоль карниза, v по скату, а не по глобальному x/z.
+ const U=(p)=>[p[0]/4,p[2]/4];const S=(p)=>[((p[0]-q[0][0])*ux+(p[2]-q[0][2])*uz)/.88,((p[0]-q[0][0])*(-uz)+(p[2]-q[0][2])*ux)*Math.hypot(1,2*rh/Ls)];
+ const t=(a,b,c,cc,gable=false)=>{const B=profileBatch&&!gable?profileBatch:BRoof,F=B===profileBatch?S:U;tri(B,a,b,c,cc,[...F(a),...F(b),...F(c)])};
  t(q[0],q[1],r2,rc);t(q[0],r2,r1,rc);t(q[2],q[3],r1,rc);t(q[2],r1,r2,rc);
- t(q[1],q[2],r2,hip?rc:wc);t(q[3],q[0],r1,hip?rc:wc);return rh}
+ t(q[1],q[2],r2,hip?rc:wc,!hip);t(q[3],q[0],r1,hip?rc:wc,!hip);return rh}
 
 export {tags,WALL,ROOFC,BW,BP,BRoof,BFlat,foot,bInfo,specials,SP,col,col2,tri,walls,cap,obb,pitched};
