@@ -31,8 +31,9 @@ def fit_photo(c):
     opt=least_squares(err,initial,bounds=bounds,loss='soft_l1',f_scale=8)
     def scores(v):
         pr=project(v);e=np.linalg.norm(pr-pixels,axis=1);tol=c['width']*.02
-        return {'fitRms':round(float(np.sqrt(np.mean(e[fit]**2))),1),'checkRms':round(float(np.sqrt(np.mean(e[check]**2))),1),'within':int(np.sum(e[check]<=tol)),'checks':int(np.sum(check)),'percent':round(float(np.mean(e[check]<=tol)*100)), 'tolerance':round(tol,1),'points':[dict(label=p['label'],role=p['role'],pixel=p['pixel'],projected=[round(float(x),1) for x in point],error=round(float(error),1)) for p,point,error in zip(c['controls'],pr,e)]}
+        return {'fitRms':round(float(np.sqrt(np.mean(e[fit]**2))),1),'checkRms':round(float(np.sqrt(np.mean(e[check]**2))),1),'within':int(np.sum(e[check]<=tol)),'checks':int(np.sum(check)),'percent':int(np.floor(float(np.mean(e[check]<=tol)*100)+.5)), 'tolerance':round(tol,1),'points':[dict(label=p['label'],role=p['role'],pixel=p['pixel'],projected=[round(float(x),1) for x in point],error=round(float(error),1)) for p,point,error in zip(c['controls'],pr,e)]}
     dx,dz,yaw,pitch,fov=opt.x
-    return {'id':c['id'],'initial':scores(initial),'fitted':scores(opt.x),'camera':[round(44.7607-(a['z']+dz)/111132,8),round(39.8728+(a['x']+dx)/79202,8)],'heading':round(float(yaw),2),'pitch':round(float(pitch),2),'fov':round(float(fov),2),'eye':a['eye'],'positionShift':round(float(np.hypot(dx,dz)),2),'solverSuccess':bool(opt.success)}
+    baseline=initial.copy();baseline[4]=a.get('baselineFov',a['fov'])
+    return {'id':c['id'],'initial':scores(baseline),'fitted':scores(opt.x),'camera':[round(44.7607-(a['z']+dz)/111132,8),round(39.8728+(a['x']+dx)/79202,8)],'heading':round(float(yaw),2),'pitch':round(float(pitch),2),'fov':round(float(fov),2),'eye':a['eye'],'positionShift':round(float(np.hypot(dx,dz)),2),'solverSuccess':bool(opt.success)}
 
 if __name__=='__main__':print(json.dumps([fit_photo(c) for c in json.load(sys.stdin)],ensure_ascii=False,indent=2))

@@ -65,7 +65,7 @@ for(const [i,p] of PHOTO_REFS.entries()){
 }
 setPhotoEnabled(true);
 const layer=scene.getObjectByName('reference-photo-layer'),markerRoot=el('photoMarkers'),buttons=markerRoot.children.slice(1);
-assert(layer.visible);assert.equal(buttons.length,83);assert.equal(buttons.filter(b=>b.dataset.alignment!=='↔ —').length,9);assert(!markerRoot.hidden&&!el('photoPanel').hidden);
+assert(layer.visible);assert.equal(buttons.length,83);assert.equal(buttons.filter(b=>b.dataset.alignment!=='↔ —').length,10);assert(!markerRoot.hidden&&!el('photoPanel').hidden);
 assert.equal(el('photoCount').textContent,'83');
 assert.equal(loaded.length,0,'overview must use only thumbnail atlas, not 83 WebGL textures');
 hooks.forEach(f=>f());assert.equal(buttons.filter(b=>!b.hidden).length,83,'overview must show every curated frame');

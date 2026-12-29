@@ -21,7 +21,7 @@ import {bake} from '../park/figures.js';
  const pl=(x,z)=>ll(44.7607-z/111132,39.8728+x/79202);
  const bx=(g,w,h,d,m,x,y,z,ry=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.y=ry;g.add(o);return o};
  const cyl=(g,r1,r2,h,n,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n),m);o.position.set(x,y,z);g.add(o);return o};
- const done=g=>{const b=bake(g);b.traverse(o=>{if(o.isMesh){o.castShadow=!o.material.transparent&&!o.material.alphaTest;o.receiveShadow=true}});LM.add(b)};
+ const done=g=>{const b=bake(g);if(g.name)b.name=g.name;b.traverse(o=>{if(o.isMesh){o.castShadow=!o.material.transparent&&!o.material.alphaTest;o.receiveShadow=true}});LM.add(b)};
  // стена как фасад: L — длина, s — метры вправо от середины (глядя на стену), o — метры наружу
  const edge=(a,b,P)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);let nx=(b[1]-a[1])/L,nz=-(b[0]-a[0])/L;const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;if(inPolyL(mx+nx*.3,mz+nz*.3,P)){nx=-nx;nz=-nz}const ry=Math.atan2(nx,nz),ux=Math.cos(ry),uz=-Math.sin(ry);
   const at=(s,o)=>[mx+ux*s+nx*o,mz+uz*s+nz*o];return{L,ry,nx,nz,ux,uz,at}};
@@ -39,9 +39,19 @@ import {bake} from '../park/figures.js';
   
  {const P=[[-395,-463],[-406,-481],[-412,-478],[-407,-468],[-419,-462],[-413,-453]].map(p=>pl(...p));
   const ys=P.map(p=>H(p[0],p[1])),low=Math.min(...ys)-.4,y0=Math.max(...ys),HW=5.65;const g=new THREE.Group();
-  const wall=M('#ffffff',{map:brick('#ea966c','rgba(255,214,184,.45)',.07),roughness:.9,side:THREE.DoubleSide}),trim=M('#dc8262',{roughness:.85}),trim2=M('#e89674',{roughness:.85}),plinth=M('#4a2d28',{roughness:.9}),sillM=M('#7c3431',{roughness:.6}),
+  // Материалы фасада по CC BY-SA 4.0 (Belrudom, Commons 63488873, 2017).
+  // Карты рисуются процедурно, оригинальные пиксели не копируются.
+  const mortarTex=canvasTex((c,w,h)=>{c.fillStyle='#929292';c.fillRect(0,0,w,h);let seed=1907;const r=()=>((seed=seed*48271%2147483647)/2147483647);
+   for(let i=0;i<4500;i++){c.fillStyle=r()<.5?'rgba(0,0,0,.09)':'rgba(255,255,255,.09)';c.fillRect(r()*w,r()*h,1+r()*2,1+r()*2)}
+   c.fillStyle='#474747';for(let j=0;j<16;j++){c.fillRect(0,j*h/16,w,2);for(let i=0;i<8;i++)c.fillRect((i*w/8+(j%2)*w/16)%w,j*h/16,2,h/16)}
+  },256,256,false,true);
+  const wall=M('#ffffff',{map:brick('#e3a085','rgba(245,195,171,.38)',.055),bumpMap:mortarTex,bumpScale:.018,roughness:.92,metalness:0,side:THREE.DoubleSide}),trim=M('#dc8262',{roughness:.85}),trim2=M('#e89674',{roughness:.85}),plinth=M('#4a2d28',{roughness:.9}),sillM=M('#7c3431',{roughness:.6}),
    wood=M('#c4701f',{roughness:.55}),woodD=M('#96501a',{roughness:.55}),iron=M('#241d1d',{metalness:.5,roughness:.45}),rail=M('#6e3a2c',{metalness:.4,roughness:.5}),stone=M('#6f6a62',{roughness:.95}),yellow=M('#e0b422',{roughness:.7}),greyD=M('#69717c',{roughness:.5});
-  const pane=GM('#3f4f5e','#ffcf8a',.28);pane.roughness=.15;pane.metalness=.35;
+  const woodTex=canvasTex((c,w,h)=>{c.fillStyle='#c18a52';c.fillRect(0,0,w,h);let seed=71;const r=()=>((seed=seed*48271%2147483647)/2147483647);for(let i=0;i<160;i++){const x=r()*w;
+   c.strokeStyle=r()<.5?'rgba(64,30,12,.13)':'rgba(249,213,154,.15)';c.lineWidth=.6+r()*1.2;c.beginPath();c.moveTo(x,0);c.bezierCurveTo(x+3,h*.25,x-3,h*.75,x,h);c.stroke()}
+  },128,256,true,false);wood.map=woodD.map=woodTex;wood.color.set('#e0bf93');woodD.color.set('#aa815b');wood.roughness=.64;woodD.roughness=.66;
+  const glassTex=canvasTex((c,w,h)=>{const g=c.createLinearGradient(0,0,w*.2,h);g.addColorStop(0,'#687783');g.addColorStop(.36,'#45545f');g.addColorStop(.75,'#273138');g.addColorStop(1,'#51554d');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='rgba(205,215,210,.09)';c.fillRect(w*.12,0,w*.16,h)},128,128,true,false);
+  const pane=GM('#b5c0c4','#ffcf8a',.28);pane.map=glassTex;pane.roughness=.22;pane.metalness=.16;
   // окно с наличником: стойки, перемычка с замком, подоконник и фартук с «сухариками»
   const win=(e,s)=>{const b=on(g,e,y0),f=flat(g,e,y0),W=1.36,y1=1.45,y2=3.85,c=(y1+y2)/2;f(W,y2-y1,pane,s,c,.04);
    b(W,.09,.08,wood,s,y2-.05,.07);b(W,.09,.08,wood,s,y1+.05,.07);[-W/2,0,W/2].forEach(u=>b(.09,y2-y1,.08,wood,s+u,c,.07));b(W,.07,.07,wood,s,y2-.66,.07);[-W/4,W/4].forEach(u=>b(.035,y2-y1-.7,.05,woodD,s+u,c-.35,.06));
@@ -103,15 +113,24 @@ import {bake} from '../park/figures.js';
    flat(g,E[5],y0)(2.5,2.8,signMat(250,280,c=>{c.fillStyle='#dfe9d8';c.fillRect(0,0,250,280);c.fillStyle='#4d8a4a';c.fillRect(0,0,250,42);c.fillStyle='#fff';c.fillRect(30,12,190,16);let q=7;for(let j=0;j<5;j++)for(let i=0;i<4;i++){q=(q*53)%251;c.fillStyle=`rgb(${80+q%120},${90+(q*3)%110},${80+(q*7)%120})`;c.fillRect(12+i*58,54+j*44,50,36)}},.15),-L2-1.6,2.35,.1);
    foot.push([E[5].at(-L2-3.3,.3),E[5].at(-L2,.3),E[5].at(-L2,-2.6),E[5].at(-L2-3.3,-2.6)])}
   // вальмовая крыша из тёмно-красной металлочерепицы над двумя крыльями
-  const roofM=M('#ffffff',{map:canvasTex((c,w,h)=>{c.fillStyle='#74221c';c.fillRect(0,0,w,h);for(let y=0;y<h;y+=16){c.fillStyle='rgba(0,0,0,.28)';c.fillRect(0,y,w,3);c.fillStyle='rgba(255,255,255,.10)';c.fillRect(0,y+3,w,3)}for(let x=0;x<w;x+=16){c.fillStyle='rgba(0,0,0,.14)';c.fillRect(x,0,2,h)}},128,128),metalness:.08,roughness:.7,side:THREE.DoubleSide});
+  // 6 волн на 1,2 м × 3 горизонтальных ряда на 1,05 м; примерный шаг
+  // металлочерепицы. Изображение и рельеф используют одинаковые координаты.
+  const roofDraw=relief=>(c,w,h)=>{for(let x=0;x<w;x++){const a=(x/w*6)%1,v=Math.pow(Math.sin(a*Math.PI),2);
+    c.fillStyle=relief?`rgb(${85+Math.round(v*100)},${85+Math.round(v*100)},${85+Math.round(v*100)})`:`rgb(${113+Math.round(v*42)},${52+Math.round(v*31)},${49+Math.round(v*29)})`;c.fillRect(x,0,1,h)}
+   for(let y=0;y<h;y+=h/3){c.fillStyle=relief?'#454545':'rgba(38,15,12,.38)';c.fillRect(0,y,w,3);c.fillStyle=relief?'#c9c9c9':'rgba(246,189,171,.14)';c.fillRect(0,y+3,w,3)}
+  };
+  const roofM=M('#ffffff',{map:canvasTex(roofDraw(false),256,256,true,true),bumpMap:canvasTex(roofDraw(true),256,256,false,true),bumpScale:.045,metalness:.13,roughness:.64,side:THREE.DoubleSide});
+  const roofFace=(pts)=>{const a=new THREE.Vector3(...pts[0]),u=new THREE.Vector3(...pts[1]).sub(a).normalize(),d=new THREE.Vector3(...pts[2]).sub(a);d.addScaledVector(u,-d.dot(u)).normalize();
+   const pos=[],uv=[];for(let i=1;i<pts.length-1;i++)for(const p of[pts[0],pts[i],pts[i+1]]){const q=new THREE.Vector3(...p).sub(a);pos.push(...p);uv.push(q.dot(u)/1.2,q.dot(d)/1.05)}
+   g.add(new THREE.Mesh(geoFrom(pos,uv),roofM))};
   const fr=(u,d)=>{const s=u-F.L/2,p=F.at(-F.L/2+u,-d);return p};
   const hip=(u0,u1,d0,d1,rh)=>{const o=.5,A=fr(u0-o,d0-o),B=fr(u1+o,d0-o),C=fr(u1+o,d1+o),D=fr(u0-o,d1+o),y=y0+HW+.02,v=(p,h=0)=>[p[0],y+h,p[1]];const lu=u1-u0,ld=d1-d0,hw=Math.min(lu,ld)/2;
    const[r1,r2]=lu>=ld?[fr(u0+hw,(d0+d1)/2),fr(u1-hw,(d0+d1)/2)]:[fr((u0+u1)/2,d0+hw),fr((u0+u1)/2,d1-hw)];const R1=v(r1,rh),R2=v(r2,rh);
-   if(lu>=ld){poly3(g,[v(A),v(B),R2,R1],roofM);poly3(g,[v(C),v(D),R1,R2],roofM);poly3(g,[v(B),v(C),R2],roofM);poly3(g,[v(D),v(A),R1],roofM)}
-   else{poly3(g,[v(A),v(B),R1],roofM);poly3(g,[v(C),v(D),R2],roofM);poly3(g,[v(B),v(C),R2,R1],roofM);poly3(g,[v(D),v(A),R1,R2],roofM)}};
+   if(lu>=ld){roofFace([v(A),v(B),R2,R1]);roofFace([v(C),v(D),R1,R2]);roofFace([v(B),v(C),R2]);roofFace([v(D),v(A),R1])}
+   else{roofFace([v(A),v(B),R1]);roofFace([v(C),v(D),R2]);roofFace([v(B),v(C),R2,R1]);roofFace([v(D),v(A),R1,R2])}};
   hip(0,21.2,0,7.4,1.3);hip(0,11,0,20.7,1.45);
   for(const[u,d]of[[6,4.2],[16,4.2],[5,14]]){const p=fr(u,d);bx(g,.6,1.2,.6,trim,p[0],y0+HW+1.2,p[1],F.ry);bx(g,.8,.14,.8,plinth,p[0],y0+HW+1.85,p[1],F.ry)}
-  done(g);foot.push(P);globeAt(...F.at(-7,5.2),3.6);globeAt(...F.at(9,5.2),3.6);
+  g.name='music-school-krasnaya-65';done(g);foot.push(P);globeAt(...F.at(-7,5.2),3.6);globeAt(...F.at(9,5.2),3.6);
   // тротуар перед фасадами и дорожка от проезда к крыльцу с белыми бордюрами
   pave([F.at(-F.L/2-1.5,0),F.at(F.L/2+1,0),F.at(F.L/2+1,4.4),F.at(-F.L/2-1.5,4.4)]);pave([E[5].at(-E[5].L/2,0),E[5].at(E[5].L/2,0),E[5].at(E[5].L/2+1.5,3.2),E[5].at(-E[5].L/2,3.2)]);
   pave([F.at(-1.8,4.4),F.at(1.8,4.4),F.at(1.8,7.6),F.at(-1.8,7.6)],false);ribbon([F.at(-1.9,4.6),F.at(-1.9,7.4)],.22,.2,curbB,2);ribbon([F.at(1.9,4.6),F.at(1.9,7.4)],.22,.2,curbB,2)
