@@ -71,10 +71,10 @@ import {bake} from '../../park/figures.js';
  P(-2.6,13,2.95,.6);P(1.75,14,3.1,.65);P(-5.4,14.8,2.75,.55);
  // фермы над столбами и труба
  for(const[x,d]of[[-2.6,13],[1.75,14]]){for(const s of[-.3,.3])rod(V,[x+s,3,-d],[x+s*.15,5.5,-d],.06,iron);for(let k=0;k<5;k++){const h=3.1+k*.45,a=.3-k*.05;rod(V,[x-a,h,-d],[x+a,h+.45,-d],.03,iron);rod(V,[x-a,h,-d],[x+a,h,-d],.03,iron)}}
- rod(V,[-2.55,2.9,-13.15],[-2.6,7.9,-13.15],.2,steel);bx(V,.34,.1,.34,steel,-2.6,7.95,-13.15);
+ rod(V,[-3.35,2.9,-13.0],[-3.4,7.9,-13.0],.18,steel);bx(V,.32,.1,.32,steel,-3.4,7.95,-13.0);
  for(const h of[4.25,5.12,5.62])rod(V,[-3.4,h,-13.45],[2.3,h,-13.45],.05,iron);
- sign(V,5.75,1.15,-.55,4.75,-13.38,word('САМСОН','#1d3c78',h=>`700 ${h*.98}px "Old English Text MT","UnifrakturCook",Georgia,serif`,'#e8edf4'),true);
- sign(V,4.85,.5,-.12,5.38,-13.36,word('ТОРГОВЫЙ  ДОМ','#c4241c',sans(.82),'#f2e8e0'),true);
+ sign(V,5.75,1.15,-.55,4.75,-13.52,word('САМСОН','#1d3c78',h=>`700 ${h*.98}px "Old English Text MT","UnifrakturCook",Georgia,serif`,'#e8edf4'),true);
+ sign(V,4.85,.5,-.12,5.38,-13.50,word('ТОРГОВЫЙ  ДОМ','#c4241c',sans(.82),'#f2e8e0'),true);
  // решётчатые створки, открытые внутрь, и калитка слева
  const leaf=(a,b,h)=>{const at=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];for(const y of[.2,.75,h-.35])rod(V,[a[0],y,-a[1]],[b[0],y,-b[1]],.05,iron);
   for(let i=0;i<=8;i++){const p=at(i/8),t=h-.25+.3*Math.sin(Math.PI*i/16);rod(V,[p[0],.1,-p[1]],[p[0],t,-p[1]],.035,iron)}};
