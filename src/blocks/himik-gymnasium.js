@@ -161,12 +161,12 @@ import {benchAt,globeAt} from '../landmarks/street-furniture.js';
   GI=[[304.8,1017.5],[318.8,1035.7],[300.2,1049.9],[286.2,1031.7]];
  const AN=[[314.1,1057.9],[333.4,1082.2],[323.6,1090],[328.6,1096.3],[336,1090.4],[346,1102.8],[333.3,1112.9],[323.3,1100.4],[325.5,1098.7],[320.9,1092.9],[314.2,1098.2],[294.5,1073.4]];
  const gb=Math.max(...GO.map(p=>H(...p))),gl=Math.min(...GO.concat(AN).map(p=>H(...p)))-.4;
- const gw=M('#c6a35f',{roughness:.85}),p4y=M('#ead58c',{roughness:.85}),p4pl=M('#70292b',{roughness:.8}),gt=M('#f3f1ea',{roughness:.7}),gr=M('#77787a',{roughness:.9}),gs=M('#8d877c',{roughness:.95}),gwin=GM('#3d5064','#ffcf8a',.25);gwin.metalness=.4;gwin.roughness=.2;
+ const gw=M('#c6a35f',{roughness:.85}),p4y=M('#ead58c',{roughness:.85}),p4pl=M('#70292b',{roughness:.8}),gt=M('#f3f1ea',{roughness:.7}),wall2=M('#c6a35f',{roughness:.85}),gr=M('#77787a',{roughness:.9}),gs=M('#8d877c',{roughness:.95}),gwin=GM('#3d5064','#ffcf8a',.25);gwin.metalness=.4;gwin.roughness=.2;
  poly(GO,gl,gb+1,p4pl,[GI]);poly(GO,gb+1,gb+11,gw,[GI]);poly(GO,gb+11,gb+11.15,gr,[GI]);
  poly(AN,gl,gb+7.4,gw);poly(AN,gb+7.4,gb+7.8,M('#b63a30',{roughness:.55,metalness:.2})); 
  const spots=[];const edgeW=(P,rows,hole,skip=-1)=>{let A=0;P.forEach((a,i)=>{const b=P[(i+1)%P.length];A+=a[0]*b[1]-b[0]*a[1]});const s=(A>0?1:-1)*(hole?-1:1);
-  P.forEach((a,i)=>{if(i===skip)return;const b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),n=Math.floor((L-.8)/3),nx=s*dz/L,nz=-s*dx/L;for(let k=0;k<n;k++){const t=(k+.5)/n;rows.forEach(y=>spots.push([a[0]+dx*t+nx*.04,y,a[1]+dz*t+nz*.04,Math.atan2(nx,nz)]))}})};
- edgeW(GO,[gb+2.9,gb+6.1,gb+9.3],false,0);edgeW(GI,[gb+2.9,gb+6.1,gb+9.3],true);edgeW(AN,[gb+2.4,gb+5.6],false,0);
+  P.forEach((a,i)=>{if([skip].flat().includes(i))return;const b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),n=Math.floor((L-.8)/3),nx=s*dz/L,nz=-s*dx/L;for(let k=0;k<n;k++){const t=(k+.5)/n;rows.forEach(y=>spots.push([a[0]+dx*t+nx*.04,y,a[1]+dz*t+nz*.04,Math.atan2(nx,nz)]))}})};
+ edgeW(GO,[gb+2.9,gb+6.1,gb+9.3],false,[0,GO.length-1]);edgeW(GI,[gb+2.9,gb+6.1,gb+9.3],true);edgeW(AN,[gb+2.4,gb+5.6],false,0);
  {const a=AN[0],b=AN[1],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),n=[dz/L,-dx/L],ry=Math.atan2(n[0],n[1]),pm=M('#d8c9a0',{roughness:.8}),wm=M('#eef0ea',{roughness:.6});
   const b3=(w,h,d,m,t,y,o)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(a[0]+dx*t/L+n[0]*o,y,a[1]+dz*t/L+n[1]*o);q.rotation.y=ry;q.castShadow=q.receiveShadow=true;HK.add(q)};
   const k=Math.floor(L/4.2);for(let i=0;i<=k;i++)b3(.55,7.3,.3,pm,.3+(L-.6)*i/k,gb+3.7,.08);
@@ -177,12 +177,33 @@ import {benchAt,globeAt} from '../landmarks/street-furniture.js';
  {const br=M('#ffffff',{roughness:.9,map:canvasTex((q,w,h)=>{q.fillStyle='#8d4a3a';q.fillRect(0,0,w,h);for(let r=0;r<16;r++)for(let c=-1;c<8;c++){q.fillStyle=['#9a4e3c','#a35643','#8a4233','#96493a'][(r*5+c*3+32)%4];q.fillRect((c+(r%2)*.5)*w/8+1,r*h/16+1,w/8-2,h/16-2)}},256,256)});
   br.map.wrapS=br.map.wrapT=THREE.RepeatWrapping;br.map.repeat.set(.5,.5);
   const n=[.797,-.604],u=[.604,.797],C=[336.9,1037.6];
-  const Q=[[339.5,1038.4],[335.1,1032.6],[332.3,1034.8],[336.7,1040.6]].map(p=>[C[0]+(p[0]-C[0])*1.03,C[1]+(p[1]-C[1])*1.03]);
+  const Q=[[339.5,1038.4],[335.1,1032.6],[332.3,1034.8],[338.63,1039.07]].map(p=>[C[0]+(p[0]-C[0])*1.03,C[1]+(p[1]-C[1])*1.03]);
   poly(Q,gb+1,gb+12.3,br);poly(Q,gl,gb+1.02,p4pl);poly(Q,gb+12.3,gb+12.45,gr);
   const t=canvasTex((q,w,h)=>{const g=q.createLinearGradient(0,0,0,h);g.addColorStop(0,'#5d93cc');g.addColorStop(1,'#2f5f9e');q.fillStyle=g;q.fillRect(0,0,w,h);q.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<7;i++){q.beginPath();q.moveTo(w*.78,h*.2);q.lineTo(w*(i*.18-.1),h);q.lineTo(w*(i*.18-.02),h);q.fill()}
    q.fillStyle='#1d3f86';q.beginPath();q.ellipse(w*.36,h*.16,w*.32,h*.06,-.1,0,7);q.fill();q.fillStyle='#ffe24a';q.font='800 54px "Golos Text",sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('Хочешь',w*.36,h*.16);q.fillStyle='#15233f';q.beginPath();q.arc(w*.72,h*.37,14,0,7);q.fill();q.fillRect(w*.68,h*.4,w*.09,h*.16)},256,512,true,false);
   const mx=(339.5+335.1)/2+n[0]*.14,mz=(1038.4+1032.6)/2+n[1]*.14;plane(3.6,6.4,M('#ffffff',{map:t,roughness:.7}),mx,gb+8.2,mz,Math.atan2(n[0],n[1]),HK);
-  /* вход */
+  /* боковой фасад со двора (сторона от «Химика» противоположная): вход, крыльцо и окна по wm-159646.
+     Местные оси: x вдоль стены от примыкания крыла к кирпичному углу, z наружу, y от отметки gb */
+  {const a=GO[10],b=GO[0],y=new THREE.Group();y.position.set(a[0],gb,a[1]);y.rotation.y=Math.atan2(.609,.793);HK.add(y);
+   const bar=(x0,x1,y0,y1,z0,z1,m)=>box(x1-x0,y1-y0,z1-z0,m,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,0,y);
+   const fr=M('#858c8f',{roughness:.6,metalness:.3}),shade=M('#a88a4e',{roughness:.9}),stone=M('#ffffff',{roughness:.95,map:canvasTex((q,w,h)=>{q.fillStyle='#8a8170';q.fillRect(0,0,w,h);let k=11;const R=()=>(k=k*16807%2147483647)/2147483647;for(let r=0;r<6;r++)for(let c=0;c<8;c++){q.fillStyle=['#5f574a','#726453','#4f4b43','#7a7260','#66503f'][(R()*5)|0];q.beginPath();q.ellipse((c+(r%2)*.5+R()*.3)*w/8,(r+.5+R()*.2)*h/6,w/17+R()*5,h/13+R()*4,R(),0,7);q.fill()}},256,128)});
+   stone.map.wrapS=THREE.RepeatWrapping;stone.map.repeat.set(3,1);
+   const win=(x0,x1,y0,y1,n=4)=>{bar(x0,x1,y0,y1,0,.07,fr);const w=(x1-x0-.1)/n;for(let i=0;i<n;i++)bar(x0+.1+w*i,x0+w*(i+1),y0+.1,y1-.1,.05,.1,gwin);bar(x0-.05,x1+.05,y0-.08,y0,0,.16,gt)};
+   for(const[x0,x1]of[[2,6.75],[7.5,12.5],[13.35,18.55],[19.45,24.73],[25.62,30.8]]){win(x0,x1,4.95,7.05);win(x0,x1,8.3,10.45)}
+   win(.35,1.3,4.95,7.05,1);win(.35,1.3,8.3,10.45,1);
+   win(20.8,24.6,1.35,3.4);win(25.5,30.8,1.35,3.4);
+   /* первый этаж слева в нише: тёмные окна, столбы и общий пояс */
+   bar(1.2,13.2,.9,3.8,0,.03,shade);
+   for(const[x0,x1]of[[2.6,4.8],[5.25,6.3],[8,10.3],[10.8,12.2]])bar(x0,x1,2.5,3.57,0,.08,M('#3a3330',{roughness:.4,metalness:.3}));
+   for(const x of[1.6,7,12.75])bar(x-.43,x+.43,.85,3.8,0,.55,wall2);
+   bar(1.15,18.2,3.8,4.4,0,.6,wall2);
+   /* двери, выступ справа от входа, каменный цоколь и ступени */
+   bar(13.7,18.1,.86,3.4,0,.08,gt);for(const[x0,x1,m]of[[13.85,14.55,gwin],[14.65,15.35,gwin],[15.55,16.25,gwin],[16.35,17.05,M('#1d242b',{roughness:.5})],[17.2,17.95,gwin]])bar(x0,x1,1,3.1,.05,.1,m);
+   bar(18.2,20.6,.85,3.55,0,1.3,wall2);bar(18.15,20.65,3.55,3.65,0,1.35,gt);
+   bar(0,9.5,-.4,.95,0,.1,stone);bar(20.5,30.9,-.4,.95,0,.1,stone);
+   const st=[M('#6f695f',{roughness:.95}),gs];for(let i=0;i<6;i++)bar(9.5+i*.07,20.5-i*.07,-.4,.14*(i+1),0,2.9-i*.3,st[i%2]);
+   y.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true})}
+  /* вход с улицы */
   const x=315.6,z=1013.1,r=Math.atan2(.792,-.61),g=new THREE.Group();g.position.set(x,gb,z);g.rotation.y=r;HK.add(g);
   box(6.4,.35,2.8,p4y,0,3.55,1.4,0,g);[-2.9,-1,1,2.9].forEach(a=>box(.42,3.4,.42,p4y,a,1.75,2.5,0,g));box(2.6,2.6,.14,M('#6b4632'),0,1.55,.1,0,g);box(6.4,H(x,z)-gb+.9,2.8,gs,0,-.25,1.4,0,g);box(.5,.65,.05,M('#2a2d33'),-2.9,2.2,2.74,0,g);
   g.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});

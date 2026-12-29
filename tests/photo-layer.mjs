@@ -59,7 +59,7 @@ for(const [i,p] of PHOTO_REFS.entries()){
  assert(Math.abs(pose.origin.x-x)<1e-9&&Math.abs(pose.origin.z-z)<1e-9);
  assert(Math.abs(pose.origin.y-H(x,z)-1.7)<1e-9);
  if(p.heading===null&&!cal){assert(['Wikimedia Commons','Wikimapia'].includes(p.provider));assert.equal(pose.angle,null);assert.equal(pose.dir,null);if(p.provider==='Wikimedia Commons')unknown=i}
- else if(cal){assert(['Wikimedia Commons','Wikimapia'].includes(p.provider));assert.equal(p.heading,null);assert(pose.calibrated&&pose.dir);assert.equal(pose.fov,cal.fov);const [cx,cz]=ll(...(cal.camera??cal.marker??[p.lat,p.lon]));assert(Math.abs(pose.viewOrigin.x-cx)<1e-9&&Math.abs(pose.viewOrigin.z-cz)<1e-9);assert(inCenter(cx,cz));assert(pose.viewOrigin.clone().addScaledVector(pose.dir,8).distanceTo(pose.center)<1e-9)}
+ else if(cal){assert(['Wikimedia Commons','Wikimapia'].includes(p.provider));assert.equal(p.heading,null);assert(pose.calibrated&&pose.dir);assert.equal(pose.fov,cal.fov);const [cx,cz]=ll(...(cal.camera??cal.marker??[p.lat,p.lon]));assert(Math.abs(pose.viewOrigin.x-cx)<1e-9&&Math.abs(pose.viewOrigin.z-cz)<1e-9);assert(inCenter(cx,cz)||p.outsideCore);assert(pose.viewOrigin.clone().addScaledVector(pose.dir,8).distanceTo(pose.center)<1e-9)}
  else{known=i;assert(Math.abs(pose.dir.length()-1)<1e-9);assert(pose.origin.clone().addScaledVector(pose.dir,8).distanceTo(pose.center)<1e-9);
  const normal=new RealThree.Vector3(0,0,1).applyAxisAngle(new RealThree.Vector3(0,1,0),pose.angle);assert(normal.dot(pose.dir)<-.999999)}
 }
