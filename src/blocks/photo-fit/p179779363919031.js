@@ -2,6 +2,7 @@
 // Камера для сверки: x=263, z=199,4, высота 1,7 м, азимут 159,5°, горизонт y=372, фокус ≈760 px при ширине 1023.
 // Высоты и места деталей сняты с кадра на глаз, точность около 1 м.
 import {THREE} from '../../core/loader.js';
+import {brickwork,sheetMat,wallMat,pane,boxGeo,polygonGeo} from '../mira-photo-materials.js';
 import {H} from '../../core/height.js';
 import {scene} from '../../core/scene.js';
 import {canvasTex} from '../../core/textures.js';
@@ -11,11 +12,11 @@ import {M} from '../../landmarks/common.js';
 const g=new THREE.Group();g.name='photo-fit-179779363919031';scene.add(g);
 g.position.set(267.05,H(267.05,246.3)+.18,246.3);g.rotation.y=Math.atan2(.824,-.566);
 const mat=(c,o)=>M(c,Object.assign({roughness:.85,side:THREE.DoubleSide},o));
-const brick=mat('#8e4f3e'),roof=mat('#6d8985',{roughness:.55,metalness:.3}),dark=mat('#4b4a48',{roughness:.7}),white=mat('#e4e4de'),
- grey=mat('#8b9092'),post=mat('#9a4c38'),glass=mat('#2c3b48',{roughness:.2,metalness:.4});
+const brick=brickwork('mira61-brick-wall','#995f4c'),roof=sheetMat('mira61-grey-green-roof','#677d79'),dark=wallMat('mira61-technical-block','#4b4a48'),white=mat('#e4e4de'),
+ grey=sheetMat('mira61-metal-fence','#8b9092'),post=brickwork('mira61-brick-posts','#9a4c38'),glass=pane('mira61-window-glass',2,false);
 const add=o=>{o.castShadow=o.receiveShadow=true;g.add(o);return o};
-const box=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);return add(o)};
-const poly=(p,m)=>{const v=[];for(let i=1;i<p.length-1;i++)v.push(...p[0],...p[i],...p[i+1]);const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(v,3));e.computeVertexNormals();return add(new THREE.Mesh(e,m))};
+const box=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(boxGeo(w,h,d,m),m);o.position.set(x,y,z);return add(o)};
+const poly=(p,m)=>add(new THREE.Mesh(polygonGeo(p,m),m));
 const h=8.6,W=5,T=7.8;
 box(2*h,W+1.4,31,brick,0,(W-1.4)/2,-15.5);
 // пологая вальмовая крыша

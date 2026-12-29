@@ -39,6 +39,14 @@ const brickworkMap=canvasTex((q,w,h)=>{
   q.fillStyle='rgba(255,255,255,.12)';q.fillRect(x+1,y+.7,bw-2,.7)
  }
 },128,128,true,true);
+// Мелкая горизонтальная разрезка мансардного покрытия, без копирования фото.
+const mansardMap=canvasTex((q,w,h)=>{
+ q.fillStyle='#dedbd5';q.fillRect(0,0,w,h);
+ for(let j=0;j<5;j++){const y=j*h/5,gr=q.createLinearGradient(0,y,0,y+h/5);
+  gr.addColorStop(0,'#959692');gr.addColorStop(.10,'#e7e5e0');gr.addColorStop(.35,'#e0ded9');gr.addColorStop(1,'#c5c3bf');q.fillStyle=gr;q.fillRect(0,y,w,h/5);
+  for(let i=-1;i<5;i++){const x=(i+(j%2)*.5)*w/4;q.fillStyle='rgba(65,64,62,.22)';q.fillRect(x,y+2,1,h/5-3)}
+ }
+},128,128,true,true);
 const metric=(name,color,map,scale,opts={})=>{const m=M(color,{map,roughness:.82,side:THREE.DoubleSide,...opts});m.name=name;m.userData.metric=scale;return m};
 const pane=(name,k=0,night=true)=>{const m=night?GM('#fff','#ffd9a0',.22):M('#fff',{roughness:.3});m.name=name;m.map=panes[k%3];if(night)m.emissiveMap=m.map;m.roughness=.28;m.metalness=.16;return m};
 const facadePanel=(name,color)=>metric(name,color,panelMap,[2,2],{roughness:.68});
@@ -48,9 +56,34 @@ const brickwork=(name,color)=>metric(name,color,brickworkMap,[2,1.8],{roughness:
 const tiled=(name,color)=>metric(name,color,tileMap,[1.6,1.6],{roughness:.92});
 const cassette=(name,color,step=1.15,h=1.1)=>{const m=metric(name,color,cassetteMap,[step,h],{roughness:.66,metalness:.12});m.userData.singleHeight=true;return m};
 const shopGlass=(name,step=.9,h=4.2)=>{const m=GM('#fff','#ffd9a0',.22);m.name=name;m.map=shopMap;m.emissiveMap=shopNight;m.roughness=.25;m.metalness=.15;m.userData.metric=[step*3,h];m.userData.singleHeight=true;return m};
+const mansard=(name,color)=>metric(name,color,mansardMap,[1.25,1.5],{roughness:.63,metalness:.12});
 const sheetMat=(name,color,horizontal=false)=>metric(name,color,horizontal?horizontalRib:profile,horizontal?[1,.88]:[.88,1],{roughness:.66,metalness:.12});
 const boxGeo=(w,h,d,m)=>{const g=new THREE.BoxGeometry(w,h,d);if(m.userData.metric)boxMetric(g,...m.userData.metric);if(m.userData.singleHeight){const p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;for(let i=0;i<p.count;i++)if(Math.abs(n.getY(i))<.5)uv.setY(i,p.getY(i)/h+.5)}return g};
 const planeGeo=(w,h,m)=>{const g=new THREE.PlaneGeometry(w,h),uv=g.attributes.uv;if(m.userData.metric)for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/m.userData.metric[0],uv.getY(i)*h/m.userData.metric[1]);return g};
+
+// UV по реальным размерам плоскости, в том числе скатов и треугольных фронтонов.
+// Общие вершины разных граней должны иметь независимые UV.
+const metricGeometry=(geometry,m)=>{
+ if(!m.userData.metric)return geometry;
+ const g=geometry.index?geometry.toNonIndexed():geometry,p=g.attributes.position,uv=[];
+ const [su,sv]=m.userData.metric;
+ for(let i=0;i<p.count;i+=3){
+  const a=new THREE.Vector3().fromBufferAttribute(p,i),b=new THREE.Vector3().fromBufferAttribute(p,i+1),c=new THREE.Vector3().fromBufferAttribute(p,i+2);
+  const n=new THREE.Vector3().crossVectors(b.clone().sub(a),c.clone().sub(a)).normalize();
+  const u=new THREE.Vector3(n.z,0,-n.x);
+  if(u.lengthSq()<1e-8)u.set(1,0,0);else u.normalize();
+  if(u.x<-.0001||(Math.abs(u.x)<.0001&&u.z<0))u.negate();
+  const v=new THREE.Vector3().crossVectors(n,u).normalize();
+  if(v.lengthSq()<1e-8)v.set(0,0,1);
+  if(v.y<-.0001||(Math.abs(v.y)<.0001&&v.z<0))v.negate();
+  for(const q of[a,b,c])uv.push(q.dot(u)/su,q.dot(v)/sv);
+ }
+ g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));return g;
+};
+const polygonGeo=(p,m)=>{
+ const v=[],uv=[];for(let i=1;i<p.length-1;i++)for(const q of[p[0],p[i],p[i+1]]){v.push(...q);uv.push(q[0]/3,(q[1]+q[2])/3)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();return metricGeometry(g,m);
+};
 
 // Добавляет лишь условное отражение неба на уже нарисованном стекле,
 // не копирует содержимое витрин. Координаты уже переведены в пиксели холста.
@@ -60,4 +93,4 @@ function glassRect(c,x0,y0,x1,y1,k=0){
  const g=c.createLinearGradient(x,y,x,y+h);g.addColorStop(0,k%2?'#75828a':'#849199');g.addColorStop(.25,'#52646c');g.addColorStop(.58,k%2?'#3e484c':'#45545b');g.addColorStop(1,'#303b41');c.fillStyle=g;c.fillRect(x,y,w,h);
  if(w>5&&h>7){c.fillStyle='rgba(225,229,231,.10)';c.fillRect(x+w*.10,y+h*.13,w*.10,h*.78);c.fillRect(x,y+h*.20,w,h*.065)}
 }
-export {metric,facadePanel,wallMat,brickMat,brickwork,tiled,cassette,shopGlass,sheetMat,pane,boxGeo,planeGeo,glassRect,boxMetric,quadMetric};
+export {metric,facadePanel,wallMat,brickMat,brickwork,tiled,cassette,shopGlass,sheetMat,mansard,pane,boxGeo,planeGeo,glassRect,boxMetric,quadMetric,metricGeometry,polygonGeo};

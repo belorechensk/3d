@@ -2,6 +2,7 @@
 // Камера для сверки: x=129,2, z=-83,1, высота 1,6 м, азимут 160°, горизонт y=388, фокус ≈760 px при ширине 1023.
 // Места и размеры сняты с кадра на глаз, точность: пеленг ±1°, дальность ±10 м.
 import {THREE} from '../../core/loader.js';
+import {wallMat,boxGeo} from '../mira-photo-materials.js';
 import {H} from '../../core/height.js';
 import {scene} from '../../core/scene.js';
 import {canvasTex} from '../../core/textures.js';
@@ -10,16 +11,16 @@ import {M} from '../../landmarks/common.js';
 
 const root=new THREE.Group();root.name='photo-fit-886602295236420';scene.add(root);
 const mat=(c,o)=>M(c,Object.assign({roughness:.88},o));
-const cream=mat('#d0bf90'),trim=mat('#a9a18a'),white=mat('#dcdcd4'),grey=mat('#8e9396'),dark=mat('#2c3236',{roughness:.4}),
+const cream=wallMat('mira257-cream-plaster','#d0bf90'),trim=mat('#a9a18a'),white=mat('#dcdcd4'),grey=mat('#8e9396'),dark=mat('#2c3236',{roughness:.4}),
  iron=mat('#3b3e3f',{metalness:.4,roughness:.55}),red=mat('#8e3a34'),yellow=mat('#c9a860'),blue=mat('#2f6fa6',{roughness:.55,metalness:.2});
-const box=(g,w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+const box=(g,w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(boxGeo(w,h,d,m),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
 const bar=(g,a,b,t,m,z)=>{const dx=b[0]-a[0],dy=b[1]-a[1];box(g,Math.hypot(dx,dy),t,t,m,(a[0]+b[0])/2,(a[1]+b[1])/2,z).rotation.z=Math.atan2(dy,dx)};
 const at=(x,z,ry)=>{const g=new THREE.Group();g.position.set(x,H(x,z),z);g.rotation.y=ry;root.add(g);return g};
 // контур для расстановки деревьев: прямоугольник u0…u1 вдоль локального x, v0…v1 вдоль локального z
 const block=(g,u0,u1,v0,v1,h)=>{const c=Math.cos(g.rotation.y),s=Math.sin(g.rotation.y),P=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(([u,v])=>[g.position.x+u*c+v*s,g.position.z-u*s+v*c]);P.top=g.position.y+h;foot.push(P)};
 
 /* --- кремовое здание (DB 257): ступенчатый парапет, дверь на площадке с наружной лестницей, пожарная лестница --- */
-{const g=at(173,-53,Math.atan2(-.936,.351));// x — вдоль фасада на юг, z — к улице
+{const g=at(173,-53,Math.atan2(-.936,.351));g.name='mira257';// x — вдоль фасада на юг, z — к улице
  for(const[u0,u1,h]of[[0,3,3.7],[3,9.5,4.1],[9.5,15,4.5]]){const x=(u0+u1)/2,w=u1-u0;box(g,w,h+.2,13,cream,x,h/2-.1,-6.5);box(g,w+.04,.16,13.1,trim,x,h,-6.5)}
  box(g,15,.06,.03,trim,7.5,2.75,.02);
  box(g,1.25,1.55,.08,grey,6.8,1.9,.03);

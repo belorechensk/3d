@@ -2,6 +2,7 @@
 // Камера для сверки: x=151,4, z=-30,1, высота 1,7 м, азимут 162°, горизонт y=398, фокус ≈760 px при ширине 1023.
 // Места и размеры сняты с кадра на глаз, точность: пеленг ±1°, дальность ±15 м.
 import {THREE} from '../../core/loader.js';
+import {wallMat,brickwork,sheetMat,pane,boxGeo,polygonGeo} from '../mira-photo-materials.js';
 import {H} from '../../core/height.js';
 import {scene} from '../../core/scene.js';
 import {canvasTex} from '../../core/textures.js';
@@ -10,11 +11,11 @@ import {M} from '../../landmarks/common.js';
 
 const root=new THREE.Group();root.name='photo-fit-1117210132116210';scene.add(root);
 const mat=(c,o)=>M(c,Object.assign({roughness:.88,side:THREE.DoubleSide},o));
-const white=mat('#dcdbd3'),grey=mat('#777c80',{roughness:.6,metalness:.25}),red=mat('#9a4b45'),brick=mat('#98664c'),
- blue=mat('#2f6aa8',{roughness:.55,metalness:.25}),dark=mat('#2a2f33',{roughness:.5}),glass=mat('#2c3b48',{roughness:.2,metalness:.4}),booth=mat('#8d9294');
+const white=wallMat('mira376-light-plaster','#dcdbd3'),grey=wallMat('mira376-muted-grey-roof','#777c80'),red=wallMat('mira376-pink-gable','#9a4b45'),brick=brickwork('mira111-small-brick','#98664c'),
+ blue=sheetMat('mira111-blue-roof','#37669a'),dark=mat('#2a2f33',{roughness:.5}),glass=pane('mira111-windows',1,false),booth=mat('#8d9294');
 const add=(g,o)=>{o.castShadow=o.receiveShadow=true;g.add(o);return o};
-const box=(g,w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);return add(g,o)};
-const poly=(g,p,m)=>{const v=[];for(let i=1;i<p.length-1;i++)v.push(...p[0],...p[i],...p[i+1]);const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(v,3));e.computeVertexNormals();return add(g,new THREE.Mesh(e,m))};
+const box=(g,w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(boxGeo(w,h,d,m),m);o.position.set(x,y,z);return add(g,o)};
+const poly=(g,p,m)=>add(g,new THREE.Mesh(polygonGeo(p,m),m));
 const at=(x,z,ry)=>{const g=new THREE.Group();g.position.set(x,H(x,z),z);g.rotation.y=ry;root.add(g);return g};
 const block=(g,w,d,h)=>{const c=Math.cos(g.rotation.y),s=Math.sin(g.rotation.y),P=[[-w/2,d/2],[w/2,d/2],[w/2,-d/2],[-w/2,-d/2]].map(([u,v])=>[g.position.x+u*c+v*s,g.position.z-u*s+v*c]);P.top=g.position.y+h;foot.push(P)};
 // дом с двускатной крышей, конёк вдоль локального x; gm — цвет щипца на конце −x
@@ -23,11 +24,11 @@ const house=(g,w,d,h,rise,wall,roof,gm=wall)=>{box(g,w,h+.4,d,wall,0,h/2-.2,0);c
  poly(g,[[-w/2,h,-d/2],[-w/2,h,d/2],[-w/2,t-.1,0]],gm);poly(g,[[w/2,h,-d/2],[w/2,h,d/2],[w/2,t-.1,0]],wall);block(g,w,d,t)};
 
 /* --- длинный белый дом с серой крышей и красно-розовым щипцом --- */
-{const g=at(217,33.5,Math.atan2(5,14));house(g,14.8,6.6,2.8,2.3,white,grey,red);
+{const g=at(217,33.5,Math.atan2(5,14));g.name='mira376-white-house';house(g,14.8,6.6,2.8,2.3,white,grey,red);
  for(const x of[-4.5,-1,2.5,5.5])for(const z of[-3.34,3.34])box(g,1,1.2,.06,glass,x,1.5,z)}
 
 /* --- малый кирпичный дом с синей крышей и щитом, перед ним тёмная ограда --- */
-{const g=at(211,20,Math.atan2(.39,.92)+Math.PI/2);// локальный x — вдоль улицы
+{const g=at(211,20,Math.atan2(.39,.92)+Math.PI/2);g.name='mira111-brick-house';// локальный x — вдоль улицы
  house(g,8,5.6,2.7,1.4,brick,blue);
  for(const x of[-2.4,0,2.4])for(const z of[-2.84,2.84]){box(g,1.1,1.25,.05,white,x,1.5,z);box(g,.94,1.09,.08,glass,x,1.5,z)}
  const t=canvasTex((c,W,Hh)=>{c.fillStyle='#e8e6df';c.fillRect(0,0,W,Hh);c.fillStyle='#b0362e';c.fillRect(8,10,W-16,16);c.fillRect(24,38,W-48,12)},128,64,true,false);

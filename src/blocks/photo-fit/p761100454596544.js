@@ -1,6 +1,7 @@
 // Подгонка под снимок Mapillary 761100454596544 (11.03.2018): магазин у стоянки, кирпичный дом и забор.
 // Размеры сняты обратной проекцией кадра (камера x=241.4, z=160, 1,7 м, азимут 159,4°, наклон +6,3°, fov 46°), ±0,5 м.
 import {THREE} from '../../core/loader.js';
+import {wallMat,tiled,cassette,brickwork,sheetMat,pane,boxGeo,metricGeometry} from '../mira-photo-materials.js';
 import {H} from '../../core/height.js';
 import {scene} from '../../core/scene.js';
 import {canvasTex} from '../../core/textures.js';
@@ -12,18 +13,18 @@ const root=new THREE.Group();root.name='photo-fit-761100454596544';scene.add(roo
 const UX=.477,UZ=.879,Q=(s,u)=>[229.2+UX*s-UZ*u,133+UZ*s+UX*u],RW=Math.atan2(UZ,-UX),RN=Math.atan2(-UX,-UZ);
 const at=(s,u,ry)=>{const g=new THREE.Group(),[x,z]=Q(s,u);g.position.set(x,H(x,z),z);g.rotation.y=ry;root.add(g);return g};
 const mat=(c,o)=>M(c,Object.assign({roughness:.85},o));
-const wall=mat('#b7c0b0'),seam=mat('#8f988b'),plinth=mat('#a7aaa2'),white=mat('#e4e5df'),dark=mat('#24282b'),conc=mat('#77766f'),
- blue=mat('#1d4f8f',{roughness:.5,metalness:.25}),navy=mat('#173a5c',{roughness:.6}),brick=mat('#8d6047'),pillar=mat('#8a4535'),panel=mat('#4a2f28',{roughness:.6}),
- green=mat('#2f6a58',{roughness:.6}),trim=mat('#b9cdc2',{roughness:.6}),glass=GM('#22333d','#ffcf8a',.2);glass.roughness=.18;glass.metalness=.4;
+const wall=wallMat('mira761-light-cladding','#b7c0b0'),seam=mat('#8f988b'),plinth=wallMat('mira761-plinth','#a7aaa2'),white=mat('#e4e5df'),dark=mat('#24282b'),conc=tiled('mira761-stair-tread','#9d9a91'),
+ blue=cassette('mira761-blue-pylon','#1d4f8f',1.1),navy=cassette('mira761-navy-fascia','#173a5c',1.2),brick=brickwork('mira761-brick-fronton','#8d6047'),pillar=brickwork('mira761-brick-post','#8a4535'),panel=sheetMat('mira761-fence-panel','#4a2f28'),
+ green=sheetMat('mira761-roof-skirts','#2f6a58'),trim=mat('#b9cdc2',{roughness:.6}),glass=pane('mira761-window-glass',1);
 const add=(g,o)=>{o.castShadow=o.receiveShadow=true;g.add(o);return o};
-const box=(g,w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);return add(g,o)};
+const box=(g,w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(boxGeo(w,h,d,m),m);o.position.set(x,y,z);return add(g,o)};
 // брус между точками [x,y] в плоскости z
 const bar=(g,a,b,t,d,m,z)=>{const dx=b[0]-a[0],dy=b[1]-a[1];box(g,Math.hypot(dx,dy),t,d,m,(a[0]+b[0])/2,(a[1]+b[1])/2,z).rotation.z=Math.atan2(dy,dx)};
 const win=(g,x,y,w,h,z,mul=1)=>{box(g,w+.14,h+.14,.08,white,x,y,z);box(g,w,h,.1,glass,x,y,z+.02);for(let i=1;i<=mul;i++)box(g,.05,h,.12,dark,x-w/2+w*i/(mul+1),y,z+.02)};
 const block=(s0,s1,u0,u1,h)=>{const P=[Q(s0,u0),Q(s1,u0),Q(s1,u1),Q(s0,u1)];P.top=H(...P[0])+h;foot.push(P)};
 
 /* ---------- магазин: фасад к улице u=19 (s 65…78), северный торец s=65 ---------- */
-{const g=at(71.5,19,RW);// локальный x растёт на север, z — к улице
+{const g=at(71.5,19,RW);g.name='mira761-shop';// локальный x растёт на север, z — к улице
  box(g,13,8.9,13,wall,0,3.65,-6.5);box(g,13.3,.35,13.2,blue,-.1,8.25,-6.55);
  // высокий синий щит фасада и синий угловой пилон
  box(g,13.1,1.6,.5,navy,0,8.2,-.1);box(g,1.8,8.9,.35,blue,5.75,4.05,.05);
@@ -59,8 +60,8 @@ const block=(s0,s1,u0,u1,h)=>{const P=[Q(s0,u0),Q(s1,u0),Q(s1,u1),Q(s0,u1)];P.to
  block(65,78,19,32,8.9)}
 
 /* ---------- кирпичный дом фронтоном к улице (u=23,2), за ним дом из контуров OSM ---------- */
-{const g=at(53,23.2,RW),D=3.9;// x растёт на север
- const prism=(pts,m,d=D,z=-D)=>{const s=new THREE.Shape();pts.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));const o=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false}),m);o.position.z=z;return add(g,o)};
+{const g=at(53,23.2,RW),D=3.9;g.name='mira761-brick-house';// x растёт на север
+ const prism=(pts,m,d=D,z=-D)=>{const s=new THREE.Shape();pts.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));const o=new THREE.Mesh(metricGeometry(new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false}),m),m);o.position.z=z;return add(g,o)};
  prism([[-3.8,-.4],[5.7,-.4],[5.7,4],[.15,7.1],[.15,6.6],[-3.8,4.25]],brick);
  // скаты с выносом вперёд и светлой кромкой
  const roof=(a,b)=>{bar(g,a,b,.16,D+.5,green,-D/2+.2);bar(g,[a[0],a[1]-.1],[b[0],b[1]-.1],.09,.06,trim,.46)};

@@ -1,6 +1,7 @@
 // Снимок Mapillary 135171435299191 (11.03.2018), виден и на 192295156069705: одноэтажный дом с красной крышей
 // и фронтоном за жёлтым забором на восточной стороне Мира. Место — по пересечению пеленгов двух кадров (±5 м).
 import {THREE} from '../../core/loader.js';
+import {wallMat,sheetMat,pane,boxGeo,metricGeometry} from '../mira-photo-materials.js';
 import {H} from '../../core/height.js';
 import {scene} from '../../core/scene.js';
 import {foot} from '../../buildings/common.js';
@@ -10,12 +11,12 @@ import {GM,M} from '../../landmarks/common.js';
  const P=(s,d)=>[200.7+.4303*s-.9027*d,75.7+.9027*s+.4303*d];// оси mira-photo-3.js
  const G=new THREE.Group();{const[x,z]=P(50.5,-17);G.position.set(x,H(x,z),z);G.rotation.y=Math.atan2(-.9027,.4303);root.add(G)}// +z — к дороге, +x — на юг
  const mat=(c,o)=>M(c,Object.assign({roughness:.85},o));
- const wall=mat('#d6d0c0'),roof=mat('#874540',{roughness:.7}),trim=mat('#6a3a34'),white=mat('#e4e2da'),glass=GM('#2c3540','#ffcf8a',.2);
+ const wall=wallMat('mira135-light-wall','#d6d0c0'),roof=sheetMat('mira135-red-roof','#874540'),gableCap=mat('#874540',{roughness:.7}),trim=mat('#6a3a34'),white=mat('#e4e2da'),glass=pane('mira135-window-glass',1);
  const add=o=>{o.castShadow=o.receiveShadow=true;G.add(o);return o};
- const box=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);return add(o)};
+ const box=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(boxGeo(w,h,d,m),m);o.position.set(x,y,z);return add(o)};
  // двускатная крыша: пролёт span, длина len по конёку, свес на уровне y
  const gable=(span,len,y,rise,m,x,z,turn)=>{const s=new THREE.Shape();s.moveTo(-span/2,0);s.lineTo(span/2,0);s.lineTo(0,rise);s.closePath();
-  const e=new THREE.ExtrudeGeometry(s,{depth:len,bevelEnabled:false});e.translate(0,0,-len/2);const o=new THREE.Mesh(e,m);o.position.set(x,y,z);o.rotation.y=turn;return add(o)};
+  const e=new THREE.ExtrudeGeometry(s,{depth:len,bevelEnabled:false});e.translate(0,0,-len/2);const o=new THREE.Mesh(metricGeometry(e,m),[gableCap,m]);o.position.set(x,y,z);o.rotation.y=turn;return add(o)};
  // основной объём, конёк вдоль улицы
  box(8.6,2.6,7,wall,0,1.3,0);gable(7.6,9,2.6,1.9,roof,0,0,Math.PI/2);
  // южный выступ с крутым фронтоном к дороге

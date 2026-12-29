@@ -2,6 +2,7 @@
 // 761100454596544 (магазин и гравийная стоянка, z 160…200), 324188122467662 (киоск и машины, z −270…−200).
 // Места и размеры сняты с кадров на глаз (±3–5 м); вывески, не читающиеся на снимке, даны цветными плашками.
 import {THREE} from '../core/loader.js';
+import {wallMat,brickwork,pane,boxGeo,metricGeometry} from './mira-photo-materials.js';
 import {H} from '../core/height.js';
 import {scene} from '../core/scene.js';
 import {canvasTex} from '../core/textures.js';
@@ -25,7 +26,7 @@ const white=mat('#e4e3dc'),dark=mat('#2b2f33'),steel=mat('#858b90',{metalness:.5
  blue=mat('#1f66b0',{roughness:.5,metalness:.25}),teal=mat('#4f968c',{roughness:.6}),orange=mat('#c4622c',{roughness:.6}),fenceG=mat('#4d6a5c',{roughness:.7}),
  glass=GM('#2c3b46','#ffcf8a',.2);glass.roughness=.18;glass.metalness=.4;
 const add=(g,o)=>{o.castShadow=o.receiveShadow=true;g.add(o);return o};
-const box=(g,w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);return add(g,o)};
+const box=(g,w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(boxGeo(w,h,d,m),m);o.position.set(x,y,z);return add(g,o)};
 const cyl=(g,r,h,m,x,y,z,r1=r)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r,h,8),m);o.position.set(x,y,z);return add(g,o)};
 const pic=(g,w,h,x,y,z,draw,ry=0,o={})=>{const t=canvasTex(draw,Math.min(512,Math.round(w*128)),Math.min(512,Math.round(h*128)),true,false);
  const q=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat('#ffffff',Object.assign({map:t,roughness:.6},o)));q.position.set(x,y,z);q.rotation.y=ry;q.receiveShadow=true;g.add(q);return q};
@@ -64,11 +65,11 @@ for(const[z,d,h]of[[5,-8.3,12],[15,-8,13],[33,-8.4,12.5],[43,-8,11.5],[11,-15,11
 // восточная сторона: серо-зелёный забор, дом с серой крышей и тонкая стойка знака
 for(const[z0,z1]of[[7,20],[27,44]])for(let z=z0;z<z1-.1;z+=2.6){const g=facing(z+1.3,-13);box(g,2.55,1.5,.08,fenceG,0,.75,0);box(g,.12,1.7,.12,dark,-1.3,.85,0)}
 // кадр 925: белый одноэтажный дом, тёмная вальмовая крыша, справа край красного кирпича
-{const g=facing(39,-19);box(g,8,2.6,6,cream,0,1.1,-3);for(const x of[-2.4,0,2.4]){box(g,1,1.05,.08,white,x,1.45,.02);box(g,.82,.87,.08,glass,x,1.45,.05)}
- const k=+Math.sign(g.rotation.y)||1;box(g,1.2,2.2,6.1,brick,k*4.4,.9,-3);
+{const g=facing(39,-19);g.name='mira925-white-house';const w=wallMat('mira925-light-plaster','#cfccbb'),br=brickwork('mira925-brick-edge','#8c5040'),win=pane('mira925-window-glass',1,false);box(g,8,2.6,6,w,0,1.1,-3);for(const x of[-2.4,0,2.4]){box(g,1,1.05,.08,white,x,1.45,.02);box(g,.82,.87,.08,win,x,1.45,.05)}
+ const k=+Math.sign(g.rotation.y)||1;box(g,1.2,2.2,6.1,br,k*4.4,.9,-3);
  const A=[-4.4,0,.4],B=[4.4,0,.4],C=[4.4,0,-6.4],D=[-4.4,0,-6.4],E=[-2.2,1.9,-3],F=[2.2,1.9,-3],v=[A,B,F,A,F,E,B,C,F,C,D,E,C,E,F,D,A,E].flat();
  const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(v,3));e.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(v.length/3*2),2));e.computeVertexNormals();
- const r=new THREE.Mesh(e,mat('#565c62',{roughness:.65,metalness:.2}));r.position.y=2.4;add(g,r);
+ const rmat=wallMat('mira925-muted-hip-roof','#565c62');const r=new THREE.Mesh(metricGeometry(e,rmat),rmat);r.position.y=2.4;add(g,r);
  block([W(35,-19),W(43,-19),W(43,-25),W(35,-25)],4.3)}
 {const g=oncoming(31,-7.6);cyl(g,.045,3.1,steel,0,1.55,0);box(g,.6,.75,.04,steel,0,3,0)}
 

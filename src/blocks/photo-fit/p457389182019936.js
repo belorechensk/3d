@@ -1,6 +1,7 @@
 // Подгонка по снимку Mapillary 457389182019936 (11.03.2018): дом с синей крышей и белый дом за забором (западная
 // сторона Мира), красные кирпичные дома напротив (прежние объёмы убраны из mira-photo-2.js). Точность ±3 м.
 import {THREE} from '../../core/loader.js';
+import {wallMat,brickwork,sheetMat,pane,boxGeo,polygonGeo} from '../mira-photo-materials.js';
 import {H} from '../../core/height.js';
 import {scene} from '../../core/scene.js';
 import {foot} from '../../buildings/common.js';
@@ -13,17 +14,15 @@ import {GM,M} from '../../landmarks/common.js';
  const W=(s,u)=>{const f=frame(s);return[f.x-f.dz*u,f.z+f.dx*u]};
  const mat=(c,o)=>M(c,Object.assign({roughness:.85},o));
  const two=m=>{const c=m.clone();c.side=THREE.DoubleSide;return c};
- const white=mat('#deded8'),wall=mat('#d9dad5'),orange=mat('#b4683d'),brick=mat('#8f4a3b'),dark=mat('#25292c'),iron=mat('#2c2d2e',{metalness:.4,roughness:.6}),
-  grey=mat('#8b8e90'),socle=mat('#77736c'),blue=mat('#1b7fe0',{roughness:.6,metalness:.05,emissive:'#0b3f7a'}),rgrey=mat('#353a3e',{roughness:.9,metalness:.05}),
-  rdark=mat('#3d3a3a',{roughness:.65,metalness:.2}),glass=GM('#2c3b48','#ffcf8a',.2);
- glass.roughness=.15;glass.metalness=.45;
+ const white=mat('#deded8'),wall=wallMat('mira457-white-plaster','#d9dad5'),orange=brickwork('mira457-orange-brick','#bc814e'),brick=brickwork('mira457-red-brick','#a4614a'),dark=mat('#25292c'),iron=mat('#2c2d2e',{metalness:.4,roughness:.6}),
+  grey=mat('#8b8e90'),socle=wallMat('mira457-grey-socle','#77736c'),blue=sheetMat('mira457-blue-profile','#256cbd'),rgrey=sheetMat('mira457-grey-roof','#353a3e'),
+  rdark=sheetMat('mira457-dark-roof','#3d3a3a'),glass=pane('mira457-window-glass',2);
  let G=root;
  const add=m=>{m.castShadow=m.receiveShadow=true;G.add(m);return m};
- const box=(w,h,d,m,x,y,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);return add(b)};
+ const box=(w,h,d,m,x,y,z)=>{const b=new THREE.Mesh(boxGeo(w,h,d,m),m);b.position.set(x,y,z);return add(b)};
  const rod=(a,b,r,m)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,A.distanceTo(B),5),m);
   c.position.copy(A).add(B).multiplyScalar(.5);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.sub(A).normalize());return add(c)};
- const quad=(p,m)=>{const g=new THREE.BufferGeometry(),v=[],u=[];for(let i=1;i<p.length-1;i++)for(const q of[p[0],p[i],p[i+1]]){v.push(...q);u.push(q[0]/3,(q[1]+q[2])/3)}
-  g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.computeVertexNormals();return add(new THREE.Mesh(g,m))};
+ const quad=(p,m)=>add(new THREE.Mesh(polygonGeo(p,m),m));
  // лицом к дороге: местная +z — к дороге; справа (u>0) местная +x — к перекрёстку с Гоголя, слева — от него
  const facing=(s,u,off=.15)=>{const f=frame(s),k=Math.sign(u),[x,z]=W(s,u);G=new THREE.Group();G.position.set(x,H(x,z)+off,z);G.rotation.y=Math.atan2(k*f.dz,-k*f.dx);root.add(G)};
  const house=(s,u,w,d,h,m)=>{facing(s,u);box(w,h+1.4,d,m,0,(h-1.4)/2,-d/2);const k=Math.sign(u),P=[W(s-w/2,u),W(s+w/2,u),W(s+w/2,u+k*d),W(s-w/2,u+k*d)];P.top=G.position.y+h;foot.push(P)};
@@ -33,7 +32,7 @@ import {GM,M} from '../../landmarks/common.js';
   quad([a,b,r1,r0],k);quad([b,c,r1],k);quad([c,e,r0,r1],k);quad([e,a,r0],k)};
 
  /* кирпичный дом с синей ломаной крышей: фронтон к дороге, длинный скат — в сторону перекрёстка, сзади вальма */
- {const w=9,L=12.6,h=4,top=7.6,back=4;house(207.5,27.5,w,L,h,orange);
+ {const w=9,L=12.6,h=4,top=7.6,back=4;house(207.5,27.5,w,L,h,orange);G.name='mira457-blue-roof-house';
   const k=two(blue),P=[[-w/2-.45,h-.1],[-w/2+1,6.4],[0,top],[w/2-1,6.4],[w/2+.45,h-.1]];// профиль фронтона (x,y)
   for(let i=0;i<4;i++){const[x0,y0]=P[i],[x1,y1]=P[i+1];
    const e0=y0>h?-L+back*(y0-h)/(top-h):-L-.4,e1=y1>h?-L+back*(y1-h)/(top-h):-L-.4;
@@ -50,7 +49,7 @@ import {GM,M} from '../../landmarks/common.js';
   box(.14,.18,L+.8,blue,w/2+.45,h-.12,-L/2)}
 
  /* белый дом за забором: тёмно-серая крыша, крыльцо с кованым козырьком, средняя часть с аркой */
- {house(190,26.8,9,8,3.3,wall);hip(9,8,3.3,2.2,2.4,rgrey);box(9.8,.14,.14,white,0,3.25,.36);
+ {house(190,26.8,9,8,3.3,wall);G.name='mira457-white-house';hip(9,8,3.3,2.2,2.4,rgrey);box(9.8,.14,.14,white,0,3.25,.36);
   for(const x of[1.6,3.5])win(x,2.4,.9,1.2,0,dark);
   // арочная ниша с окном
   box(1.8,2.9,.14,white,-.5,1.45,.07);{const c=new THREE.Mesh(new THREE.CircleGeometry(.9,18,0,Math.PI),white);c.position.set(-.5,2.9,.145);add(c);
@@ -62,13 +61,13 @@ import {GM,M} from '../../landmarks/common.js';
   for(const[a,b]of[[[-4.45,2.1],[-3.3,2.9]],[[-2.15,2.1],[-3.3,2.9]],[[-4.45,2.45],[-2.15,2.45]]])rod([...a,1.32],[...b,1.32],.03,iron)}
 
  /* напротив: одноэтажный красный кирпичный дом с тёмной крышей и кондиционером */
- house(201,-20,16,9,2.9,brick);box(16.1,.5,.1,socle,0,.25,.04);
+ house(201,-20,16,9,2.9,brick);G.name='mira457-red-house';box(16.1,.5,.1,socle,0,.25,.04);
  for(const x of[-6,-3,0,3,6])win(x,1.65,1.1,1.3);hip(16,9,2.9,2,3,rdark);box(.85,.55,.3,white,-1.5,2.35,.2);
  // крыльцо с белыми перилами у тротуара
  facing(190,-13);for(let i=0;i<5;i++)box(1.8,.18*(5-i),.3,grey,0,.09*(5-i),.3*i);
  for(const x of[-.9,0,.9]){rod([x,1.85,-.1],[x,.95,1.5],.04,white);for(const[z,y]of[[0,.9],[1.4,.15]])box(.07,.95,.07,white,x,y+.45,z)}
  // дальше — кирпичный дом с острым щипцом в белой кромке
- house(219,-22,11,8,2.8,brick);for(const x of[-3.6,-1.4,.8])win(x,1.6,1,1.3);hip(11,8,2.8,1.8,2.2,rdark);
+ house(219,-22,11,8,2.8,brick);G.name='mira457-gabled-house';for(const x of[-3.6,-1.4,.8])win(x,1.6,1,1.3);hip(11,8,2.8,1.8,2.2,rdark);
  quad([[2.2,2.8,.42],[5,2.8,.42],[3.6,4.9,.42]],two(brick));rod([2.1,2.8,.46],[3.6,4.95,.46],.09,white);rod([5.1,2.8,.46],[3.6,4.95,.46],.09,white);
  quad([[2.1,2.8,.45],[3.6,4.95,.45],[3.6,4.95,-3],[2.1,2.8,-3]],two(rdark));quad([[3.6,4.95,.45],[5.1,2.8,.45],[5.1,2.8,-3],[3.6,4.95,-3]],two(rdark));
  win(3.6,3.45,.5,.6,.42)}

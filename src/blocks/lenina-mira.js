@@ -1,5 +1,6 @@
 // Квартал Ленина — Мира
 import {THREE} from '../core/loader.js';
+import {wallMat,mansard,pane,boxGeo,polygonGeo} from './mira-photo-materials.js';
 import {H} from '../core/height.js';
 import {scene} from '../core/scene.js';
 import {canvasTex} from '../core/textures.js';
@@ -20,9 +21,9 @@ import {GM,M} from '../landmarks/common.js';
  // локальные оси здания: x — вправо для смотрящего на фасад, z — от стены к улице; P — середина фасада, n — нормаль наружу
  const frameAt=(x,z,nx,nz)=>{const l=Math.hypot(nx,nz);nx/=l;nz/=l;const g=new THREE.Group();base=H(x,z)+.18;g.position.set(x,base,z);g.rotation.y=Math.atan2(nx,nz);G0.add(g);G=g;return g};
  const add=m=>{m.castShadow=m.receiveShadow=true;G.add(m);return m};
- const box=(w,h,d,m,x,y,z,ry=0)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.rotation.y=ry;return add(b)};
+ const box=(w,h,d,m,x,y,z,ry=0)=>{const b=new THREE.Mesh(boxGeo(w,h,d,m),m);b.position.set(x,y,z);b.rotation.y=ry;return add(b)};
  const body=(x0,x1,d,h,m,z=0)=>box(x1-x0,h+1.4,d,m,(x0+x1)/2,(h-1.4)/2,z-d/2);
- const quad=(p,m)=>{const g=new THREE.BufferGeometry(),v=[],u=[];for(let i=1;i<p.length-1;i++)for(const q of[p[0],p[i],p[i+1]]){v.push(...q);u.push(q[0]/3,(q[1]+q[2])/3)}g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.computeVertexNormals();return add(new THREE.Mesh(g,m))};
+ const quad=(p,m)=>add(new THREE.Mesh(polygonGeo(p,m),m));
  const both=m=>{const c=m.clone();c.side=THREE.DoubleSide;return c};
  // усечённая крыша (мансарда/вальма): низ x0..x1 × z0..z1, верх уже на ix, iz
  const roof=(x0,x1,z0,z1,y0,y1,ix,iz,m0)=>{const m=both(m0),a=[x0,y0,z1],b=[x1,y0,z1],c=[x1,y0,z0],d=[x0,y0,z0],A=[x0+ix,y1,z1-iz],B=[x1-ix,y1,z1-iz],C=[x1-ix,y1,z0+iz],D=[x0+ix,y1,z0+iz];
@@ -118,15 +119,16 @@ import {GM,M} from '../landmarks/common.js';
   lot(97.8,114.7,8.6,9.3)}
 
  /* «Афродита», гостиница (DB 239): бордовый цоколь, светлые стены, бордовая мансарда; к Мира — балконы и колонны */
- {const wl=mat('#dcd3bb'),rf=mat('#7a2e2c',{roughness:.5,metalness:.3}),bl=mat('#4a6fa8',{roughness:.3,metalness:.4});
-  let h=front(114.7,138.8);G.position.y+=2;/* высокий цоколь — photo-fit/p460265498404296 */body(-h,h,15.7,7.6,wl);box(h*2+.06,1.5,.1,maroon,0,.75,.03);
+ {const wl=wallMat('afrodita-cream-plaster','#dcd3bb'),rf=mansard('afrodita-mansard-profile','#7a2e2c'),bl=pane('afrodita-blue-window-glass',0);bl.color.set('#d6e1ee');
+  let h=front(114.7,138.8);G.name='afrodita-239-main';G.position.y+=2;/* высокий цоколь — photo-fit/p460265498404296 */body(-h,h,15.7,7.6,wl);box(h*2+.06,1.5,.1,maroon,0,.75,.03);
   for(let x=-h+2.2;x<h-1;x+=3.9)for(const y of x<-h+3?[]:[2.9,5.8]){box(1.7,1.7,.08,frame,x,y,.04);box(1.55,1.55,.06,bl,x,y,.07);box(.07,1.55,.05,frame,x,y,.11)}
   sign('К\nа\nф\nе',.8,2.9,'#dcd3bb','#151515',-h+8,5,.14);sign('А\nф\nр\nо\nд\nи\nт\nа',.75,5.4,'#dcd3bb','#151515',-h+9.2,4.3,.14);
   roof(-h-.3,h+.3,-16,.35,7.6,10.6,1.6,2.2,rf);lot(114.7,138.8,15.7,12.6);
   /* фасад к Мира */
-  const A=at(138.8,0),B=at(138.8,-15.7);frameAt((A[0]+B[0])/2,(A[1]+B[1])/2,.8373,-.5469);G.position.y+=2;
+  const A=at(138.8,0),B=at(138.8,-15.7);frameAt((A[0]+B[0])/2,(A[1]+B[1])/2,.8373,-.5469);G.name='afrodita-239-mira';G.position.y+=2;
   for(const x of[-6.6,-2.2,2.2,6.6]){box(.34,7.4,.34,white,x,3.7,1.3)}
-  for(const y of[3.3,6.5]){box(14,.2,1.5,white,0,y,.75);rail(-7,7,y+.1,1.4)}
+  const balconyIron=mat('#292526',{metalness:.35,roughness:.62});
+  for(const y of[3.3,6.5]){box(14,.2,1.5,white,0,y,.75);box(14,.075,.1,balconyIron,0,y+1,1.4);box(14,.06,.08,balconyIron,0,y+.28,1.4);for(let x=-6.85;x<7;x+=.34)box(.055,.83,.055,balconyIron,x,y+.55,1.4)}
   for(const x of[-4.4,0,4.4])for(const y of[1.8,4.9]){box(2,2,.08,frame,x,y,.04);box(1.85,1.85,.06,bl,x,y,.07)}
   gable(-5.7,1.3,1.45,-3,7.7,10.2,wl,rf);win(-2.2,8.6,1.4,1.3,1.46,frame,2);
   sign('ГОСТИНИЦА',5,.7,'#6e2c30','#ffffff',-2.2,7.25,1.55);sign('АФРОДИТА',6,.65,'#6e2c30','#ffffff',0,3.65,1.56); }

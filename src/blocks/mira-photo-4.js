@@ -1,6 +1,7 @@
 // Улица Мира у Горпарка, z от 2 до -201: по снимкам Mapillary 2018 г. 763246707716795, 742589079767048,
 // 886602295236420, 1117210132116210, 925140554944624. Расстояния сняты с кадров на глаз, точность ±несколько метров.
 import {THREE} from '../core/loader.js';
+import {wallMat,pane,boxGeo,metricGeometry} from './mira-photo-materials.js';
 import {GP} from '../data/park.js';
 import {DB} from '../data/db.js';
 import {parse} from '../core/geo.js';
@@ -72,20 +73,21 @@ plate(sign(-183,-7.4,2.6),.6,.6,2.5,(c,w,h)=>{c.fillStyle='#1557b0';c.fillRect(0
 {const src=DB.trim().split('\n'),P=i=>parse(src[i].split('|')[1]);
  const roofGeo=(a,b,rise)=>{const s=new THREE.Shape();s.moveTo(-b/2-.35,0);s.lineTo(b/2+.35,0);s.lineTo(0,rise);s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:a+.5,bevelEnabled:false});g.translate(0,0,-(a+.5)/2);return g};
  const glass=M('#39505c',{metalness:.6,roughness:.15}),trim=M('#d8d6cc',{roughness:.8});
- function house(Q,h,wall,roof,win=glass){const cx=Q.reduce((s,p)=>s+p[0],0)/4,cz=Q.reduce((s,p)=>s+p[1],0)/4,ex=Q[1][0]-Q[0][0],ez=Q[1][1]-Q[0][1],fx=Q[2][0]-Q[1][0],fz=Q[2][1]-Q[1][1];
+ function house(Q,h,wall,roof,win=glass,name=''){const cx=Q.reduce((s,p)=>s+p[0],0)/4,cz=Q.reduce((s,p)=>s+p[1],0)/4,ex=Q[1][0]-Q[0][0],ez=Q[1][1]-Q[0][1],fx=Q[2][0]-Q[1][0],fz=Q[2][1]-Q[1][1];
   let a=Math.hypot(ex,ez),b=Math.hypot(fx,fz),ry=Math.atan2(ex,ez);if(b>a){[a,b]=[b,a];ry=Math.atan2(fx,fz)}
-  const y0=Math.min(...Q.map(p=>H(...p))),g=new THREE.Group();g.position.set(cx,y0,cz);g.rotation.y=ry;G.add(g);// a — длина по z, b — по x
-  add(new THREE.BoxGeometry(b,h+.3,a),M(wall,{roughness:.9}),0,h/2-.15,0,0,g);
-  if(roof)add(roofGeo(a,b,Math.min(2.4,b*.28)),M(roof,{roughness:.7,metalness:.2}),0,h,0,0,g);
+  const y0=Math.min(...Q.map(p=>H(...p))),g=new THREE.Group();g.position.set(cx,y0,cz);g.rotation.y=ry;g.name=name;G.add(g);// a — длина по z, b — по x
+  const wm=typeof wall==='string'?M(wall,{roughness:.9}):wall;add(boxGeo(b,h+.3,a,wm),wm,0,h/2-.15,0,0,g);
+  if(roof){const rm=typeof roof==='string'?M(roof,{roughness:.7,metalness:.2}):roof;add(metricGeometry(roofGeo(a,b,Math.min(2.4,b*.28)),rm),rm,0,h,0,0,g)}
   const n=Math.max(2,Math.floor(a/3.2)),fl=Math.max(1,Math.round(h/3.2));
   for(let f=0;f<fl;f++)for(let i=0;i<n;i++)for(const sd of[-1,1])add(new THREE.BoxGeometry(.06,1.35,1.2),win,sd*(b/2+.02),1.65+f*3.1,-a/2+(i+.5)*a/n,0,g);
   foot.push(Q);return{g,a,b}}
  // 763: дома DB 216, 220 и торговый ряд — в photo-fit/p763246707716795.js
  // 763: жёлтый дом на северо-восточной стороне
- house(P(231),6,'#cfae55','#6d6660');
+ house(P(231),6,wallMat('mira231-muted-yellow-wall','#cfae55'),wallMat('mira231-muted-roof','#6d6660'),pane('mira231-existing-windows',1,false),'mira231');
  // 886: кремовое здание DB 257 построено в photo-fit/p886602295236420.js
  // остальные дома за деревьями: этажность и цвета на кадрах не видны
- for(const[i,w,r,h=3.2]of[[195,'#d9d6cc','#7b4a40',2.2],[222,'#d6d2c6','#7b4a40'],[224,'#c7b9a0','#5f6468'],[230,'#cdbfae','#74574a'],[232,'#d3cdbf','#666a70']])house(P(i),h,w,r);
+ house(P(195),2.2,wallMat('mira195-light-wall','#d9d6cc'),wallMat('mira195-muted-red-roof','#7b4a40'),pane('mira195-existing-windows',2,false),'mira195');
+ for(const[i,w,r,h=3.2]of[[222,'#d6d2c6','#7b4a40'],[224,'#c7b9a0','#5f6468'],[230,'#cdbfae','#74574a'],[232,'#d3cdbf','#666a70']])house(P(i),h,w,r);
  // 742: остеклённое здание DB 225/228 и дом DB 212 — в photo-fit/p742589079767048.js
 }
 
