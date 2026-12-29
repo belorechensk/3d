@@ -32,21 +32,21 @@ import {bake} from '../park/figures.js';
  const txt=(c,t,x,y,px,col,w,font='Arial',st='800')=>{c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';c.font=`${st} ${px}px "Golos Text",${font},sans-serif`;c.fillText(t,x,y,w)};
  const black=M('#1d1e20',{roughness:.55,metalness:.35}),wood=M('#4a3426',{roughness:.7}),wood2=M('#8a7a68',{roughness:.8}),white=M('#e6e4dd',{roughness:.7}),conc=M('#9a968d',{roughness:.9}),
    steel=M('#8d939a',{roughness:.4,metalness:.6}),rust=M('#9c4128',{roughness:.55,metalness:.3}),thuja=M('#33522f',{roughness:1,flatShading:true}),green=M('#2f7a46',{roughness:.8}),
-   yellow=M('#c9a64e',{roughness:.55,metalness:.15}),dark=M('#3a3c3c',{roughness:.8}),twig=M('#7b6c5c',{roughness:1});
+   yellow=M('#8c7428',{roughness:.5,metalness:.25}),dark=M('#3a3c3c',{roughness:.8}),twig=M('#7b6c5c',{roughness:1});
  const glass=M('#6d8590',{roughness:.12,metalness:.45,transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide,emissive:0xffbd78,emissiveIntensity:0});glass.userData.k=.3;glowM.push(glass);
  const globe=GM('#f4f1e6',0xffe2b0,1.6),lantern=GM('#e8e4d4',0xffc070,2);
 
  /* ---- «Эльна Плаза» ---- */
  const EW=19.2,ED=26.2,EH=14.6,low=Math.min(gy(0,0),gy(EW,0),gy(0,ED),gy(EW,ED))-.4;
- const beige=(c,w,h,cell)=>{c.fillStyle='#d6cbb0';c.fillRect(0,0,w,h);c.strokeStyle='rgba(120,108,85,.35)';c.lineWidth=1.5;for(let x=0;x<=w;x+=cell){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}for(let y=0;y<=h;y+=cell){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}};
+ const beige=(c,w,h,cell)=>{c.fillStyle='#dcc9a0';c.fillRect(0,0,w,h);c.strokeStyle='rgba(120,108,85,.35)';c.lineWidth=1.5;for(let x=0;x<=w;x+=cell){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}for(let y=0;y<=h;y+=cell){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}};
  // upper floors: canvas 1024×512 на всю грань, высота 9.6 м
  const upper=(seed,front,night)=>c=>{const w=1024,h=512;let q=seed;const r=()=>(q=(q*48271)%2147483647)/2147483647;
    if(night){c.fillStyle='#000';c.fillRect(0,0,w,h)}else beige(c,w,h,32);
    if(front){const m=w/EW,px=x=>(EW-x)*m,py=y=>h-(y-5)*h/9.6; // главный фасад по фото 2013: по тёмной полосе с окном на этаж по бокам арочного витража (photo-fit/wm3701202)
-     for(const x of[3.6,14.6]){if(!night){c.fillStyle='#4f5a58';c.fillRect(px(x)-1.8*m,py(14.2),3.6*m,h-py(14.2))}
+     for(const x of[3.6,14.6]){if(!night){c.fillStyle='#5b5a50';c.fillRect(px(x)-1.8*m,py(14.2),3.6*m,h-py(14.2))}
        for(const[a,b]of[[5.55,8.05],[8.95,11.35],[12.15,13.65]]){const X=px(x)-1.45*m,Y=py(b),W=2.9*m,H_=py(a)-py(b),on=r()<.38;
          if(night){if(on){c.fillStyle=r()<.7?'#ffcf86':'#cfe0ee';c.fillRect(X+4,Y+4,W-8,H_-8)}continue}
-         c.fillStyle='#eceae2';c.fillRect(X-5,Y-5,W+10,H_+10);c.fillStyle='#343d42';c.fillRect(X,Y,W,H_);c.fillStyle='rgba(190,210,225,.18)';c.fillRect(X,Y,W*.28,H_);
+         c.fillStyle='#eceae2';c.fillRect(X-5,Y-5,W+10,H_+10);c.fillStyle='#343d42';c.fillRect(X,Y,W,H_);if(a<12){c.fillStyle='#8a6440';for(let k=W*.33;k<W-6;k+=9)c.fillRect(X+k,Y+3,6,H_-6)}c.fillStyle='rgba(190,210,225,.18)';c.fillRect(X,Y,W*.28,H_);
          c.fillStyle='#e4e2da';c.fillRect(X+W*.33,Y,4,H_);c.fillRect(X+W*.66,Y,4,H_);c.fillRect(X,Y+H_*.34,W,4)}}
      return}
    const cols=[[.06,.09],[.22,.09],[.38,.09],[.54,.09],[.70,.09],[.85,.09]];
@@ -55,11 +55,11 @@ import {bake} from '../park/figures.js';
      c.fillStyle='#e9e6dc';c.fillRect(px-4,py-4,pw+8,ph+8);const gr=c.createLinearGradient(0,py,0,py+ph);gr.addColorStop(0,'#7b8b96');gr.addColorStop(1,'#3b464e');c.fillStyle=gr;c.fillRect(px,py,pw,ph);
      c.fillStyle='#cfccc2';c.fillRect(px+pw/2-2,py,4,ph);c.fillRect(px,py+ph*.3,pw,3)}};
  const face=(len,mx,mz,ry,front,seed)=>{const m=winM(1024,512,upper(seed,front,false),upper(seed,front,true),.6);pl(len,EH-5,m,mx,5+(EH-5)/2,mz,ry);
-   const b=M('#c9bea2',{roughness:.85});pl(len,5-low,b,mx,(5+low)/2,mz,ry)};
+   const b=M('#cfbc95',{roughness:.85});pl(len,5-low,b,mx,(5+low)/2,mz,ry)};
  face(EW,EW/2,0,Math.PI,true,31);face(EW,EW/2,ED,0,false,97);face(ED,EW,ED/2,Math.PI/2,false,53);face(ED,0,ED/2,-Math.PI/2,false,71);
  // крыша: низкая двускатная, белые парапеты спереди и сзади
  {const roof=M('#6f5348',{roughness:.7,side:THREE.DoubleSide});const s=Math.hypot(EW/2,1.3),a=Math.atan2(1.3,EW/2);for(const sd of[-1,1]){const o=bx(s,.14,ED-.3,roof,EW/2+sd*EW/4,EH+.65,ED/2);o.rotation.z=-sd*a}
-  const cream=M('#d6cbb0',{roughness:.85});bx(EW+.1,.95,.3,cream,EW/2,EH+.45,.12); // спереди — плитка и арочный фронтон (photo-fit/wm3701202)
+  const cream=M('#dcc9a0',{roughness:.85});bx(EW+.1,.95,.3,cream,EW/2,EH+.45,.12); // спереди — плитка и арочный фронтон (photo-fit/wm3701202)
   for(const z of[ED-.12]){bx(EW+.1,.95,.3,white,EW/2,EH+.45,z);const t=new THREE.Shape();t.moveTo(0,0);t.lineTo(EW,0);t.lineTo(EW/2,1.4);t.closePath();add(new THREE.ExtrudeGeometry(t,{depth:.14,bevelEnabled:false}),white,0,EH+.3,z-.07)}
   for(const x of[.1,EW-.1])bx(.24,.3,ED,white,x,EH+.12,ED/2)}
  // цоколь-терраса, крыльцо с зелёными ступенями и пандус
@@ -75,32 +75,35 @@ import {bake} from '../park/figures.js';
   const night=c=>{c.fillStyle='#000';c.fillRect(0,0,512,256);c.fillStyle='#ffc57a';for(let i=0;i<6;i++)c.fillRect(i*85+15,22,56,170)};
   pl(5.8,3,winM(512,256,door,night,.6),8.8,FY+1.5,-.03);bx(6.1,.18,.14,yellow,8.8,FY+3.08,-.05)}
  // козырёк с вывеской
- bx(10.6,.95,2.4,yellow,8.8,4.75,-1.2);bx(10.8,.14,2.55,M('#7d642c',{roughness:.6}),8.8,5.29,-1.22);
+ bx(10.6,.95,2.4,yellow,8.8,4.75,-1.2);bx(10.8,.14,2.55,M('#5f4a1c',{roughness:.6}),8.8,5.29,-1.22);
  for(const x of[4.35,13.25])cy(.19,.21,4.3-gy(x,-2.15),12,yellow,x,(4.3+gy(x,-2.15))/2,-2.15);
  for(const x of[6,8.8,11.6])cy(.09,.09,.06,10,lantern,x,4.26,-1.6);
- {const d=c=>{c.clearRect(0,0,1024,256);c.save();c.translate(230,112);c.fillStyle='#d03a48';c.strokeStyle='#f2efe4';c.lineWidth=7;c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5+.12,r=i%2?44:108;c[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.fill();c.stroke();c.restore();
-   c.font='italic 900 96px Georgia,"Times New Roman",serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
-   for(const[t,x,y,col]of[['Эльна',470,95,'#2f9a55'],['Плаза',640,168,'#f0d23c']]){c.strokeStyle='#23402c';c.lineWidth=14;c.strokeText(t,x,y);c.fillStyle=col;c.fillText(t,x,y)}
-   c.strokeStyle='#2f9a55';c.lineWidth=12;c.beginPath();c.moveTo(40,190);c.quadraticCurveTo(300,130,560,205);c.quadraticCurveTo(760,250,990,150);c.stroke()};
-  pl(7.6,1.9,signMat(1024,256,d,.9,{alphaTest:.35}),8.8,5.3,-2.43)}
+ {const d=c=>{c.clearRect(0,0,1280,256);c.lineJoin='round';c.lineCap='round';
+   const wing=(x0,y0,x1,y1,x2,y2,col,w)=>{c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(x1,y1,x2,y2);c.strokeStyle='#f2efe4';c.lineWidth=w+8;c.stroke();c.strokeStyle=col;c.lineWidth=w;c.stroke()};
+   const star=(x,y,R,rot)=>{c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5+rot,r=i%2?R*.42:R;c[i?'lineTo':'moveTo'](x+Math.cos(a)*r,y+Math.sin(a)*r)}c.closePath();c.strokeStyle='#f2efe4';c.lineWidth=24;c.stroke();c.strokeStyle='#c0313c';c.lineWidth=14;c.stroke()};
+   star(250,118,108,-.22);star(950,148,98,.25);
+   wing(20,182,110,130,230,122,'#23774a',20);wing(40,226,130,180,215,180,'#c0313c',14);
+   wing(1050,120,1150,60,1262,56,'#23774a',24);wing(1055,160,1140,120,1240,122,'#c0313c',16);wing(1060,192,1150,165,1232,188,'#23774a',18);
+   wing(300,222,520,150,800,112,'#efc52f',22);
+   c.textAlign='center';c.textBaseline='middle';
+   for(const[t,x,y,px,col]of[['Эльна',500,92,136,'#23804c'],['Плаза',720,178,120,'#f2cb2c']]){c.font=`italic 900 ${px}px Georgia,"Times New Roman",serif`;c.strokeStyle='#f2efe4';c.lineWidth=12;c.strokeText(t,x,y,430);c.fillStyle=col;c.fillText(t,x,y,430)}};
+  pl(11,2.2,signMat(1280,256,d,.9,{alphaTest:.35}),8.8,5.25,-2.53)}
  // вывески первого этажа (без телефонов)
  {const board=(w,h,x,y,px,py,draw,k=.65,z=-.06)=>pl(w,h,signMat(px,py,draw,k),x,y,z);
   board(5.2,.95,16.3,3.85,640,128,c=>{c.fillStyle='#f2f1ec';c.fillRect(0,0,640,128);for(const[col,a]of[['#e8b52e',0],['#2f7fc4',2.1],['#c8426c',4.2]]){c.fillStyle=col;c.beginPath();c.arc(62+Math.cos(a)*22,64+Math.sin(a)*22,22,0,7);c.fill()}txt(c,'КАЛЕЙДОСКОП',370,68,62,'#243a66',480)});
   board(3,1,17.6,5.05,384,128,c=>{c.fillStyle='#1d3f8f';c.fillRect(0,0,384,128);txt(c,'sfila',192,42,58,'#fff',340,'Georgia','italic 800');txt(c,'ОБОИ',192,98,52,'#ffd93c',340)});
-  board(2.3,.55,15.05,4.82,320,80,c=>{c.fillStyle='#17181a';c.fillRect(0,0,320,80);txt(c,'АДРЕНАЛИН',160,42,44,'#e8c24a',300)});
-  board(5,.55,8.8,4.0,640,72,c=>{c.fillStyle='#14161c';c.fillRect(0,0,640,72);txt(c,'АРЕНДА РЕКЛАМНЫХ МЕСТ',320,38,40,'#7fd4ff',610)},.8);
+  board(2,.62,12.75,3.72,384,120,c=>{c.fillStyle='#17181a';c.fillRect(0,0,384,120);txt(c,'фитнес-клуб',192,28,30,'#e8c24a',340,'Georgia','italic 700');txt(c,'АДРЕНАЛИН',192,80,56,'#e8c24a',360)});
+  board(5.2,.44,8.8,4.02,768,64,c=>{c.fillStyle='#0c0e16';c.fillRect(0,0,768,64);txt(c,'ЭЛЬНА ПЛАЗА  •  ТОРГОВЫЙ ЦЕНТР',384,34,34,'#e8f0ff',730,'monospace','700')},.9,-.09);
   const win=c=>{c.fillStyle='#d9d6cc';c.fillRect(0,0,512,256);for(let i=0;i<3;i++){c.fillStyle='#46545e';c.fillRect(i*170+10,10,154,236);c.fillStyle='rgba(255,255,255,.2)';c.fillRect(i*170+10,10,50,236)}};
   pl(4.6,1.9,winM(512,256,win,c=>{c.fillStyle='#000';c.fillRect(0,0,512,256);c.fillStyle='#ffd397';for(let i=0;i<3;i++)c.fillRect(i*170+14,14,146,228)},.5),16.4,2.35,-.04);
-  board(4.6,.85,2.35,4.45,768,144,c=>{c.fillStyle='#131416';c.fillRect(0,0,768,144);txt(c,'The BURGER GUN',384,66,82,'#f4f1e8',720,'Georgia','italic 800');txt(c,'★  бургерная  ★',384,122,30,'#d8d4c8',500)},.7);
-  board(2,2.5,4.0,2.5,256,320,c=>{c.fillStyle='#a92b30';c.fillRect(0,0,256,320);c.fillStyle='#d98a3a';c.beginPath();c.arc(128,105,70,Math.PI,0);c.fill();c.fillStyle='#6a2f1a';c.fillRect(58,112,140,22);c.fillStyle='#4f8a3a';c.fillRect(52,134,152,12);c.fillStyle='#d98a3a';c.fillRect(60,146,136,30);txt(c,'БУРГЕРЫ',128,222,42,'#fff',230);txt(c,'И КОФЕ',128,272,36,'#ffe3a0',230)},.5,-.05)}
- // чёрная стена с меловыми надписями у крыльца
- {const d=c=>{const w=384,h=576;c.fillStyle='#141416';c.fillRect(0,0,w,h);c.strokeStyle='#eceae2';c.lineWidth=5;c.setLineDash([3,11]);c.strokeRect(12,12,w-24,h-24);c.setLineDash([]);
-   txt(c,'a good',180,62,56,'#eceae2',300,'Georgia','italic 700');txt(c,'BURGERS',192,130,80,'#eceae2',340,'Georgia','900');
-   c.lineWidth=6;c.beginPath();c.arc(130,285,92,0,7);c.stroke();for(let i=0;i<24;i++){const a=i/24*6.283;c.beginPath();c.moveTo(130+Math.cos(a)*102,285+Math.sin(a)*102);c.lineTo(130+Math.cos(a)*120,285+Math.sin(a)*120);c.stroke()}
-   c.beginPath();c.arc(130,270,60,Math.PI,0);c.stroke();for(const y of[282,300,318])c.strokeRect(70,y,120,10);
-   txt(c,'TRUST',300,232,38,'#eceae2',140);txt(c,'Me',300,282,58,'#eceae2',130,'Georgia','italic 700');txt(c,'you',300,330,34,'#eceae2',120);txt(c,'CAN',300,372,42,'#eceae2',120);
-   txt(c,'BUY',200,428,56,'#eceae2',200);txt(c,'a DREAM',192,492,52,'#eceae2',330,'Georgia','italic 700');txt(c,'★ ★ ★ ★ ★',192,540,30,'#eceae2',300)};
-  pl(2.5,3,signMat(384,576,d,.35),1.3,2.55,-1.36);bx(2.6,1.05-low,.12,M('#3c4643',{roughness:.35,metalness:.2}),1.3,(1.05+low)/2,-1.3);bx(2.6,3.1,.12,black,1.3,2.57,-1.27)}
+  board(3.3,1.15,1.75,5.35,512,168,c=>{c.fillStyle='#121212';c.fillRect(0,0,512,168);c.strokeStyle='#8d7430';c.lineWidth=4;for(const x0 of[8,434])for(let y=14;y<160;y+=36)for(let x=x0;x<x0+72;x+=36){c.beginPath();c.arc(x+18,y+16,13,0,7);c.stroke()}
+    c.fillStyle='#f4f1e8';c.beginPath();c.arc(256,30,13,0,7);c.fill();c.fillRect(244,42,24,26);txt(c,'SAPORITO',256,103,58,'#f4f1e8',320,'Georgia','700');txt(c,'PIZZA · PASTA · SUSHI',256,144,24,'#d8c27a',310)},.7,-.07);
+  board(3.4,.9,1.8,4.15,768,184,c=>{c.fillStyle='#131416';c.fillRect(0,0,768,184);txt(c,'The BURGER GUN',384,78,92,'#f4f1e8',730,'Georgia','900');txt(c,'BURGERS  &  BBQ SHOP',384,152,36,'#d8d4c8',600)},.7,-.08);
+  board(3.4,2.3,1.8,2.47,640,384,c=>{c.fillStyle='#a3332f';c.fillRect(0,0,640,384);c.fillStyle='#d2a58a';c.beginPath();c.ellipse(105,262,75,122,-.3,0,7);c.fill();c.fillStyle='#f1ece2';c.beginPath();c.arc(350,66,42,0,7);c.fill();c.fillRect(190,116,400,6);
+    txt(c,'НЕ ПРО-БЕ-ГИ',390,160,58,'#fff',420);txt(c,'СВОИ БУРГЕРЫ',390,226,52,'#fff',420);txt(c,'И КАРТОФЕЛЬ ФРИ',390,296,38,'#ffe3a0',400)},.45,-.07);
+ }
+ bx(3.9,1.3-low,.1,dark,2.05,(1.3+low)/2,-.05);
+ for(let x=.25;x<=4.2;x+=.98)bar([x,FY,-1.25],[x,FY+1,-1.25],.05,steel);bar([.25,FY+1,-1.25],[4.17,FY+1,-1.25],.06,steel);bar([.25,FY+.55,-1.25],[4.17,FY+.55,-1.25],.04,steel);
  bx(3,FY-low,1.3,tile,1.5,(FY+low)/2,-.6);
 
  /* ---- The Burger Gun: остеклённая веранда в проходе x=-3.9…-0.1, крыльцо, навес ---- */
@@ -126,6 +129,7 @@ import {bake} from '../park/figures.js';
  {const d=c=>{c.clearRect(0,0,256,256);c.fillStyle='#c4212b';c.beginPath();for(let i=0;i<=40;i++){const a=i/40*6.283,r=i%2?112:122;c[i?'lineTo':'moveTo'](128+Math.cos(a)*r,128+Math.sin(a)*r)}c.fill();c.fillRect(70,215,14,36);c.fillRect(160,218,10,28);
    c.strokeStyle='#8e1219';c.lineWidth=7;c.beginPath();c.arc(128,128,88,0,7);c.stroke();txt(c,'The',128,82,30,'#5c0a10',140,'Georgia','italic 700');txt(c,'BURGER',128,128,42,'#5c0a10',160,'Georgia','900');txt(c,'GUN',128,172,38,'#5c0a10',130,'Georgia','900')};
   pl(1.05,1.05,signMat(256,256,d,.8,{alphaTest:.4}),XC,PY+1.75,.22)}
+ pl(3.1,.55,signMat(640,112,c=>{c.fillStyle='#151515';c.fillRect(0,0,640,112);c.fillStyle='#f2efe6';c.beginPath();c.arc(62,56,48,0,7);c.fill();txt(c,'BURGER',62,44,22,'#8e1219',84,'Georgia','900');txt(c,'GUN',62,70,22,'#8e1219',84,'Georgia','900');txt(c,'БУРГЕРНАЯ',372,60,72,'#fff',500)},.9),XC,PY+2.47,-1.62);
  // ступени наружу и чёрные перила с крестами
  {const n=8,run=.32,sx=1.9,z0=-1.0;const by=gy(XC,z0-n*run),rise=(PY-by)/n;
   bx(sx+.5,.12,1.35,wood2,XC,PY-.06,-.35);
@@ -215,9 +219,9 @@ import {bake} from '../park/figures.js';
  // расстояние до внешнего края тротуара (полоса газона 1.8 + тротуар 2.8 от кромки), с нахлёстом 5 см под тротуар
  const axis=(x,z)=>{let m=1e9,hw=0;for(const r of R)for(let i=0;i<r.P.length-1;i++){const a=r.P[i],b=r.P[i+1],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1))),d=Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz);if(d<m){m=d;hw=r.w/2}}return m-hw-4.5};
  const front=x=>{let d=1;while(d<30&&axis(...W(x,-d))>0)d+=.1;return d};
- const herring=canvasTex((c,w,h)=>{const u=16;c.fillStyle='#8f825f';c.fillRect(0,0,w,h);
-   for(let j=0;j<32;j++)for(let i=0;i<32;i++){const k=((i-j)%4+4)%4;if(k===1||k===3)continue;const hor=k===0,v=bgR()*26-13;const band=(i>=3&&i<5)||(j>=3&&j<5);
-     c.fillStyle=band?`rgb(${142+v|0},${143+v|0},${140+v|0})`:`rgb(${206+v|0},${176+v|0},${104+v|0})`;for(const[ox,oy]of[[0,0],[-512,0],[0,-512]])c.fillRect(i*u+1+ox,j*u+1+oy,(hor?2:1)*u-2,(hor?1:2)*u-2)}},512,512);
+ const herring=canvasTex((c,w,h)=>{const u=16;c.fillStyle='#7d715c';c.fillRect(0,0,w,h);
+   for(let j=0;j<32;j++)for(let i=0;i<32;i++){const k=((i-j)%4+4)%4;if(k===1||k===3)continue;const hor=k===0,v=bgR()*22-11;const q=Math.abs(i%16-8)+Math.abs(j%16-8),band=q===6||q===7;
+     c.fillStyle=band?`rgb(${134+v|0},${123+v|0},${104+v|0})`:`rgb(${188+v|0},${166+v|0},${128+v|0})`;for(const[ox,oy]of[[0,0],[-512,0],[0,-512]])c.fillRect(i*u+1+ox,j*u+1+oy,(hor?2:1)*u-2,(hor?1:2)*u-2)}},512,512);
  const grey=canvasTex((c,w,h)=>{c.fillStyle='#77756f';c.fillRect(0,0,w,h);for(let j=0;j<8;j++)for(let i=0;i<8;i++){const v=150+bgR()*24|0;c.fillStyle=`rgb(${v},${v},${v-4})`;c.fillRect(i*32+1,j*32+1,30,30)}},256,256);
  const tm=(t,po)=>{const m=new THREE.MeshStandardMaterial({map:t,roughness:.88,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-po,polygonOffsetUnits:-po*2});return m};
  const lay=(x0,x1,d0,d1,off,mat,uvS,step=1.2)=>{const b=mkB(),n=Math.max(1,Math.ceil((x1-x0)/step)),f=typeof d0==='function'?d0:()=>d0,h=typeof d1==='function'?d1:()=>d1;
