@@ -61,9 +61,9 @@ function pfTrees(){if(!pfTr.length)return;camera.updateMatrixWorld();pfFr.setFro
    im.instanceMatrix.array.set(o.instanceMatrix.array.subarray(k*16,k*16+16),j*16);if(t.leaf&&o.instanceColor)im.instanceColor.array.set(o.instanceColor.array.subarray(k*3,k*3+3),j*3)}
   t.sets.forEach((im,f)=>{im.count=cnt[f];im.visible=cnt[f]>0;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true})}}
 /* шар или тор из набора одинаковых деталей: вариант с меньшим числом граней и расстояние, с которого разница меньше пикселя */
-function pfLow(g,scale){const p=g.parameters,tri=g.index?g.index.count/3:0;if(!p||tri<150)return null;let mk,err;
- if(g.type==='SphereGeometry'){mk=(w,h)=>new THREE.SphereGeometry(p.radius,w,h,p.phiStart,p.phiLength,p.thetaStart,p.thetaLength);err=p.radius*(1-Math.cos(Math.PI/8))}
- else if(g.type==='TorusGeometry'){const n=Math.max(12,Math.round(p.tubularSegments/2));mk=(w,h)=>new THREE.TorusGeometry(p.radius,p.tube,w?n&&Math.max(4,Math.round(p.radialSegments/2)):p.radialSegments,h?n:p.tubularSegments,p.arc);err=(p.radius+p.tube)*(1-Math.cos(p.arc/2/n))}
+function pfLow(g,scale){const T=THREE.base||THREE,p=g.parameters,tri=g.index?g.index.count/3:0;if(!p||tri<150)return null;let mk,err;
+ if(g.type==='SphereGeometry'){mk=(w,h)=>new T.SphereGeometry(p.radius,w,h,p.phiStart,p.phiLength,p.thetaStart,p.thetaLength);err=p.radius*(1-Math.cos(Math.PI/8))}
+ else if(g.type==='TorusGeometry'){const n=Math.max(12,Math.round(p.tubularSegments/2));mk=(w,h)=>new T.TorusGeometry(p.radius,p.tube,w?n&&Math.max(4,Math.round(p.radialSegments/2)):p.radialSegments,h?n:p.tubularSegments,p.arc);err=(p.radius+p.tube)*(1-Math.cos(p.arc/2/n))}
  else return null;
  // геометрию могли растянуть или повернуть после создания — тогда по параметрам её не повторить
  const same=g.type==='SphereGeometry'?mk(p.widthSegments,p.heightSegments):mk(0,0);same.computeBoundingBox();g.computeBoundingBox();
