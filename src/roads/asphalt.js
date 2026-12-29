@@ -40,7 +40,7 @@ function asfRoadMap(){const g=asfMapC.getContext('2d'),k=asfMapC.width/ASF.w;g.f
  const line=(P,col,lw,cap='round')=>{if(P.length<2)return;g.lineCap=cap;g.strokeStyle=col;g.lineWidth=lw;g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()};
  const F={S:255,t:215,r:120,u:50,s:25};
  for(const r of late.roadLines){if(r.k==='f')continue;const w=r.w;line(r.P,`rgb(0,0,${F[r.k]??25})`,w+2.5);line(r.P,'rgb(0,110,0)',w-.5);line(r.P,'rgb(0,255,0)',w-1.7);
-  const n=w===12?3:w>=12?4:w>=5.5?2:1,lw=w/n;
+  const n=r.lanes||(w>=12?4:w>=5.5?2:1),lw=w/n;
   for(let l=0;l<n;l++){const c=(l+.5)*lw-w/2;for(const d of[-.85,.85]){const O=offsetLine(r.P,c+d);line(O,'rgb(120,0,0)',.95,'butt');line(O,'rgb(235,0,0)',.45,'butt')}}}
  asfMap.needsUpdate=true}
 const asfSrgb=h=>{const c=new THREE.Color(h);return vec3(c.r,c.g,c.b)};
