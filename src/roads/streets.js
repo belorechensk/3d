@@ -13,6 +13,9 @@ import {AFG,CROSSINGS,CURB,SIGNALS,VZ,WK,isOneWay,paverTex,rd2Twin,wearTex} from
 import {emit,strip} from './junctions.js';
 import {marketAt,marketApron,kEntry,kDrive,kWalk,crossingPairs,southCrossings} from '../data/lenina-40-public-space.js';
 import {frontWalk,approaches} from '../data/lenina-85-yard.js';
+import {apron as ulybkaApron,sidewalk as ulybkaWalk,island as ulybkaIsland} from '../data/ulybka-grounds.js';
+import {apron as k84Apron,approaches as k84Approaches} from '../data/krasnaya-84-grounds.js';
+import {apron as postApron,paths as postPaths,beds as postBeds,tree as postTree} from '../data/uzel-svyazi-grounds.js';
 
 const walkStrips=[];// пешеходные полосы вне асфальта: дорожки парка подрезаются по их краю
 const NET=buildStreets();
@@ -136,6 +139,19 @@ if(at(411.9,459.5)&&a.ux>.3&&a.uz<-.6)a.noStop=true})});
  // Ленина 85: узкие мощёные дорожки на глубоком газоне у фасада (osadvol 3701186).
  // Точки входов и связи с существующим тротуаром оценены, без новых проездов.
  for(const q of[frontWalk,...approaches]){const P=dense(q.P,.6);if(P.some(p=>onAsph(p[0],p[1],.2)))continue;walks.push({P,w:q.w});pave_(P,q.w,'lena',-.004)}
+ // Перед «Улыбкой» в историческом кадре видны мощёная площадка и островок.
+ drapedPoly(ulybkaApron,.21,2,1.2,WK.lena);
+ drapedPoly(ulybkaIsland,.106,2,3,WK.lawn);
+ ribbon([...ulybkaIsland,ulybkaIsland[0]],.16,.19,CURB,1);
+ {const q=ulybkaWalk,P=dense(q.P,.6);walks.push({P,w:q.w});pave_(P,q.w,'lena',-.004)}
+ // Красная 84: историческое мощение перед витринами, без старого фонтана и новых проездов.
+ drapedPoly(k84Apron,.21,3,1.2,WK.lena);
+ for(const q of k84Approaches){const P=dense(q.P,.6);walks.push({P,w:q.w});pave_(P,q.w,'lena',-.004)}
+ // Узел связи: светлые дорожки вокруг прямоугольных клумб (1042607), связь с тротуаром.
+ drapedPoly(postApron,.21,2.5,1.2,WK.lena);
+ for(const q of postPaths){const P=dense(q.P,.6);walks.push({P,w:q.w});pave_(P,q.w,'lena',-.004)}
+ for(const P of postBeds){drapedPoly(P,.106,3,3,WK.lawn);ribbon([...P,P[0]],.14,.185,CURB,1)}
+ (globalThis.floraSpots??=[]).push(postTree);
  // низкий бортик по краям тротуара Ленина, с разрывом там, где примыкает другой тротуар
  walks.filter(q=>q.w>2.5).forEach(q=>{for(const sd of[1,-1])runs(offsetLine(q.P,sd*(q.w/2+.04)),p=>onAsph(p[0],p[1],.05)||hasBus&&inPolyL(p[0],p[1],deck)||walks.some(o=>o!==q&&o.P.some(a=>Math.hypot(a[0]-p[0],a[1]-p[1])<o.w/2-.1)),R=>ribbon(R,.1,.235,CURB,1))});
  arcs.forEach(([P,off])=>runs(dense(P,.5),p=>{for(const s of near(p[0],p[1]))if(segD(p[0],p[1],s)<s.hw+.02)return true;return false},R=>ribbon(R,.18,off+.077,CURB,1)));

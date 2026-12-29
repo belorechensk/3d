@@ -293,7 +293,8 @@ const PHOTO_REFS=[
   "positionQuality": "Геометка фото; не обязательно GPS камеры",
   "headingQuality": "Азимут неизвестен",
   "use": "Исторический вид; фасады и форма объектов. Покрытия, дорожное оборудование, арендаторы могли измениться.",
-  "atlasIndex": 12
+  "atlasIndex": 12,
+  "blurred": true
  },
  {
   "id": "745235259504138",
@@ -1878,6 +1879,31 @@ const PHOTO_REFS=[
  "objectOnly": true,
  "use": "Исторический вид фасада и участка; положение камеры и современное состояние не подтверждены.",
  "atlasIndex": 81,
+ "blurred": true
+}
+,
+{
+ "id": "wm-4731943",
+ "provider": "Wikimapia",
+ "group": "Ленина — 40 лет ВЛКСМ",
+ "title": "«Улыбка»: фасад, ступени и площадка",
+ "date": "дата съёмки неизвестна (загрузка 21.03.2015)",
+ "author": "Bugel513",
+ "lat": 44.7556868,
+ "lon": 39.8734589,
+ "heading": null,
+ "width": 1024,
+ "height": 768,
+ "file": "wikimapia-4731943.jpg",
+ "source": "https://photos.wikimapia.org/p/00/04/73/19/43_full.jpg",
+ "authorURL": "https://wikimapia.org/32645304",
+ "license": "CC BY-SA 3.0",
+ "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+ "positionQuality": "Геометка объекта; точка камеры не установлена",
+ "headingQuality": "Азимут неизвестен; исторический снимок объекта",
+ "objectOnly": true,
+ "use": "Исторический вид фасада и участка; положение камеры и современное состояние не подтверждены.",
+ "atlasIndex": 82,
  "blurred": true
 }
 ].map(p=>({...p,photo:new URL('../../assets/photos/'+p.file,import.meta.url).href}));

@@ -136,7 +136,7 @@ import {globeAt} from '../landmarks/street-furniture.js';
   E.slice(1,3).forEach(e=>{const n=Math.floor(e.L/6);for(let i=0;i<n;i++){const[x,z]=e.at(-e.L/2+(i+.5)*e.L/n);pane(x,6.3,z,e.r,3.4,2.2,winM,2)}});
 
   /* жёлтый корпус 1958 г.: два этажа, серые пилястры, фронтон со входом, красная кровля */
-  const yel=M('#efdc9d',{roughness:.85}),grey=M('#aeb5c0',{roughness:.7}),roofM=M('#8e3540',{roughness:.5,metalness:.3,side:THREE.DoubleSide});
+  const yel=M('#e4dfa7',{roughness:.85}),grey=M('#a3a8ac',{roughness:.7}),roofM=M('#8e3540',{roughness:.5,metalness:.3,side:THREE.DoubleSide});
   slab(Y,low-base,base-low+.5,stone);slab(Y,.5,8.5,yel);// стена на 1 м выше: карниз по кадру wm-3701216 (2013)
   
   const C=[-326,-453];
@@ -149,12 +149,20 @@ import {globeAt} from '../landmarks/street-furniture.js';
   const toyM=lit(toys,.3),amber=GM('#7a5a42','#ffcf8a',.3);
   const figM=lit(canvasTex((q,w,h)=>{q.fillStyle='#2b3038';q.fillRect(0,0,w,h);q.fillStyle='#eef0f2';for(const[x,y,a,b]of[[70,96,30,44],[78,44,20,22],[176,190,28,40],[182,142,17,18]]){q.beginPath();q.ellipse(x,y,a,b,0,0,7);q.fill()}
    ['#d8303a','#3f6fc4','#d670b0'].forEach((c,i)=>{q.fillStyle=c;for(let k=0;k<4;k++)q.fillRect(128+i*24-k*13,40+i*62+k*26,20,20)});q.fillStyle='#fff';q.fillRect(w/2-3,0,6,h);q.fillRect(0,h*.3,w,6)},256,256,true,false),.3),art2=toyM;
-  const pil=(e,u,w=.75)=>{e.b(w,8.5,.22,grey,u,4.75,.08);e.b(w+.3,.3,.4,grey,u,8.45,.14);e.b(w+.2,.5,.34,stone,u,.75,.12)};
-  const bay=(e,u,w)=>{const[x,z]=e.at(u);pane(x,5.95,z,e.r,w,2.05,amber,2);pane(x,1.87,z,e.r,w,1.85,art2)};
+  // Крупные планы 3701218 и 1042609 подтверждают ступенчатую капитель/цоколь пилястр.
+  const pil=(e,u,w=.75)=>{e.b(w,8.5,.22,grey,u,4.75,.08);
+   for(const[dw,h,y,d]of[[.14,.18,8.1,.31],[.28,.17,8.28,.42],[.44,.2,8.47,.54]])e.b(w+dw,h,d,grey,u,y,.14);
+   e.b(w+.14,.18,.32,grey,u,1.1,.12);e.b(w+.25,.5,.38,stone,u,.75,.12)};
+  const bay=(e,u,w)=>{const[x,z]=e.at(u);pane(x,7.05,z,e.r,w,2.05,amber,2);pane(x,2.4,z,e.r,w,1.85,art2)};
   const wallE=(a,b)=>{const e=edge(a,b,C);e.b(e.L+.2,.34,.5,grey,0,8.9,.1);e.b(e.L,.14,.14,grey,0,3.85,.04);return e};
   // западный угол с фронтоном
   const P0=wallE([-338.5,-459.8],[-340.1,-452.8]);pil(P0,-2.85,1.15);pil(P0,2.85,1.15);
-  {const[x,z]=P0.at(0);pane(x,5.95,z,P0.r,2.5,2.2,amber,2);pane(x,1.85,z,P0.r,2.2,2.7,doorM);P0.b(3.4,.2,1,stone,0,.45,.5);
+  {const[x,z]=P0.at(0);// Фронтон: окно в одном уровне с соседними (2010 и 2013); полукруглое крыльцо 3701218.
+   pane(x,7.05,z,P0.r,2.5,2.2,amber,2);pane(x,1.85,z,P0.r,2.2,2.7,doorM);
+   for(const [w,d,y,h] of [[3.65,1.18,.13,.16],[3.15,.86,.29,.16]]){
+    const Q=Array.from({length:13},(_,i)=>{const a=Math.PI*i/12;return P0.at(w/2*Math.cos(a),d*Math.sin(a))});
+    slab(Q,y,h,stone)}
+
    const s=new THREE.Shape();s.moveTo(-3.6,0);s.lineTo(3.6,0);s.lineTo(0,2.3);s.closePath();const geo=new THREE.ExtrudeGeometry(s,{depth:.5,bevelEnabled:false});const pm=new THREE.Mesh(geo,yel);const[px,pz]=P0.at(0,-.3);pm.position.set(px,9,pz);pm.rotation.y=P0.r;g.add(pm);
    const ang=Math.atan2(2.3,3.6),len=Math.hypot(3.6,2.3);[-1,1].forEach(k=>{const[cx,cz]=P0.at(k*1.8,.05);const c=box(len+.25,.3,.75,grey,cx,10.22,cz,P0.r);c.rotation.z=-k*ang});
    const art=(w,h,draw,cw,ch,y)=>{const t=canvasTex(draw,cw,ch,true,false);const m=M('#ffffff',{map:t,transparent:true,alphaTest:.4,roughness:.6});const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);const[ax,az]=P0.at(0,.3);p.position.set(ax,y,az);p.rotation.y=P0.r;g.add(p)};

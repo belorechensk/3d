@@ -1,6 +1,7 @@
 // Подгонка по снимку Commons 53426006 (09.09.2010), виден и на 3548070 (10.09.2013):
 // дом DB 431 за площадью — арочный первый этаж, низкое крыло слева и двухэтажная часть справа
-// под красными вальмовыми крышами. Размеры оценены по кадру. См. docs/photo-fit/53426006.md.
+// под красными вальмовыми крышами. Новый фронтальный кадр Igor_S 1042633 уточняет башню, витражи и карнизы.
+// Размеры и современное состояние не подтверждены. См. docs/photo-fit/53426006.md.
 import {THREE} from '../../core/loader.js';
 import {DB} from '../../data/db.js';
 import {parse} from '../../core/geo.js';
@@ -19,13 +20,13 @@ import {bake} from '../../park/figures.js';
  const A=[F.m[0]-u[0]*L/2,F.m[1]-u[1]*L/2],W=(x,o)=>[A[0]+u[0]*x+n[0]*o,A[1]+u[1]*x+n[1]*o];
  const ys=P.map(p=>H(...p)),y0=Math.max(...ys),low=Math.min(...ys)-.4;
  const g=new THREE.Group(),wall=M('#e9e4d8',{roughness:.88}),white=M('#f3f1ea',{roughness:.75}),salmon=M('#c98770',{roughness:.85}),
-   dark=M('#4a3a36',{roughness:.6,side:THREE.DoubleSide}),pane=M('#43525f',{roughness:.25,metalness:.3}),roof=M('#9c3f42',{roughness:.55,metalness:.25,side:THREE.DoubleSide});
+   brick=M('#a86a54',{roughness:.95}),dark=M('#4a3a36',{roughness:.6,side:THREE.DoubleSide}),pane=M('#43525f',{roughness:.25,metalness:.3}),roof=M('#9c3f42',{roughness:.55,metalness:.25,side:THREE.DoubleSide});
  const box=(w,h,d,m,x,y,o)=>{const p=W(x,o),q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(p[0],y0+y,p[1]);q.rotation.y=ry;g.add(q);return q};
  const flat=(shape,m,x,o)=>{const p=W(x,o),q=new THREE.Mesh(new THREE.ShapeGeometry(shape,10),m);q.position.set(p[0],y0,p[1]);q.rotation.y=ry;g.add(q)};
  const arch=(x,w,h)=>{const s=(hw,top)=>{const q=new THREE.Shape();q.moveTo(-hw,0);q.lineTo(hw,0);q.lineTo(hw,top-hw);q.absarc(0,top-hw,hw,0,Math.PI,false);q.closePath();return q};
-   flat(s(w/2+.28,h+.28),salmon,x,.03);flat(s(w/2,h),dark,x,.05);box(w,.08,.05,white,x,h-w/2,.07);box(.07,h-.1,.05,white,x,(h-.1)/2,.07)};
- const part=(x0,x1,h)=>{const w=x1-x0,x=(x0+x1)/2;box(w,h+y0-low,D,wall,x,(h-y0+low)/2,-D/2);
-   box(w+.3,.22,D+.3,white,x,h-.11,-D/2);
+   flat(s(w/2+.28,h+.28),wall,x,.03);flat(s(w/2,h),dark,x,.05);box(w,.08,.05,white,x,h-w/2,.07);box(.07,h-.1,.05,white,x,(h-.1)/2,.07)};
+ const part=(x0,x1,h)=>{const w=x1-x0,x=(x0+x1)/2;box(w,h+y0-low,D,brick,x,(h-y0+low)/2,-D/2);
+   box(w+.65,.46,D+.65,white,x,h-.23,-D/2);
    const v=(xx,o,y)=>{const p=W(xx,o);return[p[0],y0+y,p[1]]},e=.45,rise=1.9,t=Math.min(w/2+e,D/2+e);
    const a=v(x0-e,e,h),b=v(x1+e,e,h),d=v(x1+e,-D-e,h),f=v(x0-e,-D-e,h),r=v(x0-e+t,-D/2,h+rise),s=v(x1+e-t,-D/2,h+rise);
    for(const q of[[a,b,s],[a,s,r],[d,f,r],[d,r,s],[b,d,s],[f,a,r]])g.add(new THREE.Mesh(geoFrom(q.flat(),[0,0,1,0,.5,1]),roof))};
@@ -36,8 +37,22 @@ import {bake} from '../../park/figures.js';
  // второй этаж: тройные окна над арками и розоватые вставки под ними
  for(const x of[12.1,15.4]){box(2.5,.85,.06,salmon,x,4.4,.03);box(2.5,1.75,.08,white,x,5.75,.04);for(const s of[-.78,0,.78])box(.66,1.55,.06,pane,x+s,5.75,.08)}
  box(L-X,.18,.14,white,(X+L)/2,3.85,.06);
- // правее кадр закрыт деревом: обычные окна без арок
- for(let x=18.8;x<L-1;x+=2.9)for(const y of[1.8,5.6]){box(1.25,1.65,.07,white,x,y,.035);box(1.07,1.47,.06,pane,x,y,.075)}
+ // С центрального ракурса 1042633 читаются три высоких арочных витража и белые простенки.
+ const entry=19.3;
+ const arched=(hw,top)=>{const q=new THREE.Shape();q.moveTo(-hw,0);q.lineTo(hw,0);q.lineTo(hw,top-hw);q.absarc(0,top-hw,hw,0,Math.PI,false);q.closePath();return q};
+ for(const off of[-2.15,0,2.15]){const x=entry+off,h=6.35,w=1.72;flat(arched(w/2+.19,h+.19),wall,x,.11);flat(arched(w/2,h),pane,x,.13);
+  box(.065,h-.15,.055,white,x,(h-.15)/2,.17);
+  for(const y of[.95,2.25,3.55,4.85,5.45])box(w,.065,.06,white,x,y,.18)}
+ for(const x of[entry-3.35,entry+3.35])box(.42,6.8,.22,wall,x,3.4,.045);
+ arch(24.7,1.65,3.15);for(const x of[24.7,27.0]){box(1.65,1.85,.08,white,x,5.75,.05);for(const v of[-.49,0,.49])box(.42,1.62,.06,pane,x+v,5.75,.09)}
+ // Квадратная центральная башенка с белым карнизом и бордовым шатром; положение на глаз по входу.
+ {const w=6.3,d=5.2,o=-D*.48,y=10.85,r=4.4,x=entry;
+  box(w,2.35,d,brick,x,y-1.175,o);box(w+.55,.55,d+.55,white,x,y-.22,o);
+  for(const t of[-1.7,1.7])box(.65,.65,.08,white,x+t,y-.95,o+d/2+.025);
+  const v=(s,q,h)=>{const p=W(s,q);return[p[0],y0+h,p[1]]},e=.33;
+  const Q=[v(x-w/2-e,o-d/2-e,y),v(x+w/2+e,o-d/2-e,y),v(x+w/2+e,o+d/2+e,y),v(x-w/2-e,o+d/2+e,y)],tip=v(x,o,y+r);
+  for(let i=0;i<4;i++)g.add(new THREE.Mesh(geoFrom([...Q[i],...Q[(i+1)%4],...tip],[0,0,1,0,.5,1]),roof))}
+
  const model=bake(g);model.name='dom-arki-po-snimku';
  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});LM.add(model)}
 
