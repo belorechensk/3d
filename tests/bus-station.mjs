@@ -12,7 +12,7 @@ const LM=new THREE.Group();
 globalThis.__stationTest={
   THREE, LM, text,
   canvasTex(draw,w,h){
-    const ctx=new Proxy({fillText:s=>text.push(s)},{get:(o,k)=>k in o?o[k]:()=>{}});
+    const ctx=new Proxy({fillText:s=>text.push(s),createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>k in o?o[k]:()=>{}});
     draw(ctx,w,h);return new THREE.Texture();
   },
   M:(c,o)=>new THREE.MeshStandardMaterial({color:c,...o})
@@ -47,6 +47,9 @@ model.traverse(o=>{if(!o.isMesh)return;
 });
 assert(vertices>4000,'roof gables missing');
 assert(model.children.some(o=>o.material.color.getHexString()==='3f8a55'),'green cross-gable roof missing');
+assert(model.children.filter(o=>o.material.map).length>=8,'material textures missing');
+assert(model.children.some(o=>o.material.bumpMap&&o.material.color.getHexString()==='3f8a55'),'roof relief missing');
+assert(model.children.some(o=>o.material.map&&o.geometry.attributes.uv.array.some(v=>Math.abs(v)>2)),'metric UV lost');
 const joined=text.join('');
 assert(joined.includes('БЕЛОРЕЧЕНСК'),'station sign missing');
 assert(joined.includes('АВИАБИЛЕТЫ'),'air tickets sign missing');
