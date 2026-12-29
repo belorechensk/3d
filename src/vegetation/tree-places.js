@@ -2,6 +2,7 @@
 import {lerp,rnd,setSeed} from '../core/geo.js';
 import {offsetLine} from '../core/draping.js';
 import {roadLines} from '../roads/roads.js';
+import {kTree} from '../data/lenina-40-public-space.js';
 import {schTrees} from '../blocks/school-9.js';
 import {distSeg,onBuilding} from '../core/occupancy.js';
 
@@ -57,6 +58,8 @@ const trees=[];setSeed(4242);
  for(const side of[9,-9]){const O=offsetLine(L,side);let acc=3;
   for(let i=0;i<O.length-1;i++){const a=O[i],b=O[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]);for(;acc<len;acc+=7+rnd()*2.5){const x=lerp(a[0],b[0],acc/len),z=lerp(a[1],b[1],acc/len);
    const sc=1.4+rnd()*.35,rot=rnd()*6.283,v=(rnd()*4)|0;if(side<0&&z>4&&z<40)continue;if(!cross(x,z)&&!onBuilding(x,z)&&!taken(x,z))trees.push([x,z,sc,rot,v])}acc-=len}}}
+// Большое лиственное дерево слева от «Кассандры» на фото Igor_S 1042528; координата оценочная.
+{const [x,z]=kTree;if(!onBuilding(x,z)&&!roadLines.some(r=>r.P.slice(1).some((b,i)=>distSeg(x,z,r.P[i],b)<r.w/2+2))&&!trees.some(t=>Math.hypot(t[0]-x,t[1]-z)<5)&&!(globalThis.floraSpots||[]).some(s=>Math.hypot(s[1]-x,s[2]-z)<5))trees.push([x,z,1.1,.8,2])}
 trees.push(...schTrees);// школа №9
 
 export {trees};

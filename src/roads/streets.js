@@ -11,6 +11,7 @@ import {grassTex,tileTex} from '../core/surfaces.js';
 import {RW,disc,rB,ribbon,roadLines} from './roads.js';
 import {AFG,CROSSINGS,CURB,SIGNALS,VZ,WK,isOneWay,paverTex,rd2Twin,wearTex} from './street-plan.js';
 import {emit,strip} from './junctions.js';
+import {marketAt,marketApron,kEntry,kDrive,kWalk,crossingPairs,southCrossings} from '../data/lenina-40-public-space.js';
 
 const walkStrips=[];// пешеходные полосы вне асфальта: дорожки парка подрезаются по их краю
 const NET=buildStreets();
@@ -85,6 +86,8 @@ if(at(411.9,459.5)&&a.ux>.3&&a.uz<-.6)a.noStop=true})});
  const runs=(O,bad,fn)=>{let run=[];O.forEach((p,i)=>{if(bad(p,i)){if(run.length>1)fn(run);run=[]}else run.push(p)});if(run.length>1)fn(run)};
  const worldUV=(B,from,uvW)=>{for(let v=from/3;v<B.p.length/3;v++){B.u[v*2]=B.p[v*3]/uvW;B.u[v*2+1]=B.p[v*3+2]/uvW}};// общие UV по миру: пересечения тротуаров не мерцают
  const walks=[];
+ const southCurbGap=(p,c)=>southCrossings.some(q=>q.n===c.n&&Math.hypot(p[0]-q.p[0],p[1]-q.p[1])<5.35);
+
   
  const scW=(s,t)=>[-375+.5*s-.866*t,-456+.866*s+.5*t],scArc=r=>Array.from({length:13},(_,i)=>{const a=i/12*1.5708;return scW(12-r*Math.cos(a),14-r*1.11*Math.sin(a))});// n17: дуга кончается ровно на линии бордюра Ленина (t≈5,1), без ступеньки
  const scPlaza=[scW(3.9,30),...scArc(8),scW(12,6.15),scW(27.5,6.15),scW(27.5,18),scW(18,18),scW(18,30)],scCut=(x,z)=>inPolyL(x,z,scPlaza);
@@ -106,6 +109,14 @@ if(at(411.9,459.5)&&a.ux>.3&&a.uz<-.6)a.noStop=true})});
  // n17: въезд во двор у дома за остановкой — бордюры проезда не перегораживают тротуар Ленина
  const dwAt=scW(107.5,10),dwCut=p=>Math.hypot(p[0]-dwAt[0],p[1]-dwAt[1])<9&&near(p[0],p[1]).some(s=>isLen(s.r)&&((left)=>Math.abs(segD(p[0],p[1],s)-(left?8.5:9.2))<(left?2.5:1.7))(.5*(p[0]+375)+.866*(p[1]+456)<107.5));
  drapedPoly([scW(105.05,8.2),scW(110.3,8.2),scW(110.2,12),scW(104.95,12)],.093,1.5,12,rB.asph);
+ // Павильоны Вечернего рынка / «Кассандра»: фото 2013 и исторический кадр 1042528.
+ const marketPaved=p=>inPolyL(p[0],p[1],marketApron);
+ drapedPoly(kDrive,.093,3,12,rB.asph);fillets.push(kDrive);
+ drapedPoly(marketApron,.207,3,9,WK.asph);
+ drapedPoly(kEntry,.207,2,9,WK.asph);walkStrips.push({P:kWalk,w:1.9});
+ // Чередование светлых и тёмных секций бордюра видно на обоих кадрах рынка.
+ // Существующий бордюр остаётся; светлые вставки на его верхней плоскости, без новой текстуры.
+ for(let t=4;t<117;t+=4)ribbon([marketAt(t,4.83),marketAt(t+2,4.83)],.19,.181,rB.mark,1);
  // UV по миру, повёрнутые вдоль Ленина: брусчатка лежит по ходу тротуара, стыки кусков не мерцают
  const rd2Sq=AFG.P;// контур площади перед сквером Афганцев
  const pave_=(P,w,kind,dy=0)=>{walkStrips.push({P,w});const B=WK[kind],n0=B.p.length;if(kind==='asph')runs(P,p=>inPolyL(p[0],p[1],rd2Sq),R=>ribbon(R,w,.205+dy,B,1));else ribbon(P,w,.214+dy,B,1);// rd2: тёмные дорожки не лежат поверх плитки площади
@@ -114,10 +125,13 @@ if(at(411.9,459.5)&&a.ux>.3&&a.uz<-.6)a.noStop=true})});
  const walk=(P,w)=>{const m=P[P.length>>1];pave_(P,w,kindAt(m[0],m[1]))};
  // уличные тротуары: параллельно оси, через газон, обрываются по краю проезжей части
  chains.forEach(c=>{const hw=c.w/2;const D=dense(c.P,.6);const wide_=c.w===12?O=>O:widen;// rd2: участок у универмага уже в полную ширину, клин к нему не добавляем (иначе красный тротуар торчал ступенькой)
-  for(const sd of[1,-1]){runs(offsetLine(D,sd*(hw+.08)),p=>onAsph(p[0],p[1],.02)||inPolyL(p[0],p[1],AFG.noCurb)||inPk(p)||c.k==='s'&&dwCut(p),R=>ribbon(R,.18,RW[c.k][1]+.075,CURB,1));
-   if(!main(c.k))continue;{const g=GAP(c.k)-.18;const M_=wide_(offsetLine(D,sd*(hw+.16+g/2)),D),ME=offsetLine(M_,g/2),MF=offsetLine(M_,-g/2);runs(M_,(p,i)=>onAsph(p[0],p[1],g/2)||scCut(p[0],p[1])||inPolyL(p[0],p[1],AFG.cut)||inPk(p)||inPk(ME[i])||inPk(MF[i]),R=>ribbon(R,g,.105,WK.lawn,3))}
+  for(const sd of[1,-1]){runs(offsetLine(D,sd*(hw+.08)),p=>onAsph(p[0],p[1],.02)||inPolyL(p[0],p[1],AFG.noCurb)||inPk(p)||southCurbGap(p,c)||c.k==='s'&&dwCut(p),R=>ribbon(R,.18,RW[c.k][1]+.075,CURB,1));
+   if(!main(c.k))continue;{const g=GAP(c.k)-.18;const M_=wide_(offsetLine(D,sd*(hw+.16+g/2)),D),ME=offsetLine(M_,g/2),MF=offsetLine(M_,-g/2);runs(M_,(p,i)=>onAsph(p[0],p[1],g/2)||scCut(p[0],p[1])||inPolyL(p[0],p[1],AFG.cut)||inPk(p)||inPk(ME[i])||inPk(MF[i])||marketPaved(p)||marketPaved(ME[i])||marketPaved(MF[i]),R=>ribbon(R,g,.105,WK.lawn,3))}
    const sw=SW(c.k,c),O=wide_(offsetLine(D,sd*(hw+GAP(c.k)+sw/2)),D),E=offsetLine(O,sw/2),F=offsetLine(O,-sw/2);
-   runs(O,(p,i)=>scCut(p[0],p[1])||inPolyL(p[0],p[1],AFG.cut)||onAsph(p[0],p[1],.12)||onAsph(E[i][0],E[i][1],.05)||onAsph(F[i][0],F[i][1],.05),R=>{if(R.length<4)return;walks.push({P:R,w:sw});walk(R,sw)})}});
+   runs(O,(p,i)=>scCut(p[0],p[1])||inPolyL(p[0],p[1],AFG.cut)||onAsph(p[0],p[1],.12)||onAsph(E[i][0],E[i][1],.05)||onAsph(F[i][0],F[i][1],.05)||marketPaved(p),R=>{if(R.length<4)return;walks.push({P:R,w:sw});walk(R,sw)})}});
+ // Непрерывная кромка рядов, доступная для поиска пешеходных связей.
+ walks.push({P:dense([marketAt(4,6.0),marketAt(116,6.0)],.6),w:1.8});
+ walkStrips.push({P:walks[walks.length-1].P,w:1.8});
  // низкий бортик по краям тротуара Ленина, с разрывом там, где примыкает другой тротуар
  walks.filter(q=>q.w>2.5).forEach(q=>{for(const sd of[1,-1])runs(offsetLine(q.P,sd*(q.w/2+.04)),p=>onAsph(p[0],p[1],.05)||hasBus&&inPolyL(p[0],p[1],deck)||walks.some(o=>o!==q&&o.P.some(a=>Math.hypot(a[0]-p[0],a[1]-p[1])<o.w/2-.1)),R=>ribbon(R,.1,.235,CURB,1))});
  arcs.forEach(([P,off])=>runs(dense(P,.5),p=>{for(const s of near(p[0],p[1]))if(segD(p[0],p[1],s)<s.hw+.02)return true;return false},R=>ribbon(R,.18,off+.077,CURB,1)));
@@ -203,7 +217,14 @@ if(at(411.9,459.5)&&a.ux>.3&&a.uz<-.6)a.noStop=true})});
   for(const sd of[1,-1]){const e=[x+nx*sd*(hw+.15),z+nz*sd*(hw+.15)],f=[x+nx*sd*(hw+GAP(r.k)+SW(r.k,r)/2),z+nz*sd*(hw+GAP(r.k)+SW(r.k,r)/2)];link(e,f,2.2)}};
  const stops=[],line=(cx,cz,ax,az,len,w,off)=>ribbon(dense([[cx-ax*len/2,cz-az*len/2],[cx+ax*len/2,cz+az*len/2]],1),w,off,rB.mark,1);
  juncs.forEach(j=>{if(!j.sig)return;(j.mid?[j.arms[0]]:j.arms).forEach(a=>{if(a.noZeb)return;const d=zd(j,a);zebra(j.x+a.ux*d,j.z+a.uz*d,a.ux,a.uz,a.r,true)})});
- CROSSINGS.forEach(([x,z])=>{if(Math.hypot(x-395,z-428)<2)return;let best=null,bd=9;// rd2: у (395,428) переход уже есть у светофора
+ // Здесь не переносим точки на ближайший перекрёсток: каждая зебра привязана к своей проезжей части OSM.
+ for(const {p,n} of southCrossings){const [x,z]=p;let best=null,bd=2;
+  for(const s of near(x,z)){if(s.r.n!==n)continue;const d=segD(x,z,s);if(d<bd){best=s;bd=d}}
+  if(best){const [ux,uz]=unit(best.b[0]-best.a[0],best.b[1]-best.a[1]);zebra(x,z,ux,uz,best.r,true)}}
+ // Центральная разделительная полоса: короткая связка двух половин перехода, не на проезжей части.
+ for(const [a,b] of crossingPairs){const [ux,uz]=unit(b[0]-a[0],b[1]-a[1]),d=RW.t[0]/2+.35;
+  link([a[0]+ux*d,a[1]+uz*d],[b[0]-ux*d,b[1]-uz*d],2.2)}
+ CROSSINGS.forEach(([x,z])=>{if(Math.hypot(x-395,z-428)<2||southCrossings.some(q=>Math.hypot(x-q.p[0],z-q.p[1])<2))return;let best=null,bd=9;// rd2: у (395,428) переход уже есть у светофора
   for(const s of near(x,z)){if(s.r.k==='s')continue;const d=segD(x,z,s);if(d<bd){bd=d;best=s}}if(!best)return;
   const j=juncs.find(j=>Math.hypot(j.x-x,j.z-z)<19);if(j){if(j.sig)return;let a=null,m=.8;j.arms.forEach(q=>{const u=unit(x-j.x,z-j.z),c=u[0]*q.ux+u[1]*q.uz;if(c>m){m=c;a=q}});if(a){const d=zd(j,a);zebra(j.x+a.ux*d,j.z+a.uz*d,a.ux,a.uz,a.r);return}}
   const[ux,uz]=unit(best.b[0]-best.a[0],best.b[1]-best.a[1]),t=(x-best.a[0])*ux+(z-best.a[1])*uz,l=Math.hypot(best.b[0]-best.a[0],best.b[1]-best.a[1]),c=Math.max(0,Math.min(l,t));zebra(best.a[0]+ux*c,best.a[1]+uz*c,ux,uz,best.r)});
