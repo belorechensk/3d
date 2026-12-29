@@ -62,6 +62,7 @@ import './blocks/school-9-grounds.js';
 import './blocks/lenina-footpath.js';
 import './blocks/lenina-85-yard.js';
 import './blocks/products-pharmacy.js';
+import './blocks/domostroy.js';
 import './blocks/square-photo.js';
 import './blocks/mira-detail.js';
 import './blocks/mira-photo-1.js';
