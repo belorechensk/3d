@@ -57,6 +57,7 @@ DB.trim().split('\n').forEach((line,idx)=>{
  if(idx===431){foot.push(P);return}// дом с арками — photo-fit/p53426006
  if(idx===457){foot.push(P);return}// одноэтажный магазин на северном перекрёстке — photo-fit/p745235259504138
  if(idx===444||idx===447){foot.push(P);return}// дома с фронтонами у площади — photo-fit/p53426156
+ if(idx===407||idx===410||idx===479||idx===509){foot.push(P);return}// Красная, 55–59 и храм — blocks/krasnaya-55-59
  if(idx===508){foot.push(P);return}// крытая галерея рынка «ТД Самсон» — photo-fit/pwm3547911
  const A=Math.abs(area2(P))/2;const L=+lv;let gx=0,gz=0;P.forEach(p=>{gx+=p[0];gz+=p[1]});gx/=P.length;gz/=P.length;
  let tg=null,bd=12;tags.forEach(t=>{const d=Math.hypot(t.x-gx,t.z-gz);if(d<bd){bd=d;tg=t.t}});
