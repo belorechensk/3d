@@ -81,7 +81,7 @@ assert.equal(loaded.length,2);assert(el('photoCredit').textContent.includes('ÐÐ
 assert.equal(el('photoAuthor').textContent,PHOTO_REFS[unknown].author);
 // Six user-reviewed Commons frames: fly to the calibrated position, face the
 // photo plane directly, preserve all original metadata, restore FOV on exit.
-assert.equal(Object.keys(PHOTO_CALIBRATIONS).length,15);
+assert.equal(Object.keys(PHOTO_CALIBRATIONS).length,16);
 for(const id of Object.keys(PHOTO_CALIBRATIONS)){
  const i=PHOTO_REFS.findIndex(p=>p.id===id),p=PHOTO_REFS[i],pose=photoPose(p);
  el('photoSelect').value=String(i);el('photoSelect').fire('change');
