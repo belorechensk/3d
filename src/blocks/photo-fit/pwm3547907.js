@@ -1,5 +1,5 @@
-// Подгонка по снимку wm-3547907 (10.09.2013): крытый рынок «Самсон» — фасад DB 443, въездные ворота с вывеской и киоск напротив.
-// Грань выбрана по геометке, длине здания и направлению теней; размеры восстановлены по кадру (±0,5–1 м). См. docs/photo-fit/wm-3547907.md.
+// Подгонка по снимку wm-3547907 (10.09.2013): крытый рынок «Самсон» — фасад по юго-восточной грани DB 441, въездные ворота с вывеской и киоск напротив.
+// Место входа со стороны Ленина уточнено местным жителем (проход между DB 441 и DB 483); размеры восстановлены по кадру (±0,5–1 м). См. docs/photo-fit/wm-3547907.md.
 // Локальные оси фасада: x — вдоль стены от СЗ угла, z — наружу. Оси кадра: x — вправо, -z — вперёд от камеры.
 import {THREE} from '../../core/loader.js';
 import {H} from '../../core/height.js';
@@ -8,8 +8,8 @@ import {geoFrom} from '../../core/draping.js';
 import {LM,M,blockFoot} from '../../landmarks/common.js';
 import {bake} from '../../park/figures.js';
 
-{const A=[-391.4,-755],f=[.592,.806],n=[-.806,.592],C=[-406,-754.2],v=[.916,.401],r=[-.401,.916];
- const y0=H(-390,-750),all=new THREE.Group();
+{const A=[-427,-739],f=[.767,-.641],n=[.641,.767],C=[-425.3,-724.5],v=[.344,-.939],r=[.939,.344];
+ const y0=H(-421,-737),all=new THREE.Group();
  const frame=(p,ry)=>{const g=new THREE.Group();g.position.set(p[0],y0,p[1]);g.rotation.y=ry;all.add(g);return g};
  const F=frame(A,Math.atan2(n[0],n[1])),V=frame(C,Math.atan2(-v[0],-v[1]));
  const mm={};const col=(c,o)=>mm[c]??=M(c,{roughness:.82,side:THREE.DoubleSide,...o});

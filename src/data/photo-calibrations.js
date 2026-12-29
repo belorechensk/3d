@@ -17,7 +17,7 @@ const PHOTO_CALIBRATIONS={
  // 2013, EXIF 6 mm; approximate camera on the raised plaza (0.6 m + eye 1.7 m).
  'wm-3701216':{marker:[44.76476593,39.86828683],heading:105.44,pitch:9.22,eye:2.3,fov:39.35},
  // Ракурсы из документированных сверок #48/#51; независимые точки ещё не измерены.
- 'wm-3547907':{marker:[44.76748652,39.86767387],heading:113.7,pitch:6.4,eye:1.7,fov:39.35},
+ 'wm-3547907':{marker:[44.767219,39.867431],heading:20.1,pitch:6.4,eye:1.7,fov:39.35},
  'wm-3548070':{marker:[44.76518116,39.86829254],heading:9,pitch:3.5,eye:1.7,fov:39.35},
  'wm-3701215':{marker:[44.763949,39.869082],heading:356.31,pitch:10.56,eye:2.52,fov:38.7},
  'wm-3701210':{marker:[44.762811,39.869840],heading:72.71,pitch:13.78,eye:1.87,fov:38.7},

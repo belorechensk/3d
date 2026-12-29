@@ -59,6 +59,7 @@ DB.trim().split('\n').forEach((line,idx)=>{
  const A=Math.abs(area2(P))/2;const L=+lv;let gx=0,gz=0;P.forEach(p=>{gx+=p[0];gz+=p[1]});gx/=P.length;gz/=P.length;
  let tg=null,bd=12;tags.forEach(t=>{const d=Math.hypot(t.x-gx,t.z-gz);if(d<bd){bd=d;tg=t.t}});
  setSeed(idx*9973+11);
+ if(idx===483){P=[[-410,-739.7],[-403,-744],[-401,-741],[-408,-735.7]];if(area2(P)<0)P.reverse()}// ближний конец павильона занимает киоск у ворот «Самсона» (photo-fit/pwm3547907)
  let kind,h,roofType;
  if(SP[tg]){kind=SP[tg][0];h=tg==='kristall'?10.5:tg==='busst'?4.8:tg==='elna'?7.4:(L||2)*3.5+.9;roofType=SP[tg][2]?'special':'flat'}
  else if(tg==='garages'||tg==='garage'){kind='garage';h=2.7;roofType='flat'}
