@@ -6,7 +6,7 @@ const reg=JSON.parse(rd('registry.json')),refs=JSON.parse(rd('refs.json')),doc=r
 const o=reg['объекты'].find(o=>o.id==='b-35');
 assert(o&&o['состояние']!=='коробка'&&o['откуда_известно'].includes('1042617')&&doc.includes('1042617')&&doc.includes('на глаз'),'b-35 описан');
 assert(refs['b-35']&&refs['b-35'].every(r=>/CC BY-SA 3\.0/.test(r['источник'])&&r.url.startsWith('https://photos.wikimapia.org/')),'ссылка с лицензией');
-const body=src.slice(src.indexOf('// Красная, 84 (DB №35)'),src.indexOf('// здания, которых нет в OSM'));
+const body=src.slice(src.indexOf('// Красная, 84 (DB №35)'),src.indexOf('// узел связи (DB №57)'));
 assert(body.length>200&&body.length<1600&&!/new THREE|Texture/.test(body),'детали компактные, без новых материалов');
 import {registerHooks} from 'node:module';
 import * as THREE from '../vendor/three/build/three.module.js';
