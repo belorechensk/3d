@@ -8,11 +8,12 @@ import {DB} from '../../data/db.js';
 import {parse} from '../../core/geo.js';
 import {foot} from '../../buildings/common.js';
 import {M} from '../../landmarks/common.js';
+import {wallMat,facadePanel,sheetMat,pane,boxGeo} from '../mira-photo-materials.js';
 
 const root=new THREE.Group();root.name='photo-fit-763246707716795';scene.add(root);
 const mat=(c,o)=>M(c,Object.assign({roughness:.85},o));
-const white=mat('#d9dbd6'),grey=mat('#7d8486',{metalness:.3,roughness:.6}),dark=mat('#2c3236',{roughness:.4}),red=mat('#8e2f3c'),pink=mat('#c4607a'),pipe=mat('#77705a',{metalness:.4});
-const box=(g,w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+const white=facadePanel('mira763-white-panel','#d9dbd6'),grey=sheetMat('mira763-awning','#7d8486'),dark=mat('#2c3236',{roughness:.4}),red=facadePanel('mira763-red-panel','#8e2f3c'),pink=mat('#c4607a'),pipe=mat('#77705a',{metalness:.4});
+const box=(g,w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(boxGeo(w,h,d,m),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
 const src=DB.trim().split('\n'),P=i=>parse(src[i].split('|')[1]);
 
 /* --- торговый ряд фасадом на север: красная будка с белой дверью и арочным фронтоном, красно-белая витрина, проём, белые панели --- */
@@ -40,12 +41,13 @@ function house(i,h,wall,roof,gable,dx=0){const Q=P(i).map(p=>[p[0]+dx,p[1]]),cx=
  let ex=Q[1][0]-Q[0][0],ez=Q[1][1]-Q[0][1],fx=Q[2][0]-Q[1][0],fz=Q[2][1]-Q[1][1],a=Math.hypot(ex,ez),b=Math.hypot(fx,fz),ry=Math.atan2(ex,ez);
  if(b>a){[a,b]=[b,a];ry=Math.atan2(fx,fz)}
  const g=new THREE.Group();g.position.set(cx,Math.min(...Q.map(p=>H(...p))),cz);g.rotation.y=ry;root.add(g);
- box(g,b,h+.3,a,mat(wall),0,h/2-.15,0);
- const rise=Math.min(2.6,b*.32),tri=(w,d,m,y,z)=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,rise*w/(b+.7));s.closePath();const geo=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false});geo.translate(0,0,-d/2);const o=new THREE.Mesh(geo,m);o.position.set(0,y,z);o.castShadow=o.receiveShadow=true;g.add(o)};
- tri(b+.7,a+.5,mat(roof,{metalness:.2,roughness:.7}),h,0);
+ const wallM=wallMat('mira763-house-'+i,wall),roofM=wallMat('mira763-muted-roof-'+i,roof),win=pane('mira763-window-'+i,i%3,false);
+ box(g,b,h+.3,a,wallM,0,h/2-.15,0);
+ const rise=Math.min(2.6,b*.32),tri=(w,d,m,y,z)=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,rise*w/(b+.7));s.closePath();const geo=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false});geo.translate(0,0,-d/2);if(m.userData.metric){const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/1.4,uv.getY(i)/1.4)}const o=new THREE.Mesh(geo,m);o.position.set(0,y,z);o.castShadow=o.receiveShadow=true;g.add(o)};
+ tri(b+.7,a+.5,roofM,h,0);
  // фронтоны цвета стен и окошко под коньком
- for(const s of[-1,1]){tri(b-.3,.06,mat(wall),h+.02,s*(a/2+.27));if(gable)box(g,.9,.7,.06,dark,0,h+rise*.3,s*(a/2+.31))}
- const n=Math.max(2,Math.floor(a/3.2));for(let k=0;k<n;k++)for(const s of[-1,1]){const z=-a/2+(k+.5)*a/n;box(g,.08,1.3,1.15,white,s*(b/2+.01),1.7,z);box(g,.1,1.15,1,dark,s*(b/2+.02),1.7,z)}
+ for(const s of[-1,1]){tri(b-.3,.06,wallM,h+.02,s*(a/2+.27));if(gable)box(g,.9,.7,.06,win,0,h+rise*.3,s*(a/2+.31))}
+ const n=Math.max(2,Math.floor(a/3.2));for(let k=0;k<n;k++)for(const s of[-1,1]){const z=-a/2+(k+.5)*a/n;box(g,.08,1.3,1.15,white,s*(b/2+.01),1.7,z);box(g,.1,1.15,1,win,s*(b/2+.02),1.7,z)}
  foot.push(Q)}
 house(216,4,'#b9c0bd','#4f5458',true);
 house(220,3.6,'#d6d6ce','#565c60',false,-7);// на кадре дом начинается правее контура: сдвинут на 7 м к западу

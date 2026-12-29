@@ -5,6 +5,7 @@ import {H} from '../../core/height.js';
 import {scene} from '../../core/scene.js';
 import {canvasTex} from '../../core/textures.js';
 import {GM,M,glowM} from '../../landmarks/common.js';
+import {cassette,wallMat,tiled,shopGlass,pane,boxGeo} from '../mira-photo-materials.js';
 
 // фонарь у торца ряда — тот, что с бегущей строкой (mira-photo-5); типовой рядом не нужен
 (globalThis.noLamp??=[]).push((x,z)=>x>28&&x<42&&z>-290&&z<-260);
@@ -15,10 +16,10 @@ import {GM,M,glowM} from '../../landmarks/common.js';
  const gy=x=>H(A[0]+u[0]*x,A[1]+u[1]*x)+.2,y=gy(5);
  const F=-1.5,G=3.5,TOP=4.55,X1=16; // конец ряда отступает от линии соседнего фасада, чтобы оставался широкий тротуар
  const mat=(c,o)=>M(c,Object.assign({roughness:.8},o));
- const fascia=mat('#8fa89a',{roughness:.55,metalness:.2}),seam=mat('#64786c'),roof=mat('#5b5e62'),wall=mat('#c9c2ae'),
-  frame=mat('#181c1e',{roughness:.45,metalness:.5}),dark=mat('#22272a'),tile=mat('#76665c',{roughness:.9}),
-  glass=GM('#152025','#ffcf8a',.3);glass.roughness=.18;glass.metalness=.4;
- const bx=(w,h,d,m,x,yy,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y+yy,z);o.castShadow=o.receiveShadow=true;row.add(o);return o};
+ const fascia=cassette('mira-south-row-cassettes','#8fa89a',1.15,1.05),seam=mat('#64786c'),roof=mat('#5b5e62'),wall=wallMat('mira-south-row-wall','#c9c2ae'),
+  frame=mat('#181c1e',{roughness:.45,metalness:.5}),dark=mat('#22272a'),tile=tiled('mira-south-row-paving','#88796c'),
+  glass=shopGlass('mira-south-row-reflections',.95,3.5),doorGlass=pane('mira-south-row-door',0);
+ const bx=(w,h,d,m,x,yy,z)=>{const o=new THREE.Mesh(boxGeo(w,h,d,m),m);o.position.set(x,y+yy,z);o.castShadow=o.receiveShadow=true;row.add(o);return o};
  const txt=(c,t,x,yy,px,col,mw,font='Arial,sans-serif')=>{c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';c.font=`800 ${px}px ${font}`;c.fillText(t,x,yy,mw)};
  const sign=(w,h,x,yy,z,draw,o={})=>{const mk=()=>canvasTex(draw,Math.round(w*128),Math.round(h*128),true,false);
   const m=M('#ffffff',Object.assign({map:mk(),emissive:0xffffff,emissiveMap:mk(),emissiveIntensity:0,roughness:.6},o));m.userData.k=.4;glowM.push(m);
@@ -29,7 +30,7 @@ import {GM,M,glowM} from '../../landmarks/common.js';
  const D=8.4+F;
  bx(X1,TOP+1,D-.02,wall,X1/2,(TOP-1)/2,F-D/2-.01);
  bx(X1,TOP-G,.35,fascia,X1/2,(G+TOP)/2,F+.175);bx(X1,.1,D+.4,roof,X1/2,TOP+.04,F+.35-(D+.4)/2);
- for(let x=1.15;x<X1;x+=1.15)bx(.025,TOP-G-.04,.012,seam,x,(G+TOP)/2,F+.356);
+ // Стыки панелей и крепёж в метрической карте.
  // остекление в тёмных рамах: шаг по снимку, дальше за краем кадра — тот же
  bx(X1,G,.04,glass,X1/2,G/2,F+.02);
  const posts=[.06,1.1,2.05,2.7,3.6,4.15,5.05];for(let x=6;x<X1;x+=.95)posts.push(x);posts.push(X1-.05);
@@ -56,7 +57,7 @@ import {GM,M,glowM} from '../../landmarks/common.js';
   for(let i=0;i<9;i++){c.fillStyle=i<3?'#e6e8e4':'#d9c64a';c.fillRect(w*.1,h*(.18+i*.085),w*(.8-(i%3)*.12),h*.035)}});
  sign(.95,.34,1.6,.33,F+.14,(c,w,h)=>{c.fillStyle='#1a1416';c.fillRect(0,0,w,h);txt(c,'ГИРЛЯНДЫ',w/2,h*.55,h*.6,'#ff6a5a',w*.94)});
  // дверь с объявлением, ручки и наклейки
- bx(.86,2.3,.03,frame,4.6,1.18,F+.1);bx(.64,1.95,.02,glass,4.6,1.26,F+.125);bx(.04,.5,.05,seam,4.27,1.15,F+.14);
+ bx(.86,2.3,.03,frame,4.6,1.18,F+.1);bx(.64,1.95,.02,doorGlass,4.6,1.26,F+.125);bx(.04,.5,.05,seam,4.27,1.15,F+.14);
  sign(.36,.62,4.62,1.5,F+.15,(c,w,h)=>{c.fillStyle='#15181a';c.fillRect(0,0,w,h);c.strokeStyle='#e8e8e2';c.lineWidth=4;c.strokeRect(4,4,w-8,h-8);c.fillStyle='#e8e8e2';for(const[a,b,e,f]of[[.2,.12,.6,.07],[.16,.26,.68,.05],[.28,.42,.44,.3]])c.fillRect(w*a,h*b,w*e,h*f)});
  for(const[x,yy]of[[3.75,1.85],[3.75,1.45],[3.75,1.2],[4.1,1.95]])bx(.13,.22,.02,seam,x,yy,F+.13);
  sign(.8,.75,5.55,1.7,zP,(c,w,h)=>{c.fillStyle='#171c20';c.fillRect(0,0,w,h);c.fillStyle='#b92a26';c.fillRect(w*.1,h*.12,w*.8,h*.18);c.strokeStyle='#2f5fb0';c.lineWidth=7;c.beginPath();c.ellipse(w*.5,h*.62,w*.34,h*.2,0,0,7);c.stroke()});

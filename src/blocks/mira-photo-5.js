@@ -10,14 +10,15 @@ import {roadMat} from '../roads/streets.js';
 import {GM,M,glowM} from '../landmarks/common.js';
 import {onBuilding} from '../core/occupancy.js';
 import {trees} from '../vegetation/tree-places.js';
+import {cassette,facadePanel,wallMat,boxGeo,glassRect} from './mira-photo-materials.js';
 
-{const root=new THREE.Group();scene.add(root);
+{const root=new THREE.Group();root.name='mira-photo-5';scene.add(root);
  // ось улицы Мира на участке; off > 0 — к западу (к торговому ряду)
  const AX=[[-37,-460],[-9,-392],[48,-266]];
  const road=(z,off=0)=>{const[a,b]=z<AX[1][1]?[AX[0],AX[1]]:[AX[1],AX[2]],L=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/L,(b[1]-a[1])/L],r=[-u[1],u[0]];
   return{x:a[0]+(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+r[0]*off,z:z+r[1]*off,u,r}};
  const add=(g,o)=>{o.castShadow=o.receiveShadow=true;g.add(o);return o};
- const bx=(g,w,h,d,m,x,y,z,ry=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.y=ry;return add(g,o)};
+ const bx=(g,w,h,d,m,x,y,z,ry=0)=>{const o=new THREE.Mesh(boxGeo(w,h,d,m),m);o.position.set(x,y,z);o.rotation.y=ry;return add(g,o)};
  const cyl=(g,r,h,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.15,h,8),m);o.position.set(x,y,z);return add(g,o)};
  const txt=(c,t,x,y,px,col,mw,st=800)=>{c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';c.font=`${st} ${px}px "Golos Text",Arial,sans-serif`;c.fillText(t,x,y,mw)};
  // плоская вывеска; лицом по +z группы, повёрнутой на ry
@@ -26,8 +27,8 @@ import {trees} from '../vegetation/tree-places.js';
   const q=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);q.position.set(x,y,z);q.rotation.y=ry;q.receiveShadow=true;g.add(q);return q};
  const board=(bg,fg,lines,k=.66)=>(c,w,h)=>{c.fillStyle=bg;c.fillRect(0,0,w,h);lines.forEach((t,i)=>txt(c,t,w/2,h*(i+.55)/lines.length,h/lines.length*k,fg,w*.92))};
 
- const fascia=M('#93a89c',{roughness:.55,metalness:.25}),fasciaD=M('#5f6e68',{roughness:.6,metalness:.2}),brown=M('#8a4434',{roughness:.65}),
-  cream=M('#d8d2b8',{roughness:.85}),wallB=M('#c9c2ae',{roughness:.9}),roof=M('#5b5e62',{roughness:.9}),frame=M('#2c3236',{roughness:.45,metalness:.5}),
+ const fascia=cassette('mira-row-shared-cassettes','#93a89c',1.2,1.1),fasciaD=M('#5f6e68',{roughness:.6,metalness:.2}),brown=facadePanel('mira-row-brown-panel','#8a4434'),
+  cream=M('#d8d2b8',{roughness:.85}),wallB=wallMat('mira-row-shared-wall','#c9c2ae'),roof=M('#5b5e62',{roughness:.9}),frame=M('#2c3236',{roughness:.45,metalness:.5}),
   steel=M('#8d939a',{roughness:.4,metalness:.6}),pole=M('#55595e',{roughness:.6,metalness:.4}),conc=M('#9c988f',{roughness:.95}),wood=M('#5e4a38',{roughness:.95}),
   white=M('#e8e8e4',{roughness:.6}),dark=M('#24282b',{roughness:.7});
 
@@ -43,7 +44,7 @@ import {trees} from '../vegetation/tree-places.js';
   const draw=lit=>(c,w,hh)=>{seed=Math.round(x0*97)+11;c.fillStyle=lit?'#000':dim;c.fillRect(0,0,w,hh);const m=w/L,k=Math.max(1,Math.round(L/1.5)),st=w/k;
    for(let i=0;i<k;i++){const x=i*st,q=rnd();
     if(lit){if(q<.4){c.fillStyle='#b98e55';c.fillRect(x+6,hh*.08,st-12,hh*.8)}continue}
-    c.fillStyle=['#33444d','#2a363d','#40525b','#25312f'][rnd()*4|0];c.fillRect(x+4,6,st-8,hh-12);c.fillStyle='rgba(190,215,225,.16)';c.fillRect(x+4,6,st-8,hh*.22);
+    glassRect(c,x+4,6,x+st-4,hh-6,rnd()*4|0);
     if(rnd()<posters){c.fillStyle=['#c9362c','#2f6fb3','#e0b53c','#3c8a52','#e9e6dc'][rnd()*5|0];c.fillRect(x+st*.18,hh*(.12+rnd()*.3),st*.64,hh*(.2+rnd()*.25))}
     c.fillStyle='#14181b';c.fillRect(x-3,0,7,hh);c.fillRect(x,hh*.24,st,5)}
    if(!lit){c.fillStyle='#6f6c66';c.fillRect(0,hh-.18*m,w,.18*m);for(let x=0;x<=w+1;x+=w/Math.max(1,Math.round(L/piers))){c.fillStyle='#d8d2b8';c.fillRect(x-.3*m,0,.6*m,hh)}}};
@@ -54,7 +55,8 @@ import {trees} from '../vegetation/tree-places.js';
  const section=(x0,x1,top,fm,over=.35)=>{const L=x1-x0,cx=(x0+x1)/2,y=gy(cx),D=8.4;
   bx(row,L,top+1,D-.02,wallB,cx,y+(top-1)/2,-D/2-.01);
   bx(row,L,top-3.05,over,fm,cx,y+(3.05+top)/2,over/2);bx(row,L,.1,D+over,roof,cx,y+top+.04,(over-D)/2);
-  for(let x=x0+1.2;x<x1-.3;x+=1.2)bx(row,.03,top-3.1,.02,fasciaD,x,y+(3.05+top)/2,over+.012)};
+  // Стыки панелей переданы текстурой.
+ };
  const onF=(x,y,w,h,draw,z=.39)=>sign(row,w,h,x,gy(x)+y,z,draw);
 
  // 1. «Фейерверки», конец ряда x 0–16 — blocks/photo-fit/p324188122467662.js

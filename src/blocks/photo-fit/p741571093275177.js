@@ -6,10 +6,11 @@ import {H} from '../../core/height.js';
 import {scene} from '../../core/scene.js';
 import {canvasTex} from '../../core/textures.js';
 import {M,glowM} from '../../landmarks/common.js';
+import {cassette,wallMat,brickwork,facadePanel,tiled,pane,boxGeo} from '../mira-photo-materials.js';
 
-{const root=new THREE.Group();scene.add(root);
+{const root=new THREE.Group();root.name='photo-fit-741571093275177';scene.add(root);
  const add=(g,o)=>{o.castShadow=o.receiveShadow=true;g.add(o);return o};
- const bx=(g,w,h,d,m,x,y,z,ry=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.y=ry;return add(g,o)};
+ const bx=(g,w,h,d,m,x,y,z,ry=0)=>{const o=new THREE.Mesh(boxGeo(w,h,d,m),m);o.position.set(x,y,z);o.rotation.y=ry;return add(g,o)};
  const mat=(w,h,draw,o={})=>{const mk=()=>canvasTex(draw,w,h,true,false);const m=M('#ffffff',Object.assign({map:mk(),emissive:0xffffff,emissiveMap:mk(),emissiveIntensity:0,roughness:.65},o));m.userData.k=.3;glowM.push(m);return m};
  const flat=(g,w,h,m,x,y,z,ry=0)=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);q.position.set(x,y,z);q.rotation.y=ry;q.receiveShadow=true;g.add(q);return q};
 
@@ -17,8 +18,8 @@ import {M,glowM} from '../../landmarks/common.js';
  const A=[35.7,-272.7],B=[-16,-383.2],LEN=Math.hypot(B[0]-A[0],B[1]-A[1]),u=[(B[0]-A[0])/LEN,(B[1]-A[1])/LEN],n=[-u[1],u[0]];
  const row=new THREE.Group();row.position.set(A[0],0,A[1]);row.rotation.y=Math.atan2(n[0],n[1]);root.add(row);
  const gy=x=>H(A[0]+u[0]*x,A[1]+u[1]*x)+.2;
- const fascia=M('#93a89c',{roughness:.55,metalness:.25}),seam=M('#5f6e68',{roughness:.6,metalness:.2}),dark=M('#1c2022',{roughness:.8}),
-  cream=M('#d8d2b8',{roughness:.85}),granite=M('#55585a',{roughness:.7}),steel=M('#9aa0a4',{roughness:.4,metalness:.6}),white=M('#e8e8e4',{roughness:.6});
+ const fascia=cassette('mira-stop-canopy','#93a89c',1.5,1.1),seam=M('#5f6e68',{roughness:.6,metalness:.2}),dark=M('#1c2022',{roughness:.8}),
+  cream=wallMat('mira-stop-column','#d8d2b8'),granite=tiled('mira-stop-dark-step','#68676a'),steel=M('#9aa0a4',{roughness:.4,metalness:.6}),white=M('#e8e8e4',{roughness:.6});
 
  // ступени от тротуара к площадке под козырьком: три тёмные проступи, по уклону — кусками
  for(let a=64;a<94-.1;a+=5){const x=a+2.5,y=gy(x);
@@ -37,8 +38,7 @@ import {M,glowM} from '../../landmarks/common.js';
 
  // высокий короб козырька дальше «ОБОЕВ»: выступает вперёд и выше общей полосы, снизу тёмный
  {const y=gy(74);bx(row,8,1.1,2.0,fascia,74,y+4.72,1.25);bx(row,7.96,.05,1.96,dark,74,y+4.15,1.25);bx(row,8.04,.07,2.04,seam,74,y+5.3,1.25);
-  for(let x=71.5;x<78;x+=1.5)bx(row,.025,1.1,.02,seam,x,y+4.72,2.262);
-  for(const z of[.75,1.75]){bx(row,.02,1.1,.025,seam,78.01,y+4.72,z)}
+  // Стыки короба — на карте кассет.
   // накладные буквы на дальнем конце короба — на снимке не читаются, поэтому без слов
   flat(row,3.0,.85,mat(384,108,(c,w,h)=>{c.clearRect(0,0,w,h);c.strokeStyle='#14181a';c.lineWidth=11;c.lineJoin='miter';
     for(let i=0;i<6;i++){const x=10+i*62,t=16+(i%2)*6;c.beginPath();if(i%3===0){c.moveTo(x,h-14);c.lineTo(x+22,t);c.lineTo(x+44,h-14)}else if(i%3===1){c.rect(x,t,40,h-t-18)}else{c.moveTo(x+40,t);c.lineTo(x,t);c.lineTo(x,h-18);c.lineTo(x+40,h-18);c.moveTo(x,h/2);c.lineTo(x+32,h/2)}c.stroke()}
@@ -62,8 +62,8 @@ import {M,glowM} from '../../landmarks/common.js';
   return{x:a[0]+(b[0]-a[0])*(z-a[1])/(b[1]-a[1]),u:v,e:[v[1],-v[0]]}};
  // отрезок вдоль улицы: локальный x — на юг, +z — к улице
  const seg=(z0,z1,d)=>{const z=(z0+z1)/2,r=road(z),x=r.x+r.e[0]*d,q=z+r.e[1]*d,g=new THREE.Group();g.position.set(x,H(x,q),q);g.rotation.y=Math.atan2(-r.e[0],-r.e[1]);root.add(g);return[g,(z1-z0)/r.u[1]]};
- const salmon=M('#c2805a',{roughness:.9}),salmonD=M('#9a5c42',{roughness:.9}),door=M('#63352a',{roughness:.8}),fence=M('#854a3e',{roughness:.9}),
-  grey=M('#a9a8a2',{roughness:.9}),slate=M('#6a6d70',{roughness:.85}),glass=M('#2b3a44',{roughness:.3});
+ const salmon=wallMat('mira-stop-fence-plaster','#c2805a'),salmonD=wallMat('mira-stop-fence-trim','#9a5c42'),door=facadePanel('mira-stop-gate','#63352a'),fence=facadePanel('mira-stop-fence','#854a3e'),
+  grey=wallMat('mira-stop-neighbor-plaster','#a9a8a2'),slate=wallMat('mira-stop-neighbor-muted-roof','#6a6d70'),glass=pane('mira-stop-neighbor-glass',1,false);
  {const[g,L]=seg(-337,-316,21);bx(g,L,2.3,.3,salmon,0,.95,0);bx(g,L+.1,.12,.4,salmonD,0,2.16,0);for(let x=-L/2;x<=L/2+.1;x+=L/6)bx(g,.45,2.55,.42,salmon,x,1.07,0)}
  {const[g]=seg(-322,-317,20.7);bx(g,3.8,2.9,.45,salmon,0,1.25,0);for(const s of[-1,1])bx(g,2.15,.16,.55,salmonD,s*.98,2.95,0,0).rotation.z=-s*.26;
   for(const x of[-.75,.75]){bx(g,1.15,2.15,.08,salmonD,x,1.02,.23);bx(g,.95,2.05,.1,door,x,.98,.25)}}

@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {registerHooks} from 'node:module';
+import * as THREE from '../vendor/three/build/three.module.js';
+globalThis.matchMedia=()=>({matches:false});globalThis.location={search:''};globalThis.window={};
+const {H}=await import('../src/core/height.js');
+const scene=new THREE.Group(),M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,...o}),GM=(c,e,k)=>M(c,{emissive:e,emissiveIntensity:0});
+const common=readFileSync(new URL('../src/buildings/common.js',import.meta.url),'utf8'),tri=new Function(common.slice(common.indexOf('function tri('),common.indexOf('\nfunction walls('))+'\nreturn tri')();
+const canvasTex=(draw,w,h,srgb=true,rep=true)=>{const g={addColorStop(){}};const c=new Proxy({createLinearGradient:()=>g,createRadialGradient:()=>g},{get:(o,k)=>k in o?o[k]:()=>{}});draw(c,w,h);const t=new THREE.Texture({width:w,height:h});if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
+const geoFrom=(p,u)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));if(u?.length)g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.computeVertexNormals();return g};
+const mkB=()=>({p:[],u:[]}),drapedPoly=(P,off,maxE,uvScale,out)=>{for(const ix of THREE.ShapeUtils.triangulateShape(P.map(p=>new THREE.Vector2(...p)),[]))for(const j of ix){const p=P[j];out.p.push(p[0],H(...p)+off,p[1]);out.u.push(p[0]/uvScale,p[1]/uvScale)}};
+globalThis.__mid={THREE,scene,M,GM,tri,canvasTex,geoFrom,mkB,drapedPoly,foot:[],glowM:[],trees:[],paverTex:new THREE.Texture(),roadMat:(c,t)=>M(c,{map:t}),onBuilding:()=>false};
+const mocks=new Map([['/core/loader.js','export const {THREE}=globalThis.__mid;'],['/core/scene.js','export const {scene}=globalThis.__mid;'],['/core/textures.js','export const {canvasTex}=globalThis.__mid;'],['/core/draping.js','export const {geoFrom,mkB,drapedPoly}=globalThis.__mid;'],['/landmarks/common.js','export const {M,GM,glowM}=globalThis.__mid;'],['/buildings/common.js','export const {foot,tri}=globalThis.__mid;'],['/roads/street-plan.js','export const {paverTex}=globalThis.__mid;'],['/roads/streets.js','export const {roadMat}=globalThis.__mid;'],['/vegetation/tree-places.js','export const {trees}=globalThis.__mid;'],['/core/occupancy.js','export const {onBuilding}=globalThis.__mid;']]);
+registerHooks({resolve(spec,ctx,next){const r=next(spec,ctx),m=[...mocks].find(([suffix])=>r.url.endsWith(suffix));return m?{url:'data:text/javascript,'+encodeURIComponent(m[1]),shortCircuit:true}:r}});
+const meshes=root=>{const out=[];root.traverse(o=>{if(o.isMesh){assert(o.geometry.attributes.position.array.every(Number.isFinite));assert(o.geometry.attributes.uv?.array.every(Number.isFinite)??true);out.push(o)}});return out};
+const ids=['460539881901692','471863344046864','741571093275177','380325829884736','324188122467662','763246707716795','742589079767048'];
+for(const id of ids)await import('../src/blocks/photo-fit/p'+id+'.js');
+await import('../src/blocks/mira-photo-5.js');
+for(const id of ids){const root=scene.getObjectByName('photo-fit-'+id)??scene.getObjectByName('p'+id);assert(root,id);const ms=meshes(root);assert(ms.some(m=>m.material.map&&m.material.name),id+' visible material');console.log(id,ms.length,'meshes',ms.reduce((n,m)=>n+(m.geometry.index?.count??m.geometry.attributes.position.count)*(m.isInstancedMesh?m.count:1),0),'render vertices')}
+const all=meshes(scene),metric=(n,min)=>{const o=all.find(m=>m.material.name===n);assert(o?.material.map,n);const a=o.geometry.attributes.uv.array;assert(Math.max(...a)-Math.min(...a)>min,n+' metric UV');return o};
+for(const name of ['mira-appliance-wall','mira471-red-brick','mira471-light-plaster','mira471-dark-roof','mira-stop-dark-step','mira-glass-row-cassettes','mira-south-row-paving','mira763-muted-roof-216','mira212-brick-base'])metric(name,1.2);
+const m=metric('mira-glass-row-reflections',10);assert(m.material.emissiveMap!==m.material.map,'separate night map');const ms=metric('mira-south-row-reflections',3);assert(ms.material.map===m.material.map,'shared glass map');
+const rw=scene.getObjectByName('mira-photo-5');assert(rw);assert(meshes(rw).some(o=>o.material.name==='mira-row-shared-cassettes'));
+console.log('DB208 continuous cladding; maps reused, baked old vertices retain bounds');

@@ -5,6 +5,7 @@ import {H} from '../../core/height.js';
 import {scene} from '../../core/scene.js';
 import {canvasTex} from '../../core/textures.js';
 import {foot} from '../../buildings/common.js';
+import {wallMat,facadePanel,cassette,pane,boxGeo} from '../mira-photo-materials.js';
 
 {const root=new THREE.Group();root.name='p460539881901692';scene.add(root);
  // группа: начало — северо-западный угол; +x — на запад (к дороге), +z — на север (фасад)
@@ -12,9 +13,9 @@ import {foot} from '../../buildings/common.js';
  const ox=x0+e[0]*D,oz=z0+e[1]*D,g=H(ox+e[0]*13,oz+e[1]*13);
  const B=new THREE.Group();B.position.set(ox,g,oz);B.rotation.y=Math.atan2(-u[0],-u[1]);root.add(B);
  const M=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
- const cream=M('#d3d6c8'),white=M('#dcdfd4'),band=M('#8fa79c',.6),dark=M('#5d7269',.6),plinth=M('#6d706b'),frame=M('#eef0ea',.6),glass=M('#33454e',.3),post=M('#cfd3cc',.6);
+ const cream=wallMat('mira-appliance-wall','#d3d6c8'),white=wallMat('mira-appliance-light-end','#dcdfd4'),band=cassette('mira-appliance-fascia','#a2aca2',1.15,.9),dark=M('#5d7269',.6),plinth=wallMat('mira-appliance-base','#787a74'),frame=M('#eef0ea',.6),glass=pane('mira-appliance-glass',0,false),post=facadePanel('mira-appliance-post','#cfd3cc');
  // бокс по диапазонам: a0..a1 — метры на восток от угла, t0..t1 — метры вглубь (на юг)
- const bx=(a0,a1,t0,t1,y0,y1,m)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(a1-a0,y1-y0,t1-t0),m);q.position.set(-(a0+a1)/2,(y0+y1)/2,-(t0+t1)/2);q.castShadow=q.receiveShadow=true;B.add(q);return q};
+ const bx=(a0,a1,t0,t1,y0,y1,m)=>{const q=new THREE.Mesh(boxGeo(a1-a0,y1-y0,t1-t0,m),m);q.position.set(-(a0+a1)/2,(y0+y1)/2,-(t0+t1)/2);q.castShadow=q.receiveShadow=true;B.add(q);return q};
  // основной объём; дорожный торец светлый, с уступом парапета в северной половине
  bx(0,26,0,12,-.6,7.3,cream);bx(-.15,.3,-.1,12.1,-.6,7.7,white);bx(-.18,.33,-.12,5,7.7,8.05,white);
  bx(-.2,26.04,-.14,12.04,-.6,.4,plinth);
