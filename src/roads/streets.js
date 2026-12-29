@@ -16,6 +16,7 @@ import {frontWalk,approaches} from '../data/lenina-85-yard.js';
 import {apron as ulybkaApron,sidewalk as ulybkaWalk,island as ulybkaIsland} from '../data/ulybka-grounds.js';
 import {apron as k84Apron,approaches as k84Approaches} from '../data/krasnaya-84-grounds.js';
 import {apron as postApron,paths as postPaths,beds as postBeds,tree as postTree} from '../data/uzel-svyazi-grounds.js';
+import {GOG3,GOG4,MIRA} from '../data/lane-plan.js';
 
 const walkStrips=[];// пешеходные полосы вне асфальта: дорожки парка подрезаются по их краю
 const NET=buildStreets();
@@ -51,7 +52,7 @@ if(at(411.9,459.5)&&a.ux>.3&&a.uz<-.6)a.noStop=true})});
   const arc=[],curb=[];for(let q=0;q<=8;q++){const an=a1+da*q/8;arc.push([Cx+Math.cos(an)*R,Cz+Math.sin(an)*R]);curb.push([Cx+Math.cos(an)*(R-.08),Cz+Math.sin(an)*(R-.08)])}
   const off=Math.min(RW[a.r.k][1],RW[b.r.k][1])-.002;for(let q=0;q<8;q++)tri(K,arc[q],arc[q+1],off,rB.asph,12);fillets.push([K,...arc]);arcs.push([curb,off])})});
  // автобусная полоса на Ленина расширяется клином от выезда со Щорса (s — вдоль Ленина от перехода у универмага, v — от оси OSM к универмагу)
- const BQ=(s,v)=>[-364+.476*s+.879*v,-437+.879*s-.476*v],hasBus=streets.some(r=>r.w===12);
+ const BQ=(s,v)=>[-364+.476*s+.879*v,-437+.879*s-.476*v],hasBus=streets.some(r=>r.bus);
  const WA=[-281,-286],WB=[-307,-333],WL=Math.hypot(WA[0]-WB[0],WA[1]-WB[1]),wu=[(WA[0]-WB[0])/WL,(WA[1]-WB[1])/WL],wn=[wu[1],-wu[0]];
  const wedge=p=>{const dx=p[0]-WA[0],dz=p[1]-WA[1],t=-(dx*wu[0]+dz*wu[1]),d=Math.abs(dx*wn[0]+dz*wn[1]);return hasBus&&d<3&&t>0&&t<=WL+.5?2.5*Math.min(1,t/WL):0};
  const widen=(O,D)=>O.map((p,i)=>{const e=wedge(D[i]);return e&&(p[0]-D[i][0])*wn[0]+(p[1]-D[i][1])*wn[1]>0?[p[0]+wn[0]*e,p[1]+wn[1]*e]:p});
@@ -81,7 +82,7 @@ if(at(411.9,459.5)&&a.ux>.3&&a.uz<-.6)a.noStop=true})});
  // стоянка у администрации города (блок vz): асфальт точно между бордюрами
  const hasDrive=true;drapedPoly(VZ.poly,.084,3,12,rB.asph);fillets.push(VZ.poly);
  // склейка кусков одной улицы, чтобы тротуар и бордюр шли без щелей
- const chains=[];{const L=streets.map(r=>({k:r.k,n:r.n,w:r.w,one:isOneWay(r),P:r.P.slice()}));const same=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])<2;
+ const chains=[];{const L=streets.map(r=>({k:r.k,n:r.n,w:r.w,bus:r.bus,plan:r.plan,one:isOneWay(r),P:r.P.slice()}));const same=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])<2;
   const straight=(a,m,b)=>{const u=unit(m[0]-a[0],m[1]-a[1]),v=unit(b[0]-m[0],b[1]-m[1]);return u[0]*v[0]+u[1]*v[1]>.6};
   for(let i=0;i<L.length;i++){const c=L[i];if(!c)continue;let more=true;while(more){more=false;for(let j=0;j<L.length;j++){const d=L[j];if(j===i||!d||d.w!==c.w||d.n!==c.n||d.k!==c.k||d.one!==c.one||!c.n)continue;
     if(same(c.P[c.P.length-1],d.P[0])&&straight(c.P[c.P.length-2],d.P[0],d.P[1]))c.P=c.P.concat(d.P.slice(1));
@@ -128,7 +129,7 @@ if(at(411.9,459.5)&&a.ux>.3&&a.uz<-.6)a.noStop=true})});
  const kindAt=(x,z)=>near(x,z).some(s=>isLen(s.r)&&segD(x,z,s)<s.hw+7)?(z<-285&&z>-475?'red':'lena'):'asph';
  const walk=(P,w)=>{const m=P[P.length>>1];pave_(P,w,kindAt(m[0],m[1]))};
  // уличные тротуары: параллельно оси, через газон, обрываются по краю проезжей части
- chains.forEach(c=>{const hw=c.w/2;const D=dense(c.P,.6);const wide_=c.w===12?O=>O:widen;// rd2: участок у универмага уже в полную ширину, клин к нему не добавляем (иначе красный тротуар торчал ступенькой)
+ chains.forEach(c=>{const hw=c.w/2;const D=dense(c.P,.6);const wide_=c.bus?O=>O:widen;// rd2: участок у универмага уже в полную ширину, клин к нему не добавляем (иначе красный тротуар торчал ступенькой)
   for(const sd of[1,-1]){runs(offsetLine(D,sd*(hw+.08)),p=>onAsph(p[0],p[1],.02)||inPolyL(p[0],p[1],AFG.noCurb)||inPk(p)||southCurbGap(p,c)||c.k==='s'&&dwCut(p),R=>ribbon(R,.18,RW[c.k][1]+.075,CURB,1));
    if(!main(c.k))continue;{const g=GAP(c.k)-.18;const M_=wide_(offsetLine(D,sd*(hw+.16+g/2)),D),ME=offsetLine(M_,g/2),MF=offsetLine(M_,-g/2);runs(M_,(p,i)=>onAsph(p[0],p[1],g/2)||scCut(p[0],p[1])||inPolyL(p[0],p[1],AFG.cut)||inPk(p)||inPk(ME[i])||inPk(MF[i])||marketPaved(p)||marketPaved(ME[i])||marketPaved(MF[i]),R=>ribbon(R,g,.105,WK.lawn,3))}
    const sw=SW(c.k,c),O=wide_(offsetLine(D,sd*(hw+GAP(c.k)+sw/2)),D),E=offsetLine(O,sw/2),F=offsetLine(O,-sw/2);
@@ -258,19 +259,41 @@ if(at(411.9,459.5)&&a.ux>.3&&a.uz<-.6)a.noStop=true})});
   const one=isOneWay(a.r);
   // на односторонней улице линия только там, откуда реально подъезжают
   if(one&&!j.node.adj.some(e=>{const[ux,uz]=unit(e.to.x-j.x,e.to.z-j.z);return ux*a.ux+uz*a.uz>.95&&e.to.adj.some(b=>b.to===j.node&&b.ok)}))return;
-  const d=a.stopD||zd(j,a)+(j.sig?(j.mid?3:2.6):.6),hx=-a.ux,hz=-a.uz,rx=-hz,rz=hx,hw=a.hw,lat=one?0:hw/2,len=one?hw*2-.3:hw-.2;const c=[j.x+a.ux*d+rx*lat,j.z+a.uz*d+rz*lat];if(!a.noLine)line(c[0],c[1],rx,rz,len,.4,RW[a.r.k][1]+.018);
+  const d=a.stopD||zd(j,a)+(j.sig?(j.mid?3:2.6):.6),hx=-a.ux,hz=-a.uz,rx=-hz,rz=hx,hw=a.hw;let lat=one?0:hw/2,len=one?hw*2-.3:hw-.2;
+  const sx=j.x+a.ux*d,sz=j.z+a.uz*d;// на участках из трёх полос линия — по всем полосам подхода
+  if(a.r.plan===GOG3){lat=1.75;len=6.8}else if(a.n==='улица Мира'&&MIRA.k(sx,sz)===1&&hz>0){lat=MIRA.third;len=hw+MIRA.third-.2}const c=[j.x+a.ux*d+rx*lat,j.z+a.uz*d+rz*lat];if(!a.noLine)line(c[0],c[1],rx,rz,len,.4,RW[a.r.k][1]+.018);
   if(j.sig)stops.push({j,a,d,one,hx,hz,hw,group:j.mid?0:(Math.abs(a.ux*j.arms[0].ux+a.uz*j.arms[0].uz)>.7?0:1)})})});
  // осевая (или разделитель попутных полос) — прерывается у перекрёстков и переходов
  const blank=(x,z)=>juncs.some(j=>!j.mid&&Math.hypot(j.x-x,j.z-z)<(j.sig?11.4:Math.max(...j.arms.map(a=>a.hw))+2.5))||zebras.some(q=>Math.hypot(q.x-x,q.z-z)<(q.clear||(juncs.some(j=>j.sig&&Math.hypot(j.x-q.x,j.z-q.z)<18)?3.6:2.4)));
  const arrow=(x,z,ux,uz,off)=>{const q=(f,s)=>[x+ux*f-uz*s,z+uz*f+ux*s];tri(q(-2,-.12),q(.3,-.12),q(.3,.12),off,rB.mark,1);tri(q(-2,-.12),q(.3,.12),q(-2,.12),off,rB.mark,1);tri(q(.3,-.55),q(2,0),q(.3,.55),off,rB.mark,1)};
- chains.forEach(c=>{if(c.k!=='S'&&c.k!=='t')return;const D=dense(c.P,1);let acc=0,arr=30;
-  if(c.w===12){// 3 полосы: встречная автобусная (за сплошной) и две по ходу
+ chains.forEach(c=>{if(c.k!=='S'&&c.k!=='t'||c.plan)return;const D=dense(c.P,1);let acc=0,arr=30;
+  if(c.bus){// 3 полосы: встречная автобусная (за сплошной) и две по ходу
    const bus=offsetLine(D,-2),mid=offsetLine(D,2);for(let i=0;i<D.length-1;i++){if(blank(D[i][0],D[i][1]))continue;ribbon([bus[i],bus[i+1]],.2,RW[c.k][1]+.012,rB.mark,1);if(i%7<3)ribbon([mid[i],mid[i+1]],.16,RW[c.k][1]+.012,rB.mark,1)}
    for(let i=14;i<D.length-6;i+=55){const a=D[i],b=D[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/l,uz=(b[1]-a[1])/l;if(blank(a[0],a[1]))continue;for(const[o,dir]of[[0,1],[4,1],[-4,-1]])arrow(a[0]-uz*o,a[1]+ux*o,ux*dir,uz*dir,RW[c.k][1]+.014)}return}
   for(let i=0;i<D.length-1;i++){const a=D[i],b=D[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!L)continue;const on=c.one?(acc%7)<2.5:(acc%9)<3.2;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
-   if(on&&!blank(m[0],m[1]))ribbon([a,b],.16,RW[c.k][1]+.012,rB.mark,1);
+   if(on&&!blank(m[0],m[1])&&!(c.n==='улица Мира'&&MIRA.k(...m)))ribbon([a,b],.16,RW[c.k][1]+.012,rB.mark,1);
    if(c.one&&acc>arr){const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;if(!blank(m[0],m[1])&&!blank(m[0]+ux*4,m[1]+uz*4)){for(const sd of[1,-1])arrow(m[0]-uz*sd*c.w/4,m[1]+ux*sd*c.w/4,ux,uz,RW[c.k][1]+.014);arr+=75}}
    acc+=L}});
+ planMarks();
+ // участки с заданными полосами (data/lane-plan.js): осевая идёт не посередине
+ function planMarks(){
+  const run=(P,fn)=>{const D=dense(P,1);let acc=0;for(let i=0;i<D.length-1;i++){const a=D[i],b=D[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!L)continue;fn(a,b,[(a[0]+b[0])/2,(a[1]+b[1])/2],(b[0]-a[0])/L,(b[1]-a[1])/L,acc);acc+=L}};
+  // отрезок a-b, сдвинутый вправо от прямого направления участка на va и vb
+  const seg=(a,b,va,vb,dir,w,off)=>{const nx=-dir[1],nz=dir[0];ribbon([[a[0]+nx*va,a[1]+nz*va],[b[0]+nx*vb,b[1]+nz*vb]],w,off,rB.mark,1)};
+  chains.forEach(c=>{const off=RW[c.k][1]+.012;
+   if(c.plan===GOG3)run(c.P,(a,b,m,ux,uz,acc)=>{if(blank(m[0],m[1]))return;seg(a,b,GOG3.axis(...a),GOG3.axis(...b),GOG3.dir,.16,off);
+    if(acc%9<3.2)for(const v of GOG3.dashes(...m))seg(a,b,v,v,GOG3.dir,.14,off)});
+   else if(c.plan===GOG4)run(c.P,(a,b,m,ux,uz,acc)=>{if(blank(m[0],m[1]))return;const dir=[ux,uz];for(const v of[-.14,.14])seg(a,b,v,v,dir,.12,off);
+    if(acc%9<3.2)for(const v of[-3,3])seg(a,b,v,v,dir,.14,off)});
+   else if(c.n==='улица Мира')run(c.P,(a,b,m,ux,uz,acc)=>{const k=MIRA.k(...m);if(!k||blank(m[0],m[1]))return;const t=MIRA.third,dir=uz>0?[ux,uz]:[-ux,-uz];
+    seg(a,b,MIRA.axis(...a),MIRA.axis(...b),dir,.16,off);if(k===1&&acc%7<3)seg(a,b,t,t,dir,.14,off)})});
+  // стрелки перед Гоголя по знаку у остановки: левая из попутных — прямо, правая — направо
+  const ux=MIRA.dir[0],uz=MIRA.dir[1],off=RW.S[1]+.014,at=(z,v)=>{const x=200.7+(z-75.7)*.4764;return[x-uz*v,z+ux*v]};// ось Мира у остановки
+  for(const z of[82,104]){const p=at(z,0);arrow(p[0],p[1],ux,uz,off);
+   const q=at(z,2*MIRA.third),P=(f,s)=>[q[0]+ux*f-uz*s,q[1]+uz*f+ux*s];
+   tri(P(-2,-.12),P(.55,-.12),P(.55,.12),off,rB.mark,1);tri(P(-2,-.12),P(.55,.12),P(-2,.12),off,rB.mark,1);
+   tri(P(.31,.1),P(.55,.1),P(.55,.8),off,rB.mark,1);tri(P(.31,.1),P(.55,.8),P(.31,.8),off,rB.mark,1);
+   tri(P(.03,.8),P(.83,.8),P(.43,1.6),off,rB.mark,1)}}
  return{nodes,juncs,stops,zebras,zd,onAsph}}
 const roadMats=[];const LAY=(k,m)=>(m.userData.lay=k,m);// 'a' асфальт, 'm' разметка (см. layMarkings)
 function roadMat(col,tex,uvS,rough,wetK){if(tex===asfGrain)return asfMat(col==='#4a4c4f'?'road':col==='#7d7972'?'walk':'lot',2,wetK);const m=new THREE.MeshStandardNodeMaterial({metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});const c=new THREE.Color(col);const t=tex?texture(tex,uv().mul(uvS)).rgb.mul(.6).add(.55):vec3(1);m.colorNode=mix(t.mul(vec3(c.r,c.g,c.b)).mul(float(1).sub(uWet.mul(.3*wetK))),vec3(.9,.92,.94),uSnow.mul(.75));m.roughnessNode=float(rough).sub(uWet.mul(.62*wetK));roadMats.push(m);return m}
