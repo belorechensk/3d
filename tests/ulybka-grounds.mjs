@@ -14,6 +14,10 @@ for(const p of [...apron,...sidewalk.P,...island,lamp,...trees.map(t=>t.slice(1,
 assert(inPoly(...sidewalk.P[0],apron),'approach begins on paved apron');
 assert(dRoad(sidewalk.P.at(-1))>6.8&&dRoad(sidewalk.P.at(-1))<8.8,'joins existing sidewalk');
 assert(inPoly(...lamp,island),'lamp in landscaped island');
+for(const q of[at(-9.32,3.0),at(-9.32,3.80),at(-9.32,2.20)])assert(inPoly(...q,apron),'steps connect to paved front apron');
+for(const P of[apron,island]){const xs=P.map(p=>p[0]),zs=P.map(p=>p[1]);for(let x=Math.min(...xs);x<=Math.max(...xs);x+=.75)for(let z=Math.min(...zs);z<=Math.max(...zs);z+=.75)if(inPoly(x,z,P)){
+ assert(inCenter(x,z)&&!bKeep.some(Q=>Q&&inPoly(x,z,Q))&&dRoad([x,z])>6,'surface interior clear of other buildings and road');
+}}
 assert(POI.some(p=>p[0]==='«Улыбка» (ист.)'));
 assert(PHOTO_REFS.some(p=>p.id==='wm-4731943'&&p.objectOnly&&p.blurred&&p.license==='CC BY-SA 3.0'));
 console.log('PASS: historical Ulybka paved apron, approach, landscaped island and verified photo');

@@ -29,7 +29,7 @@ const mocks=new Map([
  ['/ground/areas.js','export function area2(P){let s=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];s+=a[0]*b[1]-b[0]*a[1]}return s}']
 ]);
 registerHooks({resolve(spec,ctx,next){const r=next(spec,ctx);const m=[...mocks].find(([s])=>r.url.endsWith(s));return m?{url:'data:text/javascript,'+encodeURIComponent(m[1]),shortCircuit:true}:r}});
-const {BP,BRoof}=await import('../src/buildings/common.js');
+const {BP,BRoof,bInfo}=await import('../src/buildings/common.js');
 await import('../src/buildings/houses.js');
 for(const B of[BP,BRoof])assert(B.p.every(Number.isFinite)&&B.n.every(Number.isFinite),'конечные координаты и нормали');
 // синие треугольники кровли над контуром DB 21 (x −125…−100, z 297…326)
@@ -40,6 +40,7 @@ let fr=0;for(let i=0;i<BP.p.length;i+=9){const x=BP.p[i],z=BP.p[i+2];if(x>-105&&
 assert(fr>=10,'синий фриз и экраны лоджий у DB 16: '+fr);
 // «Улыбка» (нет в OSM): павильон стоит у Интернациональной, в реестре и ссылках
 {const o=ob('ulybka');assert(o&&o['откуда_известно'].includes('4731943')&&refs.ulybka&&doc.includes('4731943'),'«Улыбка» описана');
- let n=0;for(let i=0;i<BRoof.p.length;i+=9){const x=BRoof.p[i],z=BRoof.p[i+2];if(Math.hypot(x-52,z-557.2)<11)n++}assert(n>=4,'синяя кровля «Улыбки»: '+n);
+ const info=bInfo.find(b=>Math.hypot(b.x-52,b.z-557.2)<.1);assert(info&&Math.abs(info.A-17.5*6.9)<.2,'Улыбка сохраняет контур в houses.js');
+ assert(rd('src/main.js').includes('kassandra-ulybka-photo-details.js'),'криволинейная кровля проверяется в отдельном геометрическом тесте');
  assert(ob('b-464')['откуда_известно'].includes('3701186'),'Ленина, 85 сверена')}
 console.log('PASS: houses.js builds; DB 21 blue pitched roof ('+blue.length+' tris), DB 16 blue details ('+fr+' tris), total detail tris '+BP.p.length/9);

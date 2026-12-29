@@ -111,3 +111,5 @@ for(const id of [464,465]){
  for(let i=0;i<5;i++)if(i!==2){const s=.15+i*5.15+(i%2?3.2:1.8);plane(G,D,g,s-.45,s+.45,.08,2.17,.171,shutter,[.8,1]);}
  finish(G,'vecherniy-market-photo-materials');
 }
+
+export {facade,end,screens,glazing};

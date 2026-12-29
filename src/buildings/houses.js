@@ -15,7 +15,7 @@ const IQ={
  474:{w:'#e6dcc4'},475:{w:'#e6dcc4'},476:{w:'#e6dcc4'},// детсады «Росинка», «Василёк», «Теремок» (OSM; цвет стен условный, фото нет)
  477:{w:'#d9d4c8'},// спортшкола №1, Интернациональная, 2А (OSM, 2 этажа; цвет условный)
 
- 41:{g:1,rc:'#74483c'},464:{w:'#bcb8ae',g:1,rc:'#c4603c'},465:{w:'#96958f',g:1,rc:'#777975'},466:{w:'#8b7b6c',g:1,rc:'#6f4b41'},467:{w:'#8b7b6c',g:1,rc:'#6f4b41'},
+ 41:{g:1,rc:'#74483c'},464:{w:'#bcb8ae',g:1,rc:'#c4603c'},465:{w:'#96958f',g:1,rc:'#777975'},466:{w:'#8b7b6c',g:1,rc:'#6f4b41'},467:{w:'#aaa8a1',g:1,rc:'#777975'},
  34:{w:'#b8a284'},
  // Центральный рынок, торговые ряды (osadvol 3547937/48/52/56/75, 2013): зелёные профлистовые кровли с вывесками по фасаду,
  // дальний ряд под синим профлистом; стены светлые сэндвич-панели. Какой павильон под какой кровлей — по ракурсам, оценочно.
@@ -217,16 +217,15 @@ DB.trim().split('\n').forEach((line,idx)=>{
  // красно-коричневые полосы под окнами; у торца одноэтажная пристройка студии «Кассандра» (в OSM нет, контур по карточке Wikimapia 14850792):
  // бежевые пилоны, тёмные окна, бутовый цоколь, зелёная вывеска (фото 1042528, CC BY-SA 3.0; всё на глаз)
  {const P=poly(469),g=base(P),u=[.594,.803],t=[-.816,.578],m=[231.45,533.4],at=(s,d,o)=>[m[0]+t[0]*s+u[0]*(d+o),m[1]+t[1]*s+u[1]*(d+o)];
-  for(const y of[21.2,9.6]){const R=[at(-2.2,0,.03),at(2.2,0,.03),at(2.2,0,.12),at(-2.2,0,.12)];if(area2(R)<0)R.reverse();walls(BP,R,g+y,g+y+3.4,col2.set('#9d9686'),false);
-   const R2=[at(-1.8,0,.12),at(1.8,0,.12),at(1.8,0,.18),at(-1.8,0,.18)];if(area2(R2)<0)R2.reverse();walls(BP,R2,g+y+.4,g+y+3,col2.set('#d9d3c3'),false)}
+  // Рельефные поля и видимый фасад уточнены в blocks/kassandra-ulybka-photo-details.js.
   for(const n of[[.803,-.594],[-.803,.594]])for(let f=1;f<9;f++)band(P,n,g+f*2.9+.1,g+f*2.9+.95,['#8a4a3a','#8a4a3a','#b9b2a2'],2.8,.08);
   const Q=rect(237,534.4,t[0],t[1],17,8.4);add(Q,4.2,'shop','#d8cdb0','#8d9094');const ga=base(Q);
-  band(Q,null,ga-.3,ga+.9,['#8a7f6e','#76695a'],1.7,.07);band(Q,null,ga+1,ga+3.2,['#d8cdb0','#2e3438','#2e3438'],1.2,.07);band(Q,u,ga+3.3,ga+3.9,['#5e9c35'],5,.09)}
+  band(Q,null,ga-.3,ga+.9,['#8a7f6e','#76695a'],1.7,.07);band(Q,null,ga+1,ga+3.2,['#d8cdb0','#2e3438','#2e3438'],1.2,.07);/* вывеска отрисована отдельной авторской картой */}
  // магазин и кафе «Улыбка» на Интернациональной: в OSM нет, контур по карточке Wikimapia 32645304 (CC BY-SA);
  // фото Bugel513 4731943, 21.03.2015: белый двухэтажный павильон, синяя кровля, синий цоколь, на торце «улыбка» — два круглых окна и красная дуга (размеры на глаз)
- {const c=[52,557.2],u=[.525,.851],Q=rect(c[0],c[1],u[0],u[1],17.5,6.9);add(Q,6.2,'shop','#ecebe6','#2c55a8',2);const g=base(Q),sw=[-u[0],-u[1]];band(Q,sw,g-.3,g+.6,['#2a4f9e'],8,.06);
-  const t=[-u[1],u[0]],e=[c[0]+sw[0]*8.75,c[1]+sw[1]*8.75],at=(s,d)=>[e[0]+t[0]*s+sw[0]*d,e[1]+t[1]*s+sw[1]*d],dot=(s,w,y0,y1,cc)=>{const r=[at(s-w/2,.02),at(s+w/2,.02),at(s+w/2,.1),at(s-w/2,.1)];if(area2(r)<0)r.reverse();walls(BP,r,g+y0,g+y1,col2.set(cc),false);cap(BFlat,r,g+y1,col2.set(cc))};
-  for(const s of[-1.25,1.25])dot(s,.75,4.35,5.1,'#2b3440');for(let k=0;k<7;k++){const a=(k-3)/3,s=a*1.7,y=3.3-1.1*(1-a*a);dot(s,.55,y,y+.22,'#b8463c')}}
+ {const c=[52,557.2],u=[.525,.851],Q=rect(c[0],c[1],u[0],u[1],17.5,6.9);if(area2(Q)<0)Q.reverse();
+  foot.push(Q);bInfo.push({x:c[0],z:c[1],top:base(Q)+8.28,kind:'shop',A:Math.abs(area2(Q))/2}); // actual arched body in blocks/kassandra-ulybka-photo-details.js
+ }
  // домик с шатровой серой крышей во дворе у Ленина, 109 — 40 лет ВЛКСМ
  add(rect(158,507,.81,-.59,14,13),6.2,'house','#cfcac0','#75787c',2)}
 function bmesh(B,mat,{uv=true,cast=true}={}){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(B.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(B.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(B.c,3));if(uv&&B.u)g.setAttribute('uv',new THREE.Float32BufferAttribute(B.u,2));const m=new THREE.Mesh(g,mat);m.castShadow=cast;m.receiveShadow=true;scene.add(m);return m}

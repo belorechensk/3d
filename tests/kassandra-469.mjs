@@ -24,5 +24,6 @@ await import('../src/buildings/houses.js');
 assert(BP.p.every(Number.isFinite),'конечные координаты');
 const an=bInfo.find(b=>Math.hypot(b.x-237,b.z-534.4)<2);assert(an&&an.A>120&&an.A<160,'пристройка «Кассандра» есть');
 let gr=0,rb=0;for(let i=0;i<BP.p.length;i+=9){const x=BP.p[i],z=BP.p[i+2];if(Math.hypot(x-225,z-525)>30)continue;const[r,g,b]=BP.c.slice(i,i+3);if(g>.2&&g>1.8*r&&g>2*b)gr++;if(r>.2&&r>2.5*b&&r>1.8*g)rb++}
-assert(gr>=4&&rb>=60,'зелёная вывеска '+gr+', красно-коричневые полосы '+rb);
+assert(rb>=60,'красно-коричневые полосы '+rb);
+assert(rd('src/blocks/kassandra-ulybka-photo-details.js').includes("fillText('КАССАНДРА'")&&rd('src/main.js').includes('kassandra-ulybka-photo-details.js'),'зелёная историческая вывеска — карта с прозрачным фоном');
 console.log('PASS: DB 469 ornaments and bands, Kassandra annex (green '+gr+', bands '+rb+'), total detail tris '+BP.p.length/9);
