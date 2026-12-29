@@ -20,6 +20,7 @@ import {fling,fly,flyTo,hitAt,keys,mode,pend,ptr,setWalk,showHint,stick,vel,walk
 import {navStep} from './ui/input.js';
 import {autoQuality} from './core/quality.js';
 import {pfFrame,pfOptimize} from './perf/pf.js';
+import {tileScene} from './perf/tiles.js';
 import {atlasSigns} from './perf/atlas.js';
 import {lodFrame} from './perf/lod.js';
 
@@ -78,7 +79,7 @@ function warmUp(){if(/[?&]warm=0/.test(location.search))return;const fl=[],hid=[
  for(const v of VIEWS){camera.position.set(...v[1]);controls.target.set(...v[2]);if(v[1][1]<10){camera.position.y+=H(v[1][0],v[1][2]);controls.target.y+=H(v[2][0],v[2][2])}camera.lookAt(controls.target);camera.updateMatrixWorld();
   try{pfFrame(1);lodFrame();if(pipe)pipe.render();else renderer.render(scene,camera)}catch(e){console.warn('warm view',e);break}}
  camera.position.copy(P0);controls.target.copy(T0);camera.lookAt(T0);camera.updateMatrixWorld();pfFrame(1);lodFrame()}
-const go=d=>{start(d);try{atlasSigns()}catch(e){console.error('atlas',e.stack||e)}try{pfOptimize()}catch(e){console.error('pf',e.stack||e)}lmsg.textContent='Собираю шейдеры…';
+const go=d=>{start(d);try{atlasSigns()}catch(e){console.error('atlas',e.stack||e)}try{pfOptimize()}catch(e){console.error('pf',e.stack||e)}try{tileScene()}catch(e){console.error('tiles',e.stack||e)}lmsg.textContent='Собираю шейдеры…';
  requestAnimationFrame(()=>{try{updateEnv();setEnvDirty(false)}catch(e){console.warn('env',e)}try{warmUp()}catch(e){console.warn('warm',e)}renderer.setAnimationLoop(frame);document.getElementById('load').style.display='none'})};
 lmsg.textContent='Запускаю сцену…';let went=false;const go1=d=>{if(went)return;went=true;try{go(d)}catch(e){showErr(e)}};
 if(hot&&hot.ready){hot.ready(go1);setTimeout(()=>go1(null),3000)}else go1(hot&&hot.data);
