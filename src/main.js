@@ -69,6 +69,7 @@ import './blocks/domostroy.js';
 import './blocks/fresh-court.js';
 import './blocks/square-photo.js';
 import './blocks/krasnaya-55-59.js';
+import './blocks/krasnaya-53-70.js';
 import './blocks/mira-detail.js';
 import './blocks/mira-photo-1.js';
 import './blocks/mira-photo-3.js';
