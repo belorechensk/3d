@@ -135,6 +135,12 @@ DB.trim().split('\n').forEach((line,idx)=>{
  // Щорса, 87: ряд высоких туй между тротуаром и стоянкой
  for(let i=0;i<10;i++){const k=(i+.5)/10,x=-388+48*k,z=-234.6-26.8*k,y=H(x,z),h=3.6+.5*Math.sin(i*2.3),N=8,c=col2.set(i%2?'#35533a':'#3c5c40'),pt=(j,r,yy)=>[x+Math.cos(j/N*6.2832)*r,y+yy,z+Math.sin(j/N*6.2832)*r];
   for(let j=0;j<N;j++){const a=pt(j,.3,.15),b=pt(j+1,.3,.15),m=pt(j,.65,h*.38),q=pt(j+1,.65,h*.38),top=[x,y+h,z];tri(BP,a,m,q,c);tri(BP,a,q,b,c);tri(BP,m,top,q,c)}}
+ // Красная, 84 (DB №35): одноэтажная витрина вдоль фасада на Красную с жёлтым фризом, стопки жёлтых остеклённых лоджий
+ // (Wikimapia 5401081, фото Igor_S 1042617, CC BY-SA 3.0; длина пристройки и места лоджий на глаз)
+ {const P=poly(35),g=base(P),a=[-417.7,-395],u=[-.877,.481],n=[-.481,-.877],at=(s,d)=>[a[0]+u[0]*s+n[0]*d,a[1]+u[1]*s+n[1]*d],box=(s0,s1,d0,d1)=>{const Q=[at(s0,d0),at(s1,d0),at(s1,d1),at(s0,d1)];if(area2(Q)<0)Q.reverse();return Q};
+  const T=box(8,88,0,4.6);walls(BP,T,g-.3,g+3.6,col2.set('#e9ebea'),false);cap(BFlat,T,g+3.6,col2.set('#8d9094'));
+  band(T,n,g+.35,g+2.85,['#7f97a6','#7f97a6','#7f97a6','#e9ebea'],.85,.05);band(T,null,g+2.9,g+3.6,['#e6c51f'],6,.06);
+  for(const s of[12,22,34,46,58,69,80])for(let f=1;f<5;f++){const y=g+f*3.06+.05,B=box(s-1.5,s+1.5,0,1.25);walls(BP,B,y,y+1.05,col2.set('#ecc923'),false);walls(BP,B,y+1.05,y+2.6,col2.set('#55697a'),false);cap(BFlat,B,y+2.6,col2.set('#ecc923'))}}
  // здания, которых нет в OSM
  const add=(Q,h,kind,w,rc,pit)=>{if(area2(Q)<0)Q.reverse();const g=base(Q),top=g+h,wc=col.set(w).clone();walls(BW[kind],Q,g-.5,top,wc,true,0);walls(BP,Q,g-.5,g+.6,col2.copy(wc).multiplyScalar(.62),false,0,.06);
   let t=top;if(pit){let R=obb(Q).P;if(area2(R)<0)R.reverse();t+=pitched(R,top,pit===2,col2.set(rc).clone(),wc,.4)}else{cap(BFlat,Q,top,col2.set(rc));walls(BP,Q,top,top+.5,col2.copy(wc).multiplyScalar(.9),false)}foot.push(Q);const[x,z]=centroid(Q);bInfo.push({x,z,top:t,kind,A:Math.abs(area2(Q))/2})};
