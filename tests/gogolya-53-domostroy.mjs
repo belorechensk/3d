@@ -16,3 +16,27 @@ const body=src.slice(src.indexOf('// Гоголя, 53 (DB №16)'),src.indexOf('
 assert(body.length>200&&body.length<2400,'детали Гоголя, 53 компактные');
 assert(!/new THREE|canvasTex|Texture/.test(body),'без новых материалов и текстур');
 console.log('PASS: Gogolya 53 (DB 16) and former Domostroy (DB 21) restored from Wikimapia CC BY-SA photos, sources recorded');
+
+// Геометрия: houses.js в Node с заглушками сцены, проверяем общий буфер деталей и кровлю DB 21
+import {registerHooks} from 'node:module';
+import * as THREE from '../vendor/three/build/three.module.js';
+globalThis.matchMedia=()=>({matches:false});globalThis.location={search:''};if(!globalThis.navigator)globalThis.navigator={userAgent:'node'};
+const meshes=[],T3={...THREE,MeshStandardNodeMaterial:class extends THREE.MeshStandardMaterial{}};globalThis.__g53={THREE:T3,meshes};
+const node=new Proxy(function(){},{get:(o,k)=>k===Symbol.toPrimitive?()=>0:node,apply:()=>node});globalThis.__g53.node=node;
+const mocks=new Map([
+ ['/core/loader.js','export const THREE=globalThis.__g53.THREE;export const lmsg={};'],
+ ['/core/scene.js','const n=globalThis.__g53.node;export const scene={add:m=>globalThis.__g53.meshes.push(m)};export const float=n,mix=n,normalWorld=n,texture=n,tsmooth=n,uSnow=n,uWet=n,uv=n,vec3=n,vertexColor=n;'],
+ ['/core/textures.js',"const T=globalThis.__g53.THREE;export const KINDS=['panel','office','shop','house','garage'];export const FT={},FL={};KINDS.forEach(k=>{FT[k]=new T.Texture();FL[k]=null});export const flatTex=null,roofTex=null;"],
+ ['/ground/areas.js','export function area2(P){let s=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];s+=a[0]*b[1]-b[0]*a[1]}return s}']
+]);
+registerHooks({resolve(spec,ctx,next){const r=next(spec,ctx);const m=[...mocks].find(([s])=>r.url.endsWith(s));return m?{url:'data:text/javascript,'+encodeURIComponent(m[1]),shortCircuit:true}:r}});
+const {BP,BRoof}=await import('../src/buildings/common.js');
+await import('../src/buildings/houses.js');
+for(const B of[BP,BRoof])assert(B.p.every(Number.isFinite)&&B.n.every(Number.isFinite),'конечные координаты и нормали');
+// синие треугольники кровли над контуром DB 21 (x −125…−100, z 297…326)
+const blue=[];for(let i=0;i<BRoof.p.length;i+=9){const x=(BRoof.p[i]+BRoof.p[i+3]+BRoof.p[i+6])/3,z=(BRoof.p[i+2]+BRoof.p[i+5]+BRoof.p[i+8])/3,c=BRoof.c.slice(i,i+3);if(x>-127&&x<-98&&z>294&&z<328)blue.push(c)}
+assert(blue.length>=6&&blue.every(c=>c[2]>c[0]),'у DB 21 скатная синяя кровля с синими фронтонами: '+blue.length);
+// новые детали Гоголя, 53 у SE фасада: синий фриз есть, общий буфер вырос мало
+let fr=0;for(let i=0;i<BP.p.length;i+=9){const x=BP.p[i],z=BP.p[i+2];if(x>-105&&x<-15&&z>250&&z<315){const r=BP.c[i],b=BP.c[i+2];if(b>.3&&r<.06&&b>4*r)fr++}}
+assert(fr>=10,'синий фриз и экраны лоджий у DB 16: '+fr);
+console.log('PASS: houses.js builds; DB 21 blue pitched roof ('+blue.length+' tris), DB 16 blue details ('+fr+' tris), total detail tris '+BP.p.length/9);
