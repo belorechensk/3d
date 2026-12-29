@@ -8,6 +8,7 @@ import {ribbon,roadLines} from '../roads/roads.js';
 import {foot} from '../buildings/common.js';
 import {GM,LM,M,curbB,glowM,nightHooks} from '../landmarks/common.js';
 import {bake} from '../park/figures.js';
+import {brick as poolBrick,plinth as poolPlinth} from './pool-materials.js';
 
 /* ================= bg: «Эльна Плаза» (DB 79), The Burger Gun в проходе, бассейн (DB 75), киоск «Роспечать», плитка до тротуара Ленина =================
    локальные оси: x — вдоль фасада «Эльны» от СЗ угла на ЮВ, y — вверх, z — вглубь квартала (наружу, к Ленина = -z) */
@@ -149,12 +150,14 @@ import {bake} from '../park/figures.js';
 
  /* ---- бассейн (DB 75): белый кирпич, чёрный цоколь, роспись со стороны прохода ---- */
  {const X1=-6.7,X0=-48.8,Z0=1.7,Z1=31.6,HW=9.8,lo=Math.min(gy(X1,Z0),gy(X0,Z0),gy(X1,Z1),gy(X0,Z1))-.4;
-  const brickT=canvasTex((c,w,h)=>{c.fillStyle='#b9b6ae';c.fillRect(0,0,w,h);for(let j=0;j<16;j++)for(let i=-1;i<8;i++){const v=214+bgR()*30|0;c.fillStyle=`rgb(${v},${v-2},${v-9})`;c.fillRect(i*w/8+(j%2)*w/16+1,j*h/16+1,w/8-2,h/16-2)}},256,256);
-  const br=M('#ffffff',{map:brickT,roughness:.9}),plinth=M('#222325',{roughness:.85});
+  // Сохраняем последовательность случайных чисел для существующего двора.
+  for(let i=0;i<16*9;i++)bgR();
+  const br=poolBrick,plinth=poolPlinth;
+  const poolBase=(w,h,d,x,y,z)=>{const ge=new THREE.BoxGeometry(w,h,d),a=ge.attributes.position,n=ge.attributes.normal,u=ge.attributes.uv;for(let i=0;i<a.count;i++)u.setXY(i,(Math.abs(n.getX(i))>.5?a.getZ(i):a.getX(i))/2,(Math.abs(n.getY(i))>.5?a.getZ(i):a.getY(i))/2);return add(ge,plinth,x,y,z)};
   const wall=(len,mx,mz,ry)=>{const ge=new THREE.PlaneGeometry(len,HW-lo),u=ge.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*len/2,u.getY(i)*(HW-lo)/1.3);add(ge,br,mx,(HW+lo)/2,mz,ry)};
   const cx=(X0+X1)/2,cz=(Z0+Z1)/2,L=X1-X0,D=Z1-Z0;
   wall(L,cx,Z0,Math.PI);wall(L,cx,Z1,0);wall(D,X1,cz,Math.PI/2);wall(D,X0,cz,-Math.PI/2);
-  for(const z of[Z0,Z1])bx(L+.16,1.15-lo,.14,plinth,cx,(1.15+lo)/2,z);for(const x of[X0,X1])bx(.14,1.15-lo,D+.16,plinth,x,(1.15+lo)/2,cz);
+  for(const z of[Z0,Z1])poolBase(L+.16,1.15-lo,.14,cx,(1.15+lo)/2,z);for(const x of[X0,X1])poolBase(.14,1.15-lo,D+.16,x,(1.15+lo)/2,cz);
   for(const z of[Z0,Z1])bx(L+.6,.22,.5,white,cx,HW,z);for(const x of[X0,X1])bx(.5,.22,D+.6,white,x,HW,cz);
   const pane=(seed,p)=>{const d=c=>{c.fillStyle='#e8e6de';c.fillRect(0,0,128,192);c.fillStyle='#56656f';c.fillRect(8,8,112,176);c.fillStyle='rgba(255,255,255,.18)';c.fillRect(8,8,40,176);c.fillStyle='#e8e6de';c.fillRect(62,8,5,176);c.fillRect(8,60,112,5);c.fillRect(8,122,112,4)};
     return winM(128,192,d,c=>{c.fillStyle='#000';c.fillRect(0,0,128,192);c.fillStyle=seed;c.fillRect(8,8,112,176)},p)};
