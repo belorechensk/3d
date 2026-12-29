@@ -16,8 +16,9 @@ const PHOTO_CALIBRATIONS={
  '53426083':{marker:[44.7661729,39.86847355],heading:196.34,pitch:-3.29,eye:2.3,fov:59.92},
  // EXIF focal length 15.2 mm and focal-plane Y resolution -> vertical FOV 16.07°.
  'wm-3548067':{marker:[44.76561591,39.8683338],heading:49.81,pitch:4.4,eye:1.7,fov:16.09},
- // Portrait crop, EXIF focal length 17.3 mm, focal-plane resolution; approximate FOV.
- 'wm-3551335':{marker:[44.76551605,39.86744522],heading:86.19,pitch:2.62,eye:1.7,fov:17.28},
+ // Portrait crop, EXIF focal length 17.3 mm. The estimated camera lies just outside CENTER;
+ // 2021 Mapillary confirms the east-facing viewpoint. Do not expand or move the scene boundary.
+ 'wm-3551335':{marker:[44.76574433,39.87282881],camera:[44.76574433,39.87282881],heading:267.50,pitch:2.58,eye:1.7,fov:17.28,outsideCore:true},
  // 2013, EXIF 6 mm; approximate camera on the raised plaza (0.6 m + eye 1.7 m).
  'wm-3701216':{marker:[44.76476593,39.86828683],heading:105.44,pitch:9.22,eye:2.3,fov:39.35},
  // Боковой вход гимназии со двора: камера подобрана по углам фасада и примыканию крыла.

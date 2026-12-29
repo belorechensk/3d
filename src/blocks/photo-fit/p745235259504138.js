@@ -9,19 +9,20 @@ import {parse} from '../../core/geo.js';
 import {canvasTex} from '../../core/textures.js';
 import {foot} from '../../buildings/common.js';
 import {GM,M,blockFoot,glowM} from '../../landmarks/common.js';
+import {facadePanel,wallMat,pane,boxGeo} from '../mira-photo-materials.js';
 
 {const root=new THREE.Group();root.name='photo-fit-745235259504138';scene.add(root);
  const add=(g,o)=>{o.castShadow=o.receiveShadow=true;g.add(o);return o};
- const bx=(g,w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);return add(g,o)};
+ const bx=(g,w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(boxGeo(w,h,d,m),m);o.position.set(x,y,z);return add(g,o)};
  const mm={};const C=c=>mm[c]??=M(c,{roughness:.85});
- const wall=C('#dfded7'),red=C('#8e2a28'),redDark=C('#6c2220'),roof=C('#6a6c6e'),frame=C('#3a3f44'),steel=C('#8d939a');
- const glass=GM('#27333d','#ffd9a0',.3);glass.roughness=.2;glass.metalness=.45;
+ const wall=wallMat('mira457-light-wall','#dfded7'),red=facadePanel('mira457-red-cladding','#8e2a28'),redDark=facadePanel('mira457-red-parapet','#6c2220'),roof=C('#6a6c6e'),frame=C('#3a3f44'),steel=C('#8d939a');
+ const glass=pane('mira457-glass',0);
 
  /* ---------- магазин: один этаж ≈6,2 м, белые стены, красные цоколь и парапет ---------- */
  const P=parse(DB.trim().split('\n')[457].split('|')[1]);
  const y0=Math.min(...P.map(p=>H(...p))),A=[-209,-779],B=[-260,-796],yA=H(...A),top=yA+6.2;
  {const s=new THREE.Shape(P.map(p=>new THREE.Vector2(p[0],-p[1]))),g=new THREE.ExtrudeGeometry(s,{depth:top-y0-.1,bevelEnabled:false});
-  g.rotateX(-Math.PI/2);const o=new THREE.Mesh(g,[roof,wall]);o.position.y=y0;add(root,o)}
+  g.rotateX(-Math.PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/1.4,uv.getY(i)/1.4);const o=new THREE.Mesh(g,[roof,wall]);o.position.y=y0;add(root,o)}
  let area=0;P.forEach((a,i)=>{const b=P[(i+1)%P.length];area+=a[0]*b[1]-b[0]*a[1]});
  P.forEach((a,i)=>{const b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),k=area>0?1:-1,g=new THREE.Group();
   g.position.set((a[0]+b[0])/2,0,(a[1]+b[1])/2);g.rotation.y=Math.atan2(dz*k,-dx*k);root.add(g);// местная +z — наружу

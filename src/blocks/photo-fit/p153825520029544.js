@@ -5,14 +5,15 @@ import {THREE} from '../../core/loader.js';
 import {H} from '../../core/height.js';
 import {scene} from '../../core/scene.js';
 import {M,blockFoot} from '../../landmarks/common.js';
+import {facadePanel,wallMat,pane,boxGeo} from '../mira-photo-materials.js';
 
 {const root=new THREE.Group();root.name='photo-fit-153825520029544';scene.add(root);
  // северный передний угол ряда (z −648, 14 м от оси Мира) и направление торца на север, как в p220925209467322.js
  const a=[-124,-658],b=[-101,-608],L=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/L,(b[1]-a[1])/L],z0=-648,
    A=[a[0]+(b[0]-a[0])*(z0-a[1])/(b[1]-a[1])-u[1]*14,z0+u[0]*14];
  const g=new THREE.Group(),y=H(...A)+.18;g.position.set(A[0],y,A[1]);g.rotation.y=Math.atan2(-u[0],-u[1]);root.add(g);// местная +x — от улицы, +z — на север
- const mm={};const C=c=>mm[c]??=M(c,{roughness:.85});
- const bx=(w,h,d,c,x,y0,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),C(c));o.position.set(x,y0+h/2,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+ const mm={};const C=c=>mm[c]??=(c==='#dfe3e0'?wallMat('mira-north-row-white','#dfe3e0'):['#7e2b28','#b4c0be','#1f4d8f'].includes(c)?facadePanel('mira-north-row-panel-'+c.slice(1),c):c==='#33464c'?pane('mira-north-row-window',0,false):M(c,{roughness:.85}));
+ const bx=(w,h,d,c,x,y0,z)=>{const o=new THREE.Mesh(boxGeo(w,h,d,C(c)),C(c));o.position.set(x,y0+h/2,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
  const white='#dfe3e0',red='#7e2b28',par='#b4c0be',trim='#8b9695',blue='#1f4d8f',dark='#2b3033';
  // торец: белая стена, тёмно-красный пояс, ступенчатый светлый парапет
  bx(10,4.45,.1,white,5,-.1,.07);bx(10.1,.95,.16,red,5,4.35,.09);

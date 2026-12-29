@@ -6,6 +6,7 @@ import {H} from '../../core/height.js';
 import {scene} from '../../core/scene.js';
 import {canvasTex} from '../../core/textures.js';
 import {M,blockFoot,glowM} from '../../landmarks/common.js';
+import {facadePanel,wallMat,sheetMat,boxGeo,planeGeo,glassRect} from '../mira-photo-materials.js';
 
 {const root=new THREE.Group();root.name='photo-fit-520539055626674';scene.add(root);
  // ось Мира, как в mira-photo-7.js; off > 0 — к западу
@@ -18,8 +19,9 @@ import {M,blockFoot,glowM} from '../../landmarks/common.js';
   const k=((a[0]-CAM[0])*d[1]-(a[1]-CAM[1])*d[0])/(e[1]*d[0]-e[0]*d[1])*-1;return[a[0]+e[0]*-k,a[1]+e[1]*-k]};
 
  const add=(g,o)=>{o.castShadow=o.receiveShadow=true;g.add(o);return o};
- const mats={},C=c=>mats[c]??=M(c,{roughness:.8,side:THREE.DoubleSide});
- const bx=(g,w,h,d,c,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),C(c));o.position.set(x,y,z);return add(g,o)};
+ const mats={},C=c=>mats[c]??=(c==='#6e1c22'?facadePanel('mira-key-kiosk-red-panel',c):['#d6b86e','#d9d8d1','#c9c6ba'].includes(c)?wallMat('mira2021-row-wall-'+c.slice(1),c):c==='#6e2c2a'?sheetMat('mira2021-rear-red-sheet',c):M(c,{roughness:.8,side:THREE.DoubleSide}));
+ const fascias={},fasciaMat=c=>fascias[c]??=sheetMat('mira2021-fascia-'+c.slice(1),c,c==='#3a465c');
+ const bx=(g,w,h,d,c,x,y,z)=>{const o=new THREE.Mesh(boxGeo(w,h,d,C(c)),C(c));o.position.set(x,y,z);return add(g,o)};
  const txt=(c,t,x,y,px,col,mw,st=800)=>{c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';c.font=`${st} ${px}px "Golos Text",Arial,sans-serif`;c.fillText(t,x,y,mw)};
  const panel=(g,w,h,x,y,z,draw,res=80)=>{const t=canvasTex(draw,Math.min(1024,Math.round(w*res)),Math.max(32,Math.round(h*res)),true,false);
   const m=M('#ffffff',{map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0,roughness:.65});m.userData.k=.25;glowM.push(m);
@@ -34,10 +36,11 @@ import {M,blockFoot,glowM} from '../../landmarks/common.js';
  const facade=(o,h,draw)=>panel(o.g,o.L,h,0,h/2,.012,(c,w,hh)=>{
   const X=sx=>(o.X(sx)/o.L+.5)*w,Y=m=>(1-m/h)*hh;
   const R=(s0,s1,m0,m1,col)=>{c.fillStyle=col;c.fillRect(X(s0),Y(m1),X(s1)-X(s0),Y(m0)-Y(m1))};
+  R.glass=(s0,s1,m0,m1,k)=>glassRect(c,X(s0),Y(m1),X(s1),Y(m0),k);
   draw(c,R,X,Y)},110);
- const glass=(R,s0,s1,m0,m1,n=2,frame='#e6e5df')=>{R(s0,s1,m0,m1,frame);const k=(s1-s0)/n;for(let i=0;i<n;i++){R(s0+i*k+.8,s0+(i+1)*k-.8,m0+.07,m1-.07,i%2?'#303b42':'#3a474f');R(s0+i*k+.8,s0+(i+1)*k-.8,m1-(m1-m0)*.25,m1-.07,'#637681')}};
+ const glass=(R,s0,s1,m0,m1,n=2,frame='#e6e5df')=>{R(s0,s1,m0,m1,frame);const k=(s1-s0)/n;for(let i=0;i<n;i++){R.glass(s0+i*k+.8,s0+(i+1)*k-.8,m0+.07,m1-.07,i)}};
  // наклонный фриз-кровля: от y0 (вынесен вперёд) до y1 (у стены)
- const fascia=({g,L},y0,y1,col)=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(L+.1,Math.hypot(y1-y0,.55)),C(col));q.position.set(0,(y0+y1)/2,.3);q.rotation.x=-Math.atan2(.55,y1-y0);add(g,q);
+ const fascia=({g,L},y0,y1,col)=>{const q=new THREE.Mesh(planeGeo(L+.1,Math.hypot(y1-y0,.55),fasciaMat(col)),fasciaMat(col));q.position.set(0,(y0+y1)/2,.3);q.rotation.x=-Math.atan2(.55,y1-y0);add(g,q);
   bx(g,L+.1,.1,.6,col,0,y0,.3);bx(g,L+.1,.08,.5,col,0,y1,-.2)};
  const WHITE='#d9d8d1',BLUE='#1f55ad';
 
@@ -85,7 +88,8 @@ import {M,blockFoot,glowM} from '../../landmarks/common.js';
    const S=sx=>{const t=325*Math.PI/180+Math.atan((sx-512)/770),d=[Math.sin(t),-Math.cos(t)],e=[b[0]-a[0],b[1]-a[1]];
     return((a[0]+75.3)*d[1]-(a[1]+557.8)*d[0])/(e[1]*d[0]-e[0]*d[1])},x0=X(603),W=X(802)-x0;
    const Q=(s0,s1,m0,m1,col)=>{c.fillStyle=col;const u=x0+S(s0)*W;c.fillRect(u,Y(m1),x0+S(s1)*W-u,Y(m0)-Y(m1))};
-   const win=(s0,s1,m0,m1,n,rows=2)=>{Q(s0,s1,m0,m1,'#e6e5df');const k=(s1-s0)/n;for(let i=0;i<n;i++)for(let j=0;j<rows;j++){const h=(m1-m0)/rows;Q(s0+i*k+1,s0+(i+1)*k-1,m0+j*h+.07,m0+(j+1)*h-.07,j?'#56656d':'#343f46')}};
+   Q.glass=(s0,s1,m0,m1,k)=>glassRect(c,x0+S(s0)*W,Y(m1),x0+S(s1)*W,Y(m0),k);
+   const win=(s0,s1,m0,m1,n,rows=2)=>{Q(s0,s1,m0,m1,'#e6e5df');const k=(s1-s0)/n;for(let i=0;i<n;i++)for(let j=0;j<rows;j++){const h=(m1-m0)/rows;Q.glass(s0+i*k+1,s0+(i+1)*k-1,m0+j*h+.07,m0+(j+1)*h-.07,i+j)}};
    win(1,68,0,2.5,4,1);Q(75,80,1.55,1.9,'#a8343a');Q(83,113,.85,2.45,'#8f8c82');Q(85,111,.95,2.35,'#5f5b53');
    win(134,160,.9,2.3,2);Q(178,194,0,2.35,'#d6d5cf');Q(181,191,.08,2.27,'#2c3034');
    win(200,232,.3,2.35,3);win(239,255,.35,2.25,2);Q(273,290,0,2.3,'#232628');
@@ -93,7 +97,8 @@ import {M,blockFoot,glowM} from '../../landmarks/common.js';
    // дальний конец (за синим корпусом на том кадре)
    glass(R,755,766,.75,2.1,2);R(777,789,0,2.3,'#2a2826')});
   fascia(o,3.05,4.45,'#3a465c');
-  for(let y=3.3;y<4.3;y+=.22){const t=(y-3.05)/1.4;bx(o.g,o.L+.1,.035,.04,'#3b465b',0,y,.3+.275-t*.55+.02)}}
+  // Горизонтальные рёбра в метрической карте (не отдельные планки на всю длину).
+ }
 
  /* ---------- щит «Набор индейки» на правом конце «Продуктов» ---------- */
  {const o=house(road(-541.1,13.7),road(-551.7,14.5),0,0),x0=o.X(146),x1=o.X(178);

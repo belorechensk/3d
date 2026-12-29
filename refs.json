@@ -1,4 +1,16 @@
 {
+ "b-457": [
+  {"url":"https://www.mapillary.com/app/?pKey=745235259504138","название":"Красно-белый магазин у северного перекрёстка","источник":"bazich / Mapillary CC BY-SA 4.0","год":"11.03.2018","проверено":true}
+ ],
+ "b-430": [
+  {"url":"https://www.mapillary.com/app/?pKey=520539055626674","название":"Низкая застройка за Мира, дальний вид","источник":"azimuth / Mapillary CC BY-SA 4.0","год":"26.01.2021","проверено":true}
+ ],
+ "b-473": [
+  {"url":"https://www.mapillary.com/app/?pKey=469336637622458","название":"Белый низкий объём среди торговых павильонов","источник":"azimuth / Mapillary CC BY-SA 4.0","год":"26.01.2021","проверено":true}
+ ],
+ "mira-gas-station-2018": [
+  {"url":"https://www.mapillary.com/app/?pKey=295672988839899","название":"Навес и корпус АЗС, колонки, стела","источник":"bazich / Mapillary CC BY-SA 4.0","год":"11.03.2018","проверено":true}
+ ],
  "b-422": [
   {"url":"https://commons.wikimedia.org/?curid=53425968","название":"Ленина 141: белый дом и синяя кровля","источник":"Victor Belousov / Wikimedia Commons, CC BY 3.0","год":"09.09.2010","проверено":true},
   {"url":"https://commons.wikimedia.org/?curid=53426083","название":"Ленина 141: дополнительный ракурс","источник":"Victor Belousov / Wikimedia Commons, CC BY 3.0","год":"09.09.2010","проверено":true}
@@ -162,6 +174,9 @@
   }
  ],
  "b-424": [
+  {"url":"https://photos.wikimapia.org/p/00/03/55/13/35_full.jpg","название":"Восточный фасад гостиницы и южный торец","источник":"osadvol / Wikimapia CC BY-SA 3.0","год":"11.09.2013","проверено":true},
+  {"url":"https://www.mapillary.com/app/?pKey=520539055626674","название":"Восточный фасад гостиницы со стороны Мира, то же распределение лоджий","источник":"azimuth / Mapillary CC BY-SA 4.0","год":"26.01.2021","проверено":true},
+  {"url":"https://www.mapillary.com/app/?pKey=469336637622458","название":"Южный торец гостиницы и крышная надстройка","источник":"azimuth / Mapillary CC BY-SA 4.0","год":"26.01.2021","проверено":true},
   {"url":"https://commons.wikimedia.org/?curid=53426080","название":"Гостиница «Белореченск» на заднем плане, торец лоджий и светлые панели","источник":"Victor Belousov / Wikimedia Commons CC BY 3.0","год":"2010","проверено":true},
   {"url":"https://commons.wikimedia.org/?curid=53426063","название":"Башня гостиницы за «Эльной» и «Кристаллом»","источник":"Victor Belousov / Wikimedia Commons CC BY 3.0","год":"2010","проверено":true},
   {"url":"https://ognikavkaza.ru/news/gorodskaya-sreda/stele-na-tsentralnoj-ploshchadi-belorechenska-vernut-pervonachalnyj-vid","название":"Общий облик гостиницы в кадрах 6819/6820 (только фактические признаки)","источник":"Огни Кавказа","год":"2023","проверено":true}

@@ -6,6 +6,7 @@ import {H} from '../../core/height.js';
 import {scene} from '../../core/scene.js';
 import {canvasTex} from '../../core/textures.js';
 import {M,blockFoot,glowM} from '../../landmarks/common.js';
+import {facadePanel,wallMat,brickMat,sheetMat,boxGeo,planeGeo,glassRect} from '../mira-photo-materials.js';
 
 {const root=new THREE.Group();root.name='photo-fit-469336637622458';scene.add(root);
  // ось Мира, как в mira-photo-7.js; off > 0 — к западу
@@ -16,8 +17,9 @@ import {M,blockFoot,glowM} from '../../landmarks/common.js';
  const hgt=(sy,d)=>2.1+(282-sy)*d/F; // высота точки кадра над землёй на удалении d
 
  const add=(g,o)=>{o.castShadow=o.receiveShadow=true;g.add(o);return o};
- const mats={},C=c=>mats[c]??=M(c,{roughness:.8,side:THREE.DoubleSide});
- const bx=(g,w,h,d,c,x,y,z,ry=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),C(c));o.position.set(x,y,z);o.rotation.y=ry;return add(g,o)};
+ const mats={},C=c=>mats[c]??=(c==='#aaa69c'?brickMat('mira2021-gray-block',c):['#8b8983','#d9dad6','#e4e5e1','#d4d3cc'].includes(c)?wallMat('mira2021-wall-'+c.slice(1),c):c==='#77302c'?facadePanel('mira2021-red-cladding',c):M(c,{roughness:.8,side:THREE.DoubleSide}));
+ const roofs={},roof=c=>roofs[c]??=sheetMat('mira2021-slope-'+c.slice(1),c);
+ const bx=(g,w,h,d,c,x,y,z,ry=0)=>{const o=new THREE.Mesh(boxGeo(w,h,d,C(c)),C(c));o.position.set(x,y,z);o.rotation.y=ry;return add(g,o)};
  const txt=(c,t,x,y,px,col,mw,st=800)=>{c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';c.font=`${st} ${px}px "Golos Text",Arial,sans-serif`;c.fillText(t,x,y,mw)};
  const panel=(g,w,h,x,y,z,draw,o={},res=80)=>{const t=canvasTex(draw,Math.min(1024,Math.round(w*res)),Math.max(32,Math.round(h*res)),true,false);
   const m=M('#ffffff',Object.assign({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0,roughness:.65},o));m.userData.k=.25;glowM.push(m);
@@ -34,12 +36,13 @@ import {M,blockFoot,glowM} from '../../landmarks/common.js';
  const facade=({g,L},sx0,sx1,d,h,draw)=>panel(g,L,h,0,h/2,.012,(c,w,hh)=>{
   const X=sx=>(sx-sx0)/(sx1-sx0)*w,Y=sy=>(1-hgt(sy,d)/h)*hh;
   const R=(x0,y0,x1,y1,col)=>{c.fillStyle=col;c.fillRect(X(x0),Y(y0),X(x1)-X(x0),Y(y1)-Y(y0))};
+  R.glass=(x0,y0,x1,y1,k)=>glassRect(c,X(x0),Y(y0),X(x1),Y(y1),k);
   const T=(t,x0,y0,x1,y1,col,st)=>txt(c,t,X((x0+x1)/2),Y((y0+y1)/2),(Y(y1)-Y(y0))*.82,col,X(x1)-X(x0),st);
   draw(c,R,T,X,Y)},{},110);
  // окно или стеклянная дверь в белой раме
- const glass=(c,R,x0,y0,x1,y1,n=2,frame='#e8e7e1')=>{R(x0,y0,x1,y1,frame);const s=(x1-x0)/n;for(let i=0;i<n;i++){R(x0+i*s+1,y0+1.2,x0+(i+1)*s-1,y1-1.2,i%2?'#33434c':'#3d4d56');R(x0+i*s+1,y0+1.2,x0+(i+1)*s-1,y0+(y1-y0)*.25,'#6c818b')}};
+ const glass=(c,R,x0,y0,x1,y1,n=2,frame='#e8e7e1')=>{R(x0,y0,x1,y1,frame);const s=(x1-x0)/n;for(let i=0;i<n;i++){R.glass(x0+i*s+1,y0+1.2,x0+(i+1)*s-1,y1-1.2,i)}};
  // скат кровли над фасадом: от карниза y0 у фасада вверх и назад
- const slope=({g,L},h0,h1,back,col,x0=-L/2,x1=L/2)=>{const w=x1-x0,q=new THREE.Mesh(new THREE.PlaneGeometry(w,Math.hypot(h1-h0,back)),C(col));
+ const slope=({g,L},h0,h1,back,col,x0=-L/2,x1=L/2)=>{const w=x1-x0,q=new THREE.Mesh(planeGeo(w,Math.hypot(h1-h0,back),roof(col)),roof(col));
   q.position.set((x0+x1)/2,(h0+h1)/2,.25-back/2);q.rotation.x=-Math.atan2(back,h1-h0);add(g,q);bx(g,w,.1,.45,col,(x0+x1)/2,h0,.12);bx(g,w,.08,1.2,col,(x0+x1)/2,h1,.25-back-.6)};
  const loc=({L},sx,sx0,sx1)=>((sx-sx0)/(sx1-sx0)-.5)*L;
  const BLUE='#1f55ad',RED='#a5232a';
@@ -82,7 +85,7 @@ import {M,blockFoot,glowM} from '../../landmarks/common.js';
  /* ---------- «Продукты. Кондитерский рай»: серый кирпич, синие фриз и кровля ---------- */
  {const o=house(road(-541.1,14.2),road(-551.7,15),8,3.6,'#aaa69c'),d=57.8,sx0=500,sx1=648;
   facade(o,sx0,sx1,d,3.6,(c,R,T,X,Y)=>{R(500,250,648,320,'#b0aca2');
-   c.fillStyle='rgba(70,62,54,.3)';for(let y=283,i=0;y<312;y+=2.6,i++){R(500,y,648,y+.5,'rgba(90,84,76,.45)');for(let x=500+(i%2)*3;x<648;x+=6)R(x,y,x+.6,y+2.6,'rgba(90,84,76,.45)')}
+   for(let y=283,i=0;y<312;y+=2.6,i++){for(let x=500-(i%2)*3,j=0;x<648;x+=6,j++){R(x,y,Math.min(648,x+6),y+2.6,'#989489');R(x+.32,y+.35,Math.min(648,x+5.7),y+2.4,['#b6b2a9','#bdb9b0','#a9a69e','#c4bfb5'][(i*7+j*3)%4])}}
    R(500,255,648,282,BLUE);R(500,261,517,278,'#d9c46a');for(const y of[265,269,273])R(502,y,515,y+1.6,'#5a5230');
    R(553,262,621,279,RED);T('ПРОДУКТЫ',562,262,612,269,'#ffffff');T('КОНДИТЕРСКИЙ',563,269,611,274,'#f4e6c0');T('РАЙ',576,274,598,279,'#f4e6c0');
    R(636,264,648,279,'#e8e4da');R(638,267,646,275,'#8a4a30');
@@ -107,11 +110,7 @@ import {M,blockFoot,glowM} from '../../landmarks/common.js';
   bx(o.g,o.L+.5,hgt(265,d)-hgt(274,d),3.6,'#eceee9',0,hgt(269.5,d),-1.3);
   facade(o,-35,42,d,2.7,(c,R)=>{R(-35,270,42,320,'#e4e5e1');glass(c,R,4,281,22,300,2);R(26,281,36,311,'#b9bcb8')})}
 
- /* ---------- антенны на крыше гостиницы за торговым рядом ---------- */
- {const top=Math.max(...[[-194,-536],[-214,-572],[-227,-565],[-207,-529]].map(p=>H(...p)))+9*3.2+3.6;
-  bx(root,6,2.4,8,'#a49e8f',-214,top+1,-562);
-  for(const[x,z,h]of[[-215,-567,3.4],[-214,-563,2.2],[-216,-560,4.2],[-212,-558,1.8],[-213,-553,2.8],[-209,-541,1.6]]){bx(root,.25,h*1.6,.25,'#55585c',x,top+h*.8+1.5,z);bx(root,.8,1,.2,'#8d9094',x,top+h*1.6+.8,z)}}
-
+ // Гостиница DB424 и крышное оборудование теперь сверены с 520539055626674 и 3551335 в своих блоках.
  /* ---------- белый трёхэтажный дом с фронтоном в глубине, за «Мяс-Промом» ---------- */
  {const P=sx=>{const b=HEAD+Math.atan((sx-512)/F),d=118/Math.cos(b-HEAD);return[CAM[0]+Math.sin(b)*d,CAM[1]-Math.cos(b)*d]},d=118,h=hgt(243,d);
   const o=house(P(231),P(298),9,h,'#d4d3cc');

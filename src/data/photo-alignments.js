@@ -7,7 +7,7 @@ const ALIGNMENTS={
  '64664547':{percent:100,within:2,checks:2,checkRms:10.7,tolerance:20.5},
  '63488873':{percent:63,within:5,checks:8,checkRms:18.2,tolerance:20.5,note:'Восемь отложенных точек: фрамуга, окна, дуга парапета, ступени и подоконник. Фокус из EXIF, камера оценочная; левое окно и карниз расходятся.'},
  'wm-3548067':{percent:100,within:5,checks:5,checkRms:6.8,tolerance:20.5,note:'Пять отложенных точек после обновления арки; геометрия построена по тому же фото, не доказательство GPS.'},
- 'wm-3551335':{percent:100,within:5,checks:5,checkRms:6.0,tolerance:16.6},
+ 'wm-3551335':{percent:100,within:5,checks:5,checkRms:6.7,tolerance:16.6,note:'Исправлена сторона по двум независимым кадрам Mapillary 2021 и виду со стороны площади 2010: камера с востока, прежняя зеркальная привязка отменена. Пять отложенных точек; не GPS.'},
  '53426000':{percent:50,within:2,checks:4,checkRms:19.3,tolerance:20.5},
  '53426083':{percent:60,within:3,checks:5,checkRms:31.7,tolerance:20.5},
  '53425968':{percent:33,within:1,checks:3,checkRms:60.3,tolerance:20.5,note:'Низкая уверенность: ориентиры частично закрыты, точка камеры требует уточнения.'},

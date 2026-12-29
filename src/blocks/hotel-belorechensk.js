@@ -1,7 +1,8 @@
 // Гостиница «Белореченск», Ленина 80 (DB424, OSM 151913968, 9 этажей).
 // Новый фронтальный кадр osadvol, Wikimapia 3551335 (11.09.2013, CC BY-SA 3.0)
-// уточняет: лоджии тремя широкими рядами на длинной западной стене; северный
-// узкий торец в основном глухой с одним рядом малых окон. Дальние стороны оценочные.
+// Повторная сверка с Mapillary 520539055626674/469336637622458 (26.01.2021):
+// три ряда лоджий на восточной длинной стене, южный торец с одним вертикальным рядом окон.
+// С площади (Commons 53426063/80, 2010) видны два ряда лоджий северного торца и обычные окна запада.
 import {THREE} from '../core/loader.js';
 import {DB} from '../data/db.js';
 import {ll,parse,inPoly} from '../core/geo.js';
@@ -63,6 +64,7 @@ export function hotelBelorechensk(P){
  });
  const visible=es=>es.sort((a,b)=>Math.hypot(a.m[0]-plaza[0],a.m[1]-plaza[1])-Math.hypot(b.m[0]-plaza[0],b.m[1]-plaza[1]))[0];
  const front=visible(edges.filter(e=>e.L>30)),end=visible(edges.filter(e=>e.L<20));
+ const east=edges.find(e=>e.L>30&&e!==front),south=edges.find(e=>e.L<20&&e!==end);
  const box=(w,h,d,mat,x,y,z,ry=0)=>{
   const geom=new THREE.BoxGeometry(w,h,d),uv=geom.attributes.uv,n=geom.attributes.normal;
   if(mat===concrete||mat===balcony){
@@ -85,8 +87,8 @@ export function hotelBelorechensk(P){
   for(let x=-e.L/2+2.2;x<e.L/2-1.4;x+=4.4){
    on(e,2.5,2.15,.12,frame,x,ground+1.55,.025);on(e,2.32,1.98,.12,glass,x,ground+1.55,.08);
   }
-  if(e===front){
-   // Фронтальный снимок 2013: слева обычные окна (~27% фасада), три широких
+  if(e===east){
+   // Фронтальный снимок 2013 и повторный ракурс 2021 с Мира: слева обычные окна (~27% фасада), три широких
    // лоджии (~51%), справа узкие окна и широкая глухая кирпичная часть.
    const a=-e.L/2+e.L*.265,b=-e.L/2+e.L*.79,gap=(b-a)/3,w=gap-.46;
    for(let f=1;f<9;f++){
@@ -116,28 +118,51 @@ export function hotelBelorechensk(P){
    for(const x of [a,a+gap,a+2*gap,b])on(e,.40,8*floorH,.28,light,x,ground+5*floorH,.11);
    // Тонкие верхние вентиляционные проёмы под парапетом.
    for(let x=-e.L/2+1.7;x<e.L/2-1;x+=3.6)on(e,.22,.66,.065,recess,x,top-1.45,.048);
-  }else if(e===end){
-   // Северный торец на новом снимке практически глухой, один ряд окон.
+  }else if(e===south){
+   // Южный торец виден слева на кадрах 2013/2021: одна узкая вертикальная ось.
    for(let f=1;f<9;f++){
     const y=ground+f*floorH+1.45,x=e.L*.10;
     on(e,.78,1.30,.09,frame,x,y,.03);on(e,.64,1.15,.10,glass,x,y,.075);
    }
-  }else{
-   // Невидимые задний фасад и южный торец: нейтральный приблизительный ритм.
-   const n=Math.max(2,Math.round(e.L/4.6)),span=e.L/n;
-   for(let f=1;f<9;f++)for(let i=0;i<n;i++){
-    const x=-e.L/2+(i+.5)*span,y=ground+f*floorH+1.48,w=Math.min(1.9,span-.40);
-    on(e,w,1.43,.075,frame,x,y,.026);on(e,w-.16,1.26,.09,glass,x,y,.065);
+  }else if(e===end){
+   // Северный торец на кадрах от площади 53426063/80: два тёмных ряда лоджий.
+   const gap=e.L*.45,w=gap-.50;
+   for(let f=1;f<9;f++){
+    const y=ground+f*floorH+.18;
+    for(const x of[-gap/2,gap/2]){
+     on(e,w,2.20,.12,recess,x,y+1.12,.025);on(e,w-.24,1.66,.11,glass,x,y+1.35,.065);
+     for(const u of[-w*.24,0,w*.24])on(e,.06,1.66,.12,frame,x+u,y+1.35,.12);
+     on(e,w+.15,.19,.68,light,x,y+.085,.32);on(e,w,.80,.16,balcony,x,y+.54,.59);
+     on(e,w,.075,.22,light,x,y+.97,.59);
+    }
    }
+   on(e,.40,8*floorH,.28,light,0,ground+5*floorH,.12);
+   for(const x of[-e.L*.28,0,e.L*.28])on(e,.22,.66,.065,recess,x,top-1.45,.048);
+  }else{
+   // Западный длинный фасад по кадрам 53426063/80: светлая кирпичная
+   // глухая зона у северного угла, затем обычные оконные группы без балконов.
+   const start=-e.L/2+e.L*.27,end=e.L/2-1.1,n=7,span=(end-start)/n;
+   for(let f=1;f<9;f++){
+    const y=ground+f*floorH+1.45;
+    on(e,.78,1.30,.08,frame,start-.9,y,.03);on(e,.64,1.15,.10,glass,start-.9,y,.075);
+    for(let i=0;i<n;i++){
+     const x=start+(i+.5)*span,w=span-.45;
+     on(e,w,1.48,.075,frame,x,y,.035);on(e,w-.16,1.31,.09,glass,x,y,.075);
+     on(e,.07,1.31,.11,frame,x,y,.12);on(e,w-.16,.05,.11,frame,x,y+.28,.12);
+    }
+   }
+   for(let x=start+.9;x<end;x+=3.8)on(e,.23,.63,.06,recess,x,top-1.45,.048);
   }
  }
  cap(P,top+.04,roof);
  // Плоская крыша и условные технические надстройки/мачты, видимые в 2010/2023.
  const long=front.u,short=front.n,atRoof=(x,z)=>[centroid[0]+long[0]*x+short[0]*z,centroid[1]+long[1]*x+short[1]*z];
  const roofBox=(w,h,d,m,x,y,z)=>{const p=atRoof(x,z);box(w,h,d,m,p[0],y,p[1],front.ry)};
- roofBox(7.2,2.0,5.6,concrete,-15.5,top+1.0,1.1);roofBox(2.5,.85,2.6,light,7,top+.43,-1.4);
- for(const [i,x] of [-17,-13,-8,-2,5,10,15,18].entries()){
-  const z=i%2===0?4.1:-3.6,h=2.1+(i%3)*.55;
+ // Крупный технический объём у южного края виден слева на восточных кадрах 2013/2021.
+ roofBox(7.2,2.0,5.6,concrete,16.4,top+1.0,-.3);roofBox(2.5,.85,2.6,light,-12,top+.43,1.4);
+ // Только несколько мачт западного края по виду с площади. Восточный ряд — pwm3551335.
+ for(const [i,x] of [-15,-7,2,11].entries()){
+  const z=4.1,h=2.1+(i%3)*.55;
   roofBox(.07,h,.07,metal,x,top+.12+h/2,z);
   roofBox(.72,.055,.055,metal,x,top+h,z);
  }

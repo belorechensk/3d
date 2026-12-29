@@ -5,13 +5,14 @@ import {H} from '../../core/height.js';
 import {scene} from '../../core/scene.js';
 import {foot} from '../../buildings/common.js';
 import {M} from '../../landmarks/common.js';
+import {wallMat,pane,boxGeo} from '../mira-photo-materials.js';
 
 {const x=-144,z=-752,w=7,d=10,h=2.4,rise=1.8,g=new THREE.Group();g.name='photo-fit-2958883181026990';
  const u=[.413,.911];// вдоль Мира на юг
  g.position.set(x,H(x,z),z);g.rotation.y=Math.atan2(u[0],u[1]);scene.add(g);// местная z — вдоль конька
  const add=(o)=>{o.castShadow=o.receiveShadow=true;g.add(o);return o};
- const wall=M('#cbc8bd',{roughness:.9}),roof=M('#6b625a',{roughness:.85}),frame=M('#e2e1da',{roughness:.8}),glass=M('#2b3a44',{roughness:.3,metalness:.4});
- const bx=(a,b,c,m,px,py,pz)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),m);o.position.set(px,py,pz);return add(o)};
+ const wall=wallMat('mira-north-house-plaster','#cbc8bd'),roof=wallMat('mira-north-house-muted-roof','#6b625a'),frame=M('#e2e1da',{roughness:.8}),glass=pane('mira-north-house-glass',1,false);
+ const bx=(a,b,c,m,px,py,pz)=>{const o=new THREE.Mesh(boxGeo(a,b,c,m),m);o.position.set(px,py,pz);return add(o)};
  bx(w,h+.3,d,wall,0,h/2-.15,0);
  const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,rise);s.closePath();
  const gable=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false});gable.translate(0,h,-d/2);add(new THREE.Mesh(gable,wall));

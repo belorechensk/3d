@@ -6,6 +6,7 @@ import {H} from '../../core/height.js';
 import {scene} from '../../core/scene.js';
 import {canvasTex} from '../../core/textures.js';
 import {M,blockFoot,glowM} from '../../landmarks/common.js';
+import {facadePanel,wallMat,sheetMat,boxGeo,glassRect} from '../mira-photo-materials.js';
 
 {const root=new THREE.Group();root.name='photo-fit-220925209467322';scene.add(root);
  // ось Мира, как в mira-photo-7.js; off > 0 — к западу
@@ -13,11 +14,11 @@ import {M,blockFoot,glowM} from '../../landmarks/common.js';
  const road=(z,off)=>{let i=0;while(i<AX.length-2&&z>AX[i+1][1])i++;const a=AX[i],b=AX[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/L,(b[1]-a[1])/L];
   return[a[0]+(b[0]-a[0])*(z-a[1])/(b[1]-a[1])-u[1]*off,z+u[0]*off]};
  const add=(g,o)=>{o.castShadow=o.receiveShadow=true;g.add(o);return o};
- const mats={},C=c=>mats[c]??=M(c,{roughness:.8,side:THREE.DoubleSide});
- const bx=(g,w,h,d,c,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),C(c));o.position.set(x,y,z);return add(g,o)};
+ const mats={},C=c=>mats[c]??=(['#2458a8','#2f8480','#4f9e93','#93bcae'].includes(c)?facadePanel('mira2021-cladding-'+c.slice(1),c):['#b9b6ac','#c4c5c1','#4a4034'].includes(c)?wallMat('mira2021-wall-'+c.slice(1),c):M(c,{roughness:.8,side:THREE.DoubleSide}));
+ const bx=(g,w,h,d,c,x,y,z)=>{const o=new THREE.Mesh(boxGeo(w,h,d,C(c)),C(c));o.position.set(x,y,z);return add(g,o)};
  const txt=(c,t,x,y,px,col,mw,st=800)=>{c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';c.font=`${st} ${px}px "Golos Text",Arial,sans-serif`;c.fillText(t,x,y,mw)};
  // щит w×h метров; draw получает холст и функцию R(x0,x1,h0,h1,цвет) в метрах от левого нижнего угла
- const panel=(g,w,h,x,y,z,draw,res=70)=>{const t=canvasTex((c,cw,ch)=>{const R=(x0,x1,h0,h1,col)=>{c.fillStyle=col;c.fillRect(x0/w*cw,(1-h1/h)*ch,(x1-x0)/w*cw,(h1-h0)/h*ch)};draw(c,R,m=>m/w*cw,m=>(1-m/h)*ch)},Math.min(2048,Math.round(w*res)),Math.max(32,Math.round(h*res)),true,false);
+ const panel=(g,w,h,x,y,z,draw,res=70)=>{const t=canvasTex((c,cw,ch)=>{const R=(x0,x1,h0,h1,col)=>{c.fillStyle=col;c.fillRect(x0/w*cw,(1-h1/h)*ch,(x1-x0)/w*cw,(h1-h0)/h*ch)};R.glass=(x0,x1,h0,h1,k)=>glassRect(c,x0/w*cw,(1-h1/h)*ch,x1/w*cw,(1-h0/h)*ch,k);draw(c,R,m=>m/w*cw,m=>(1-m/h)*ch)},Math.min(2048,Math.round(w*res)),Math.max(32,Math.round(h*res)),true,false);
   const m=M('#ffffff',{map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0,roughness:.65,side:THREE.DoubleSide});m.userData.k=.2;glowM.push(m);
   const q=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);q.position.set(x,y,z);q.receiveShadow=true;g.add(q);return q};
  // дом фасадом к Мира между z0 (южнее) и z1: x группы — вправо по фасаду, z — к улице
@@ -28,7 +29,7 @@ import {M,blockFoot,glowM} from '../../landmarks/common.js';
   for(let k=-L/2+1.5;k<L/2;k+=3)blockFoot(x+Math.cos(ry)*k-n[0]*D/2,z-Math.sin(ry)*k-n[1]*D/2,Math.min(D/2,2.5),h+.5);
   return{g,L}};
  // стеклянные витрины от x0 до x1
- const shops=(R,x0,x1,top=2.6)=>{const n=Math.max(1,Math.round((x1-x0)/1.6)),s=(x1-x0)/n;for(let i=0;i<n;i++){const x=x0+i*s;R(x+.08,x+s-.08,.1,top,'#d3d4d0');R(x+.16,x+s-.16,.18,top-.08,i%3?'#2c363d':'#394850');R(x+.16,x+s-.16,top-.6,top-.08,'#56676f');R(x+s/2-.025,x+s/2+.025,.18,top-.08,'#d3d4d0')}};
+ const shops=(R,x0,x1,top=2.6)=>{const n=Math.max(1,Math.round((x1-x0)/1.6)),s=(x1-x0)/n;for(let i=0;i<n;i++){const x=x0+i*s;R(x+.08,x+s-.08,.1,top,'#d3d4d0');R.glass(x+.16,x+s-.16,.18,top-.08,i);R(x+s/2-.025,x+s/2+.025,.18,top-.08,'#d3d4d0')}};
  const BLUE='#2458a8';
 
  /* ---------- синий корпус: высокая синяя стена с юга, синий пояс к улице, круглая красная вывеска ---------- */
@@ -70,7 +71,7 @@ import {M,blockFoot,glowM} from '../../landmarks/common.js';
   bx(g,L+.2,.5,6.3,TEAL,0,3.3,-3);
   panel(g,L,3.05,0,1.525,.015,(c,R)=>{R(0,L,0,3.05,'#4f9e93');shops(R,.5,L-.5,2.45);R(0,L,0,.15,'#5c6663')})}
  {const p=road(-600,-15),y=H(...p)+.18,g=new THREE.Group();g.position.set(p[0],y,p[1]);g.rotation.y=Math.atan2(-75.3-p[0],-557.8-p[1]);root.add(g);
-  const oct=(rt,rb,h,c,y)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,8,1,false,Math.PI/8),M(c,{roughness:.75,flatShading:true}));o.position.y=y;return add(g,o)};
+  const oct=(rt,rb,h,c,y)=>{const geo=new THREE.CylinderGeometry(rt,rb,h,8,1,false,Math.PI/8),m=c==='#3f7f62'?sheetMat('mira2021-turret-green-roof',c):M(c,{roughness:.75,flatShading:true});if(m.userData.metric){const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*2*Math.PI*rb/.88,uv.getY(i)*Math.hypot(rb-rt,h))}const o=new THREE.Mesh(geo,m);o.position.y=y;return add(g,o)};
   oct(1.65,1.65,2.1,'#1d6a6a',4.3);oct(2.12,2.12,.26,'#e4e6e2',5.45);oct(.04,2.02,1.55,'#3f7f62',6.35);
   panel(g,1.1,1.25,0,4.35,1.54,(c,R)=>{R(0,1.1,0,1.25,'#1f6f74');R(.08,1.02,.08,1.17,'#22737c')})}
 
