@@ -274,8 +274,8 @@ const addHipRoof=(s0,s1,d0,d1,yEave,ridgeH,alongS=true)=>{
   const [mx,,mz]=W((a0+a1)/2,(b0+b1)/2,0);
   box(Ls+.06,.12,.10,green,mx-(b1-b0)/2*nD[0],yEave,mz-(b1-b0)/2*nD[1],ryFront);
   box(Ls+.06,.12,.10,green,mx+(b1-b0)/2*nD[0],yEave,mz+(b1-b0)/2*nD[1],ryRear);
-  box(.10,.12,Ld+.06,green,mx-(a1-a0)/2*uS[0],yEave,mz-(a1-a0)/2*uS[1],rySE);
-  box(.10,.12,Ld+.06,green,mx+(a1-a0)/2*uS[0],yEave,mz+(a1-a0)/2*uS[1],ryNW);
+  box(.10,.12,Ld+.06,green,mx-(a1-a0)/2*uS[0],yEave,mz-(a1-a0)/2*uS[1],ryRear);
+  box(.10,.12,Ld+.06,green,mx+(a1-a0)/2*uS[0],yEave,mz+(a1-a0)/2*uS[1],ryRear);
 };
 addHipRoof(0,15.63,0,8.03,eaveA,2.75,true);
 addHipRoof(14.80,28.50,-3.80,12.84,eaveB,3.15,false);
