@@ -65,7 +65,7 @@ for(const [i,p] of PHOTO_REFS.entries()){
 }
 setPhotoEnabled(true);
 const layer=scene.getObjectByName('reference-photo-layer'),markerRoot=el('photoMarkers'),buttons=markerRoot.children.slice(1);
-assert(layer.visible);assert.equal(buttons.length,83);assert.equal(buttons.filter(b=>b.dataset.alignment!=='↔ —').length,7);assert(!markerRoot.hidden&&!el('photoPanel').hidden);
+assert(layer.visible);assert.equal(buttons.length,83);assert.equal(buttons.filter(b=>b.dataset.alignment!=='↔ —').length,9);assert(!markerRoot.hidden&&!el('photoPanel').hidden);
 assert.equal(el('photoCount').textContent,'83');
 assert.equal(loaded.length,0,'overview must use only thumbnail atlas, not 83 WebGL textures');
 hooks.forEach(f=>f());assert.equal(buttons.filter(b=>!b.hidden).length,83,'overview must show every curated frame');
@@ -81,7 +81,7 @@ assert.equal(loaded.length,2);assert(el('photoCredit').textContent.includes('А�
 assert.equal(el('photoAuthor').textContent,PHOTO_REFS[unknown].author);
 // Six user-reviewed Commons frames: fly to the calibrated position, face the
 // photo plane directly, preserve all original metadata, restore FOV on exit.
-assert.equal(Object.keys(PHOTO_CALIBRATIONS).length,19);
+assert.equal(Object.keys(PHOTO_CALIBRATIONS).length,21);
 for(const id of Object.keys(PHOTO_CALIBRATIONS)){
  const i=PHOTO_REFS.findIndex(p=>p.id===id),p=PHOTO_REFS[i],pose=photoPose(p);
  el('photoSelect').value=String(i);el('photoSelect').fire('change');
