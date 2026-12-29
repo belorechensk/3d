@@ -25,5 +25,5 @@ assert.match(src,/shadowMap\.enabled=!mobile\|\|\/\[\?&\]shadows\//);
 console.log('PASS: phone textures halved (max 512 px), desktop unchanged, phone shadows off');
 // голые (зимние) клёны на телефоне упрощаются вдали, на ПК нет
 const pf=readFileSync(new URL('../src/perf/pf.js',import.meta.url),'utf8');
-assert.match(pf,/BARE=mobile\?1\.6:Infinity/);assert.match(pf,/t\.leaf\|\|leaves\|\|d>D\*BARE/);
+assert.match(pf,/BARE=mobile\?1\.4:Infinity/);assert.match(pf,/t\.leaf\|\|leaves\|\|d>D\*BARE/);
 console.log('PASS: bare winter maples use the light model far away on phones only');

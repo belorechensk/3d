@@ -19,7 +19,10 @@ const rioG=new THREE.Group();rioG.position.set(rioO[0],rioY,rioO[1]);rioG.rotati
 let rioSeed=213;const rioR=()=>(rioSeed=(rioSeed*16807)%2147483647)/2147483647;
 /* --- сборка по материалам --- */
 const rioParts=new Map();
-const rioAdd=(m,g,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>{g=g.index?g.toNonIndexed():g.clone();g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),new THREE.Vector3(sx,sy,sz)));if(!rioParts.has(m))rioParts.set(m,[]);rioParts.get(m).push(g)};
+const rioAdd=(m,g,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>{g=g.index?g.toNonIndexed():g.clone();g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),new THREE.Vector3(sx,sy,sz)));g.computeBoundingBox();const bb=g.boundingBox.getSize(new THREE.Vector3());
+ // мелкие детали (меньше ~1 м) — отдельными мешами: оптимизатор сцены сам склеит их и спрячет издалека
+ if(Math.max(bb.x,bb.y,bb.z)<.95){const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;rioG.add(o);return}
+ if(!rioParts.has(m))rioParts.set(m,[]);rioParts.get(m).push(g)};
 const rioBoxG=new THREE.BoxGeometry(1,1,1),rioSphG=new THREE.SphereGeometry(1,12,9),rioCylG=new THREE.CylinderGeometry(1,1,1,10),rioConeG=new THREE.ConeGeometry(1,1,8);
 const rioBox=(m,w,h,d,x,y,z,rx=0,ry=0,rz=0)=>rioAdd(m,rioBoxG,x,y,z,rx,ry,rz,w,h,d);
 const rioBall=(m,x,y,z,sx,sy=sx,sz=sx,rx=0,ry=0,rz=0)=>rioAdd(m,rioSphG,x,y,z,rx,ry,rz,sx,sy,sz);

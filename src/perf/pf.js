@@ -13,7 +13,7 @@ import {state} from '../weather/weather.js';
 import {applyAll} from '../weather/daylight.js';
 
 // без листвы (зима) упрощённые ветви видны, поэтому голое дерево упрощается только дальше: на телефоне в 1,6 раза, на ПК не упрощается
-const TREE_D_PHONE=105,BARE=mobile?1.6:Infinity;
+const TREE_D_PHONE=75,BARE=mobile?1.4:Infinity;
 const pfQ=new URLSearchParams(location.search),pfDet=[],pfLod=[],pfMovers=[];let pfT=0;
 sun.shadow.autoUpdate=!pfCache;
 function pfShadow(dt){const dist=camera.position.distanceTo(controls.target),S=Math.max(140,Math.min(900,dist*1.25)),tg=controls.target;
