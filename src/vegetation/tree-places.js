@@ -19,7 +19,12 @@ const trees=[];setSeed(4242);
  const taken=(x,z)=>(globalThis.floraSpots||[]).some(s=>Math.hypot(s[1]-x,s[2]-z)<5)||trees.some(t=>Math.hypot(t[0]-x,t[1]-z)<5);
  for(const side of[7,-7]){const O=offsetLine(L,side);let acc=4;
   for(let i=0;i<O.length-1;i++){const a=O[i],b=O[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]);for(;acc<len;acc+=7.8+rnd()*1.6){const x=lerp(a[0],b[0],acc/len),z=lerp(a[1],b[1],acc/len);
-   const sc=1.22+rnd()*.26,rot=rnd()*6.283,v=(rnd()*4)|0;if(!cross(x,z)&&!onBuilding(x,z)&&!taken(x,z))trees.push([x,z,sc,rot,v])}acc-=len}}}
+   const sc=1.22+rnd()*.26,rot=rnd()*6.283,v=(rnd()*4)|0;
+   // СВ сторона (side>0), замечания жителей: у универмага до проезда за ним ряд стоял на асфальте,
+   // а вдоль площади администраций почти до школы №9 деревьев нет. ЮЗ: у остановки стволы попадали в заездной
+   // карман, за которым уже есть свои клёны
+   if(z<(side>0?-330:-362)||side>0&&z>-63)continue;
+   if(!cross(x,z)&&!onBuilding(x,z)&&!taken(x,z))trees.push([x,z,sc,rot,v])}acc-=len}}}
 // ул. Ленина от площади администраций до Гоголя, сторона домов (бассейн, «Эльна Плаза», Ленина, 117): по фото улицы (2021)
 // ряд деревьев идёт за карманом парковки, перед тротуаром. Сторону Горпарка засаживает ряд выше
 {const L=[[-119.8,-24.6],[-98.6,6.9],[-35.5,96.9],[-7.7,136.9],[10.9,164.3],[29.4,191.5],[52.4,224],[62.8,239.2]];

@@ -269,7 +269,9 @@ import {bake} from '../park/figures.js';
     c.strokeStyle='rgba(70,65,55,.16)';c.lineWidth=1;for(let i=0;i<=32;i++){c.beginPath();c.moveTo(0,i*h/32);c.lineTo(w,i*h/32);c.stroke()}},512,512));
   const plazaP=areaPolys.plaza.find(p=>inPolyL(-350,-570,p));
   const fore=[[-393.4,-487.6],[-341.4,-514.1],[-330.8,-518.9],[-333,-510],W(1,-1.5),W(24,-1.5),W(35,-4),[-366,-473],[-393,-478]];
-  const A=mkB(),rot=-30.7*RAD;for(const q of[plazaP,fore])if(q)drapedPoly(q,.09,5,16,A,rot);lay(A,roadMat('#a29b8e',tiles,1,.93,.5));foot.push(fore);
+  // угол Ленина и Красной: газона здесь больше нет (на снимке 2010 года был), мощение продолжается от площади до кромок дорог
+  const corner=[[-389.5,-477.5],[-366,-473],W(35,-4),[-356,-476],[-352.5,-473],[-354.6,-469],[-370.4,-460.6],[-372.1,-461.9],[-375.8,-461.9],[-378.9,-459.7],[-380,-458.7]];
+  const A=mkB(),rot=-30.7*RAD;for(const q of[plazaP,fore,corner])if(q)drapedPoly(q,.09,5,16,A,rot);lay(A,roadMat('#a29b8e',tiles,1,.93,.5));foot.push(fore,corner);
   // мощение у памятника Кондратенко, за краем контура площади из OSM
   {const B=mkB();drapedPoly([[-365.7,-570],[-377.2,-583.7],[-381,-570],[-378,-558],[-369.4,-557.6]],.092,3,16,B,rot);lay(B,roadMat('#a29b8e',tiles,1,.93,.5))}
   const g2=new THREE.Group();
