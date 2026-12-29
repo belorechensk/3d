@@ -11,5 +11,6 @@ assert.deepEqual(k.marker,v.camera);assert.equal(k.heading,v.heading);assert.equ
 assert.equal(a.checks,6);assert.equal(a.within,6);assert.equal(a.checkRms,v.fitted.checkRms);
 assert.equal(v.fitted.points.filter(p=>p.role==='check').length,6);
 assert.equal(v.fitted.points.filter(p=>p.role==='fit').length,6);
+assert(PHOTO_REFS.find(p=>p.id===v.id).redactionNote==='телефон на объявлении скрыт');
 assert(v.fitted.fitRms<v.initial.fitRms&&v.fitted.checkRms<v.initial.checkRms);
 console.log('PASS: Lenina direction and fixed photo marker, Kosmos measured holdout controls');

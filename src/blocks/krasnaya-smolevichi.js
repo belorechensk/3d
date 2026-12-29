@@ -124,11 +124,13 @@ import {bake} from '../park/figures.js';
    const pos=[],uv=[];for(let i=1;i<pts.length-1;i++)for(const p of[pts[0],pts[i],pts[i+1]]){const q=new THREE.Vector3(...p).sub(a);pos.push(...p);uv.push(q.dot(u)/1.2,q.dot(d)/1.05)}
    g.add(new THREE.Mesh(geoFrom(pos,uv),roofM))};
   const fr=(u,d)=>{const s=u-F.L/2,p=F.at(-F.L/2+u,-d);return p};
-  const hip=(u0,u1,d0,d1,rh)=>{const o=.5,A=fr(u0-o,d0-o),B=fr(u1+o,d0-o),C=fr(u1+o,d1+o),D=fr(u0-o,d1+o),y=y0+HW+.02,v=(p,h=0)=>[p[0],y+h,p[1]];const lu=u1-u0,ld=d1-d0,hw=Math.min(lu,ld)/2;
+  const hip=(u0,u1,d0,d1,rh,extraU=0,extraD=0)=>{const o=.5,A=fr(u0-o,d0-o),B=fr(u1+o+extraU,d0-o),C=fr(u1+o+extraU,d1+o+extraD),D=fr(u0-o,d1+o+extraD),y=y0+HW+.02,v=(p,h=0)=>[p[0],y+h,p[1]];const lu=u1-u0,ld=d1-d0,hw=Math.min(lu,ld)/2;
    const[r1,r2]=lu>=ld?[fr(u0+hw,(d0+d1)/2),fr(u1-hw,(d0+d1)/2)]:[fr((u0+u1)/2,d0+hw),fr((u0+u1)/2,d1-hw)];const R1=v(r1,rh),R2=v(r2,rh);
    if(lu>=ld){roofFace([v(A),v(B),R2,R1]);roofFace([v(C),v(D),R1,R2]);roofFace([v(B),v(C),R2]);roofFace([v(D),v(A),R1])}
    else{roofFace([v(A),v(B),R1]);roofFace([v(C),v(D),R2]);roofFace([v(B),v(C),R2,R1]);roofFace([v(D),v(A),R1,R2])}};
-  hip(0,21.2,0,7.4,1.3);hip(0,11,0,20.7,1.45);
+  // Крыло у двора не прямоугольное: прежний карниз не закрывал угол контура P.
+  // Удлиняем лишь свес с тыльной стороны; конёк и первый вальмовый объём прежние.
+  hip(0,21.2,0,7.4,1.3);hip(0,11,0,20.7,1.45,.5,.3);
   for(const[u,d]of[[6,4.2],[16,4.2],[5,14]]){const p=fr(u,d);bx(g,.6,1.2,.6,trim,p[0],y0+HW+1.2,p[1],F.ry);bx(g,.8,.14,.8,plinth,p[0],y0+HW+1.85,p[1],F.ry)}
   g.name='music-school-krasnaya-65';done(g);foot.push(P);globeAt(...F.at(-7,5.2),3.6);globeAt(...F.at(9,5.2),3.6);
   // тротуар перед фасадами и дорожка от проезда к крыльцу с белыми бордюрами

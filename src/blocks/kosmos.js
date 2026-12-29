@@ -31,13 +31,27 @@ import {GM,LM,M} from '../landmarks/common.js';
  const ksmLit=(draw,w,h,k,o)=>{const m=GM('#ffffff','#ffffff',k);Object.assign(m,o||{});m.map=canvasTex((g,W,H)=>draw(g,W,H,false),w,h);m.emissiveMap=canvasTex((g,W,H)=>draw(g,W,H,true),w,h);return m};
  let ksmS=5;const ksmR=()=>(ksmS=(ksmS*48271)%2147483647)/2147483647;
  // остекление: лист 8 модулей × 4 этажа, снизу этажа — стекло, сверху — светлый пояс
- const glassM=ksmLit((g,W,H,lit)=>{ksmS=77;const cw=W/8,fh=H/4;g.fillStyle=lit?'#000':'#dde1e3';g.fillRect(0,0,W,H);
+ // По кадру 2013 wm-3701210: светло-бирюзовые стеклянные панели,
+ // вертикальные светлые жалюзи, серебристые тонкие переплёты; отражения условные.
+ const glassM=ksmLit((g,W,H,lit)=>{ksmS=77;const cw=W/8,fh=H/4;g.fillStyle=lit?'#000':'#e5e8e7';g.fillRect(0,0,W,H);
   for(let r=0;r<4;r++)for(let c=0;c<8;c++){const x=c*cw,y=r*fh+fh*.2,h=fh*.8,on=ksmR()<.3,t=ksmR();
    if(lit){if(on){g.fillStyle=t<.6?'#d9b374':'#9fc7c0';g.fillRect(x+4,y+3,cw-8,h-6)}continue}
-   const gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,`rgb(${66+t*34|0},${132+t*30|0},${134+t*30|0})`);gr.addColorStop(1,`rgb(${22+t*20|0},${66+t*24|0},${70+t*24|0})`);g.fillStyle=gr;g.fillRect(x,y,cw,h);
-   g.fillStyle='rgba(170,212,190,.3)';for(let i=6;i<cw-6;i+=11)g.fillRect(x+i,y+h*.12,5,h*(.5+t*.38));
-   g.fillStyle='#eef1f1';g.fillRect(x,y,4,h);g.fillRect(x,y+h*.74,cw,3);g.fillStyle='#8f989d';g.fillRect(x,r*fh,2,fh*.2)}},512,512,.36,{roughness:.34,metalness:.08});
- const bandM=M('#e6e8ea',{roughness:.5,metalness:.1,map:canvasTex((g,w,h)=>{g.fillStyle='#d6dadd';g.fillRect(0,0,w,h);g.fillStyle='#8b949a';g.fillRect(0,0,3,h);g.fillRect(0,0,w,2);g.fillRect(0,h-2,w,2)},128,64)});
+   const gr=g.createLinearGradient(x,y,x+cw*.18,y+h),upper=r<2;
+   const rgb=a=>'rgb('+a.map(v=>Math.round(v)).join(',')+')';
+   gr.addColorStop(0,rgb(upper?[148+t*21,185+t*20,191+t*20]:[108+t*20,154+t*25,155+t*22]));
+   gr.addColorStop(.3,rgb(upper?[127+t*20,170+t*20,178+t*19]:[79+t*16,119+t*18,119+t*18]));
+   gr.addColorStop(1,rgb(upper?[103+t*22,151+t*20,157+t*18]:[52+t*18,85+t*18,76+t*20]));
+   g.fillStyle=gr;g.fillRect(x,y,cw,h);
+   // Неровности вертикальных жалюзи видны сквозь стекло, не печатаем их как непрозрачный фасад.
+   if(upper||t>.6){const start=x+cw*.13,end=x+cw*(.64+t*.31);for(let i=start;i<end;i+=cw/15){
+    g.fillStyle='rgba(221,238,231,.19)';g.fillRect(i,y+h*.08,cw/28,h*.87);
+    g.fillStyle='rgba(42,78,73,.08)';g.fillRect(i+cw/28,y+h*.08,cw/37,h*.87)}}
+   if(!upper){g.save();g.beginPath();g.rect(x,y,cw,h);g.clip();for(let i=0;i<9;i++){const a=x+(i*23%61)/61*cw,b=y+h*(.6+(i*19%37)/100),rad=cw*(.1+(i%4)*.07),p=g.createRadialGradient(a,b,0,a,b,rad);p.addColorStop(0,'rgba(63,96,67,.22)');p.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=p;g.fillRect(a-rad,b-rad,2*rad,2*rad)}g.restore()}
+   // Светлые переплёты с тонкой тенью; горизонтальный шов вверху каждого стеклопакета.
+   g.fillStyle='rgba(39,60,63,.35)';g.fillRect(x+3,y,1.5,h);g.fillStyle='#d5dddd';g.fillRect(x,y,3,h);
+   g.fillStyle='#aab8b8';g.fillRect(x,y+h*.08,cw,1);g.fillStyle='#b8c0c0';g.fillRect(x,r*fh,1,fh*.2);
+  }},512,512,.36,{roughness:.23,metalness:.13});
+ const bandM=M('#e6e8ea',{roughness:.5,metalness:.1,map:canvasTex((g,w,h)=>{g.fillStyle='#e6e8e8';g.fillRect(0,0,w,h);g.fillStyle='#b1b8bb';g.fillRect(0,0,2,h);g.fillRect(0,0,w,2);g.fillRect(0,h-2,w,2)},128,64)});
  const shopM=ksmLit((g,W,H,lit)=>{ksmS=31;g.fillStyle=lit?'#000':'#aeb4b8';g.fillRect(0,0,W,H);
   for(let i=0;i<4;i++){const x=i*W/4,t=ksmR();g.fillStyle=lit?(t<.8?'#e8cd9a':'#5a4a38'):`rgb(${48+t*30|0},${62+t*30|0},${70+t*30|0})`;g.fillRect(x+5,H*.08,W/4-10,H*.84);
    if(!lit){g.fillStyle='rgba(255,255,255,.14)';g.fillRect(x+14,H*.08,14,H*.84)}g.fillStyle=lit?'#000':'#aeb4b8';g.fillRect(x+W/8-2,H*.08,4,H*.84);g.fillRect(x,H*.3,W/4,4)}},512,256,.2,{roughness:.25,metalness:.3});
@@ -138,8 +152,8 @@ import {GM,LM,M} from '../landmarks/common.js';
  {ksmFlat(4.6,.6,ksmPic(4.6,.6,(g,W,H)=>{g.fillStyle='#1c4fae';g.fillRect(0,0,W,H);g.fillStyle='#ffd21f';for(const x of[.1,.9]){g.beginPath();g.arc(W*x,H/2,H*.3,0,7);g.fill()}g.fillStyle='#fff';g.fillRect(W*.22,H*.38,W*.56,H*.24)}),11.14,3,-2.7,Math.PI/2)}
  /* --- крыльцо из серого камня, пандус, двери --- */
  const granM=M('#ffffff',{roughness:.85,map:canvasTex((g,w,h)=>{ksmS=41;g.fillStyle='#98948e';g.fillRect(0,0,w,h);for(let i=0;i<1600;i++){const v=ksmR()*110+80|0;g.fillStyle=`rgb(${v},${v-3},${v-8})`;g.fillRect(ksmR()*w,ksmR()*h,3,3)}},128,128)});
- const SZ=SAG-.6,stepM=M('#a9a59e',{roughness:.85});
- for(let i=0;i<5;i++){const r=2.9+(4-i)*.4,h=.16*(i+1),g=new THREE.CylinderGeometry(r,r,h-low,48,1,false,-Math.PI/2,Math.PI);g.scale(1.3,1,.8);T.put(g,i%2?stone:stepM,BX,(h+low)/2,SZ)}
+ const SZ=SAG-.6,stepM=M('#ffffff',{roughness:.9,map:canvasTex((c,w,h)=>{let q=321;const r=()=>((q=q*48271%2147483647)/2147483647);c.fillStyle='#b2aaa0';c.fillRect(0,0,w,h);for(let i=0;i<3800;i++){c.fillStyle=r()<.5?'rgba(69,59,48,.09)':'rgba(241,235,220,.12)';c.fillRect(r()*w,r()*h,1+r()*2,1+r()*2)}},128,128)});
+ for(let i=0;i<5;i++){const r=2.9+(4-i)*.4,h=.16*(i+1),g=new THREE.CylinderGeometry(r,r,h-low,48,1,false,-Math.PI/2,Math.PI);g.scale(1.3,1,.8);const uv=g.attributes.uv,pos=g.attributes.position,n=g.attributes.normal;for(let j=0;j<uv.count;j++){if(Math.abs(n.getY(j))>.5)uv.setXY(j,pos.getX(j)/1.5,pos.getZ(j)/1.5);else uv.setXY(j,uv.getX(j)*Math.PI*r/1.5,pos.getY(j)/1.5)}T.put(g,stepM,BX,(h+low)/2,SZ)}
  {const g=new THREE.BoxGeometry(4.4,.14,1.25),a=Math.atan2(.74,4.4);g.rotateZ(a);T.put(g,granM,-5.25,.37,.95);T.box(.3,.8-low,1.25,granM,-2.95,(.8+low)/2,.95)}
  const doorM=ksmLit((g,W,H,lit)=>{g.fillStyle=lit?'#ffe6b8':'#27343c';g.fillRect(0,0,W,H);g.fillStyle=lit?'#000':'#dfe3e5';for(const x of[0,W*.25,W*.5,W*.75,W-6])g.fillRect(x,0,6,H);g.fillRect(0,0,W,8);g.fillRect(0,H*.22,W,6)},256,192,.3,{roughness:.2,metalness:.3});
  T.box(3.6,2.55,.3,frame,BX,2.05,SAG-.02);T.put(new THREE.PlaneGeometry(3.4,2.45),doorM,BX,2.02,SAG+.15);

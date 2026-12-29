@@ -56,7 +56,7 @@ function makeLayer(){
   const b=document.createElement('button');b.type='button';b.className='photo-map-marker';b.hidden=true;
   const status=photoProgress(p.id),alignment=photoAlignment(p.id);b.dataset.progress=status.percent+'%';
   b.dataset.alignment='↔ '+(alignment?alignment.percent+'%':'—');
-  b.title=p.title+' · Модель: '+status.percent+'% · Совмещение: '+(alignment?alignment.percent+'% ('+alignment.within+'/'+alignment.checks+')':'не проверено')+' · '+p.date+' · '+p.author+' / '+p.license+(p.blurred?' · лица и номера размыты':'');
+  b.title=p.title+' · Модель: '+status.percent+'% · Совмещение: '+(alignment?alignment.percent+'% ('+alignment.within+'/'+alignment.checks+')':'не проверено')+' · '+p.date+' · '+p.author+' / '+p.license+(p.blurred?' · '+(p.redactionNote||'лица и номера размыты'):'');
   b.setAttribute('aria-label',b.title);b.style.backgroundImage='url("'+ATLAS_URL+'")';
   b.style.backgroundSize=ATLAS_COLS*100+'% '+ATLAS_ROWS*100+'%';
   b.style.backgroundPosition=(p.atlasIndex%ATLAS_COLS)/(ATLAS_COLS-1)*100+'% '+Math.floor(p.atlasIndex/ATLAS_COLS)/(ATLAS_ROWS-1)*100+'%';
@@ -142,7 +142,7 @@ function showPhoto(i,move=false){
  // the preview is still visible, and the scene flies to an object overview.
  if(p.objectOnly&&!dir)clearImage();else ensureImage(item);
  preview.src=p.photo;preview.alt=p.title+', '+p.date;preview.hidden=false;links.hidden=false;
- credit.textContent=p.title+' · '+p.date+' · '+(calibrated?'Ракурс приближённо сверён по кадру (не EXIF)':p.headingQuality)+(p.blurred?' · Изменено: лица и номера размыты':'');
+ credit.textContent=p.title+' · '+p.date+' · '+(calibrated?'Ракурс приближённо сверён по кадру (не EXIF)':p.headingQuality)+(p.blurred?' · Изменено: '+(p.redactionNote||'лица и номера размыты'):'');
  source.href=p.source;source.textContent=p.provider==='Wikimapia'?'Оригинал':p.provider;author.href=p.authorURL;author.textContent=p.author;providerHome.hidden=p.provider!=='Wikimapia';
  license.href=p.licenseURL;license.textContent=p.license;
  const status=photoProgress(p.id);progressWrap.hidden=false;progress.value=status.stage;progressText.textContent='Модель: '+status.percent+'% · '+status.label;progressNote.textContent=(p.objectOnly&&status.stage===1?'Фото отобрано; известен объект, а не камера. Сверка модели впереди.':status.detail)+(status.pr?' PR #'+status.pr:'');
