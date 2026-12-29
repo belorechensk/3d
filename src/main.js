@@ -66,6 +66,7 @@ import './blocks/lenina-85-yard.js';
 import './blocks/ulybka-grounds.js';
 import './blocks/products-pharmacy.js';
 import './blocks/domostroy.js';
+import './blocks/fresh-court.js';
 import './blocks/square-photo.js';
 import './blocks/mira-detail.js';
 import './blocks/mira-photo-1.js';
