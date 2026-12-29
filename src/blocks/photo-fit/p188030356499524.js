@@ -1,6 +1,7 @@
 // Мира у 40 лет ВЛКСМ, западная сторона: дом с пилястрами и дом с зелёной мансардой по снимку Mapillary 188030356499524
 // (11.03.2018). Положение и размеры оценены по одному кадру, это не обмер.
 import {THREE} from '../../core/loader.js';
+import {brickwork,wallMat,mansard,pane,skinBatches} from '../mira-photo-materials.js';
 import {H} from '../../core/height.js';
 import {scene} from '../../core/scene.js';
 import {drapedPoly,geoFrom,mkB} from '../../core/draping.js';
@@ -57,8 +58,7 @@ const base=(s0,s1,o0,o1)=>{const h=[Y(s0,o0),Y(s1,o0),Y(s1,o1),Y(s0,o1)];return[
  const A=ring(.4,3.75),M=ring(-.75,6.9),m=(F+R)/2,T0=pt(S0+2.6,g+8.9,m),T1=pt(S1-2.6,g+8.9,m);
  for(let i=0;i<4;i++){const j=(i+1)%4;face(GR,A[i],A[j],M[j],M[i])}
  face(UP,M[0],M[1],T1,T0);face(UP,M[2],M[3],T0,T1);face(UP,M[3],M[0],T0);face(UP,M[1],M[2],T1);
- // горизонтальные рёбра металлочерепицы и кромки
- for(const t of[.01,.2,.4,.6,.8,1]){const e=.43-1.15*t,y=3.75+3.15*t;box(S0-e,S1+e,F-e-.03,F-e+.03,g+y-.035,g+y+.035,GR2);box(S0-e-.03,S0-e+.03,F-e,R+e,g+y-.035,g+y+.035,GR2)}
+ // Горизонтальные швы покрытия теперь в метрической карте, геометрия скатов прежняя.
  // два мансардных окна и три окна первого этажа
  for(const s of[36.2,38.6]){box(s-.5,s+.5,F-.2,F+.9,g+4.15,g+5.85,GR);face(GR2,pt(s-.62,g+5.8,F-.3),pt(s,g+6.3,F-.3),pt(s+.62,g+5.8,F-.3));box(s-.6,s+.6,F-.28,F+.9,g+5.75,g+5.9,GR2);box(s-.3,s+.3,F-.25,F,g+4.35,g+5.65,'#1d2b30')}
  for(const s of[33.6,35.9,38.2]){box(s-.52,s+.52,F-.07,F,g+1.25,g+2.85,'#e4e2da');box(s-.4,s+.4,F-.1,F,g+1.37,g+2.73,'#1e2c34');box(s-.04,s+.04,F-.13,F,g+1.37,g+2.73,'#e4e2da')}
@@ -74,5 +74,10 @@ const base=(s0,s1,o0,o1)=>{const h=[Y(s0,o0),Y(s1,o0),Y(s1,o1),Y(s0,o1)];return[
  for(const[s,h]of[[24.6,1.3],[26.4,1.6],[28,1.45]]){const y=Y(s,23);for(const[r,a,b]of[[.34,0,.55],[.26,.55,.82],[.14,.82,1]])box(s-r,s+r,23-r,23+r,y+h*a,y+h*b,'#2c4a31')}}
 {const Bg=mkB();drapedPoly([W(1,17.8),W(31,17.8),W(31,25),W(1,25)],.13,1.5,2,Bg);const m=new THREE.Mesh(geoFrom(Bg.p,Bg.u),roadMat('#9a6b58',tileTex,1,.95,.6));m.receiveShadow=true;scene.add(m)}
 
-{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(B.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(B.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(B.c,3));
- const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,side:THREE.DoubleSide}));m.castShadow=m.receiveShadow=true;m.name='p188030356499524';scene.add(m)}
+const root=new THREE.Group();root.name='p188030356499524';scene.add(root);
+const brickColors=new Set(['#8f7f57','#95604c','#8e4f3c']);
+const roofColors=new Set(['#285c4a','#1f4a3b','#265a47']);
+const glassColors=new Set(['#1c2a30','#1d2b30','#1e2c34']);
+const ms={plain:new THREE.MeshStandardMaterial({roughness:.8}),brick:brickwork('mira188-brickwork','#fff'),
+ wall:wallMat('mira188-muted-wall-and-stairs','#fff'),roof:mansard('mira188-green-mansard','#fff'),glass:pane('mira188-window-glass',1,false)};
+for(const m of skinBatches(B,k=>brickColors.has(k)?'brick':roofColors.has(k)?'roof':glassColors.has(k)?'glass':['#645943','#57482f','#4a4438','#544c40','#5d5049'].includes(k)?'wall':'plain',ms,'mira188'))root.add(m);

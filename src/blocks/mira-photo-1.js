@@ -1,6 +1,7 @@
 // Улица Мира у перекрёстка с 40 лет ВЛКСМ (z ≈ 354–476): по снимкам Mapillary 188030356499524, 1164402297316050,
 // 468801694232046, 174073164610674 (11.03.2018). Расстояния оценены по кадрам, точность несколько метров.
 import {THREE} from '../core/loader.js';
+import {wallMat,pane as facadePane,skinBatches} from './mira-photo-materials.js';
 import {H} from '../core/height.js';
 import {scene} from '../core/scene.js';
 import {canvasTex} from '../core/textures.js';
@@ -124,8 +125,9 @@ for(const s of[124,126.2])at(s,s+1.3,19.9,19.94,1.1,1.55,'#dfe6ee');
 {const g=house(29,39,-27,-18.5,4,'#d8d2c0','#5d6064',{rh:2});windows([31,34,37],-18.5,1,g,1,2.4,1)}
 at(23,27,-18.6,-18.4,0,2,'#3f7fae');
 
-{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(B.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(B.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(B.c,3));
- const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,side:THREE.DoubleSide}));m.castShadow=m.receiveShadow=true;m.name='mira-photo-1';scene.add(m)}
+{const G=new THREE.Group();G.name='mira-photo-1';scene.add(G);
+ const ms={plain:new THREE.MeshStandardMaterial({roughness:.8}),wall:wallMat('mira188-east-light-wall','#fff'),roof:wallMat('mira188-east-muted-roof','#fff'),glass:facadePane('mira188-east-window-glass',1,false)};
+ for(const m of skinBatches(B,k=>k==='#d8d2c0'?'wall':k==='#5d6064'?'roof':k==='#1d2a33'?'glass':'plain',ms,'mira1'))G.add(m)}
 
 /* ---------- деревья и машины ---------- */
 {const F=(globalThis.floraSpots??=[]),tree=(kind,s,o,h)=>{const[x,z]=W(s,o);F.push([kind,+x.toFixed(1),+z.toFixed(1),h])};

@@ -85,6 +85,33 @@ const polygonGeo=(p,m)=>{
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();return metricGeometry(g,m);
 };
 
+// Делит уже существующий треугольный vertex-color batch по отделке. Координаты
+// и нормали остаются прежними, новые карты общие; не плодим меш на каждое окно.
+const skinBatches=(B,select,materials,name)=>{
+ const c=new THREE.Color(),sets=new Map();
+ for(const [k,m] of Object.entries(materials)){m.vertexColors=k!=='glass';m.side=THREE.DoubleSide;sets.set(k,{p:[],n:[],c:[]})}
+ for(let i=0;i<B.p.length;i+=9){
+  c.setRGB(B.c[i],B.c[i+1],B.c[i+2]);
+  const k=select('#'+c.getHexString(),B.p.slice(i,i+9))||'plain',S=sets.get(k);
+  S.p.push(...B.p.slice(i,i+9));S.n.push(...B.n.slice(i,i+9));S.c.push(...B.c.slice(i,i+9));
+ }
+ return [...sets].flatMap(([k,S])=>{
+  if(!S.p.length)return [];
+  let g=new THREE.BufferGeometry();const m=materials[k];g.setAttribute('position',new THREE.Float32BufferAttribute(S.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(S.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(S.c,3));
+  if(m.userData.metric)g=metricGeometry(g,m);
+  if(k==='glass'){
+   const uv=[];
+   for(let i=0;i<S.p.length;i+=9){
+    let ux=S.n[i+2],uz=-S.n[i],l=Math.hypot(ux,uz);
+    if(l<1e-6){ux=1;uz=0;l=1}ux/=l;uz/=l;if(ux<-.0001||(Math.abs(ux)<.0001&&uz<0)){ux=-ux;uz=-uz}
+    const u=[0,3,6].map(j=>S.p[i+j]*ux+S.p[i+j+2]*uz),v=[1,4,7].map(j=>S.p[i+j]),a=Math.min(...u),b=Math.min(...v),w=Math.max(...u)-a,h=Math.max(...v)-b;
+    for(let j=0;j<3;j++)uv.push((u[j]-a)/(w||1),(v[j]-b)/(h||1));
+   }g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  }
+  const mesh=new THREE.Mesh(g,m);mesh.castShadow=mesh.receiveShadow=true;mesh.name=name+'-'+k;return [mesh];
+ });
+};
+
 // Добавляет лишь условное отражение неба на уже нарисованном стекле,
 // не копирует содержимое витрин. Координаты уже переведены в пиксели холста.
 function glassRect(c,x0,y0,x1,y1,k=0){
@@ -93,4 +120,4 @@ function glassRect(c,x0,y0,x1,y1,k=0){
  const g=c.createLinearGradient(x,y,x,y+h);g.addColorStop(0,k%2?'#75828a':'#849199');g.addColorStop(.25,'#52646c');g.addColorStop(.58,k%2?'#3e484c':'#45545b');g.addColorStop(1,'#303b41');c.fillStyle=g;c.fillRect(x,y,w,h);
  if(w>5&&h>7){c.fillStyle='rgba(225,229,231,.10)';c.fillRect(x+w*.10,y+h*.13,w*.10,h*.78);c.fillRect(x,y+h*.20,w,h*.065)}
 }
-export {metric,facadePanel,wallMat,brickMat,brickwork,tiled,cassette,shopGlass,sheetMat,mansard,pane,boxGeo,planeGeo,glassRect,boxMetric,quadMetric,metricGeometry,polygonGeo};
+export {metric,facadePanel,wallMat,brickMat,brickwork,tiled,cassette,shopGlass,sheetMat,mansard,pane,boxGeo,planeGeo,glassRect,boxMetric,quadMetric,metricGeometry,polygonGeo,skinBatches};

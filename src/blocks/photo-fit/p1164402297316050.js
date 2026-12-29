@@ -1,6 +1,7 @@
 // Дома по снимку Mapillary 1164402297316050 (11.03.2018): двухэтажный дом с зелёной вальмовой крышей
 // перед 40 лет ВЛКСМ и два дома за перекрёстком по восточной стороне. Размеры оценены по кадру, не обмер.
 import {THREE} from '../../core/loader.js';
+import {wallMat,brickwork,pane,skinBatches} from '../mira-photo-materials.js';
 import {H} from '../../core/height.js';
 import {scene} from '../../core/scene.js';
 import {foot,tri} from '../../buildings/common.js';
@@ -33,5 +34,7 @@ const winO=(s,o,side,y)=>{box(s-.6,s+.6,o,o+side*.07,y-.75,y+.75,WHITE);box(s-.4
 {const g=house(152,162,-44,-36,6,2.6,'#c4c2b8','#5f7568');for(const y of[1.7,4.4])for(const s of[154.5,157,159.5])winO(s,-36,1,g+y);
  for(const s of[155,159])box(s-.3,s+.3,-40.4,-39.8,g+7,g+9.4,'#8a5040')}
 
-const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(B.p,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(B.n,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(B.c,3));
-const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.82,side:THREE.DoubleSide}));m.castShadow=m.receiveShadow=true;m.name='photo-fit-1164402297316050';scene.add(m);
+const root=new THREE.Group();root.name='photo-fit-1164402297316050';scene.add(root);
+const ms={plain:new THREE.MeshStandardMaterial({roughness:.82}),wall:wallMat('mira116-light-wall','#fff'),roof:wallMat('mira116-muted-green-roof','#fff'),brick:brickwork('mira116-chimney','#fff'),glass:pane('mira116-previous-windows',2,false)};
+const near=ps=>((ps[0]-355)*.507+(ps[2]-360)*.862)<120;
+for(const m of skinBatches(B,(k,ps)=>!near(ps)?'plain':k==='#a9a294'?'wall':k==='#2e6a52'?'roof':k==='#8a5040'?'brick':k==='#1d2a33'?'glass':'plain',ms,'mira116'))root.add(m);

@@ -1,6 +1,7 @@
 // Улица Мира, z ≈ 199…354: по снимкам Mapillary 179779363919031, 2293602020774757, 457389182019936, 1016142442251267 (11.03.2018).
 // Места и размеры сняты с кадров на глаз (±3–5 м); цвета на снимках искажены дождём и голубым уклоном.
 import {THREE} from '../core/loader.js';
+import {wallMat,pane,boxGeo,polygonGeo} from './mira-photo-materials.js';
 import {H} from '../core/height.js';
 import {scene} from '../core/scene.js';
 import {canvasTex} from '../core/textures.js';
@@ -25,7 +26,7 @@ const white=mat('#dddcd6'),black=mat('#1d1e20'),pole=mat('#8f8d86'),wood=mat('#5
  blue=mat('#3b77b0'),green=mat('#35482f'),glass=GM('#2c3b48','#ffcf8a',.2);glass.roughness=.15;glass.metalness=.45;
 let G=G0;
 const add=m=>{m.castShadow=m.receiveShadow=true;G.add(m);return m};
-const box=(w,h,d,m,x,y,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);return add(b)};
+const box=(w,h,d,m,x,y,z)=>{const b=new THREE.Mesh(boxGeo(w,h,d,m),m);b.position.set(x,y,z);return add(b)};
 const cyl=(r0,r1,h,m,x,y,z,n=8)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r0,r1,h,n),m);c.position.set(x,y,z);return add(c)};
 // группа в точке (s,u); местная +z смотрит по нормали (nx,nz)
 const at=(s,u,nx,nz,off=.1)=>{const[x,z]=W(s,u),g=new THREE.Group();g.position.set(x,H(x,z)+off,z);g.rotation.y=Math.atan2(nx,nz);G0.add(g);G=g;return g};
@@ -49,9 +50,9 @@ const island=(s0,s1,u0,u1)=>{const P=[W(s0,u0),W(s1,u0),W(s1,u1),W(s0,u1)];flat(
 island(86,98,10.4,14.5);island(111,128,10.4,14.5);island(136,148,10.4,17);island(212,222,10.6,16);island(227,243,10.6,15);
 
 /* --- дома --- */
-const quad=(p,m)=>{const g=new THREE.BufferGeometry(),v=[],u=[];for(let i=1;i<p.length-1;i++)for(const q of[p[0],p[i],p[i+1]]){v.push(...q);u.push(q[0]/3,(q[1]+q[2])/3)}g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.computeVertexNormals();return add(new THREE.Mesh(g,m))};
+const quad=(p,m)=>add(new THREE.Mesh(polygonGeo(p,m),m));
 const two=new Map(),both=m=>{let c=two.get(m);if(!c){c=m.clone();c.side=THREE.DoubleSide;two.set(m,c)}return c};
-const win=(x,y,w,h,z=0)=>{box(w+.16,h+.16,.08,white,x,y,z+.04);box(w,h,.06,glass,x,y,z+.07);box(.06,h,.05,white,x,y,z+.1)};
+const win=(x,y,w,h,z=0,gl=glass)=>{box(w+.16,h+.16,.08,white,x,y,z+.04);box(w,h,.06,gl,x,y,z+.07);box(.06,h,.05,white,x,y,z+.1)};
 const hip=(w,d,h,rise,in_,m)=>{const x=w/2+.35,a=[-x,h,.35],b=[x,h,.35],c=[x,h,-d-.35],e=[-x,h,-d-.35],r0=[-x+in_,h+rise,-d/2],r1=[x-in_,h+rise,-d/2],k=both(m);
  quad([a,b,r1,r0],k);quad([b,c,r1],k);quad([c,e,r0,r1],k);quad([e,a,r0],k)};
 // дом: середина фасада в (s,u), ширина вдоль улицы w, глубина d от фасада
@@ -108,11 +109,11 @@ const tree=(s,u,sc,i)=>{const[x,z]=W(s,u);trees.push([x,z,sc,(i*2.4)%6.283,i%4])
 
 /* --- левая сторона: дома за тротуаром, щиты --- */
 // двухэтажный дом с жёлто-зелёным щитом (179)
-house(122,-24,19,10,6.4,cream);for(let x=-7.5;x<=7.5;x+=3){win(x,1.8,1.3,1.6);win(x,4.8,1.3,1.6)}hip(19,10,6.4,2.8,3,rgrey);
+{const w=wallMat('mira179-east-house-wall','#d8d2bf'),r=wallMat('mira179-east-house-muted-roof','#6c6f72'),gl=pane('mira179-east-house-glass',1,false);house(122,-24,19,10,6.4,w);G.name='mira179-east-house';for(let x=-7.5;x<=7.5;x+=3){win(x,1.8,1.3,1.6,0,gl);win(x,4.8,1.3,1.6,0,gl)}hip(19,10,6.4,2.8,3,r)};
 sign(3.6,1.2,256,96,(g,w,h)=>{g.fillStyle='#d6c93a';g.fillRect(0,0,w,h);g.fillStyle='#2f6b30';g.fillRect(12,22,w-24,18);g.fillRect(12,58,w*.6,14)},5,3.3,.15);
 // красные кирпичные дома с крыльцом (457) — в photo-fit/p457389182019936.js
 // одноэтажный белый дом с крыльцом и красным забором (1016)
-house(251,-20,10,8,2.6,cream);for(const x of[-3,0,3])win(x,1.45,1.1,1.3);hip(10,8,2.6,1.6,2.5,rgrey);box(3,.15,1.6,rgrey,2.5,2.35,.8);for(const x of[1.2,3.8])box(.12,2.3,.12,white,x,1.15,1.5);// место уточнено по 1016 (photo-fit)
+{const w=wallMat('mira1016-white-wall','#d8d2bf'),r=wallMat('mira1016-muted-grey-roof','#6c6f72'),gl=pane('mira1016-existing-glass',2,false);house(251,-20,10,8,2.6,w);G.name='mira1016-white-house';for(const x of[-3,0,3])win(x,1.45,1.1,1.3,0,gl);hip(10,8,2.6,1.6,2.5,r);box(3,.15,1.6,r,2.5,2.35,.8);for(const x of[1.2,3.8])box(.12,2.3,.12,white,x,1.15,1.5)};// место уточнено по 1016 (photo-fit)
 fence(228,236,-14,1.3,brick);fence(236,253,-14,1.2,mat('#9fb0bc'));
 // рекламный щит на двух стойках в газоне (1016)
 facing(237,-7.6);for(const x of[-1.1,1.1])cyl(.05,.05,1.5,steel,x,.75,0);sign(2.6,.7,256,72,(g,w,h)=>{g.fillStyle='#eef0ea';g.fillRect(0,0,w,h);g.fillStyle='#4c9a3c';g.fillRect(0,0,w,20);g.fillRect(16,36,w*.55,14)},0,1.45,.04);
