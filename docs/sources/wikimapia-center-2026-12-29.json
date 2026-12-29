@@ -1,0 +1,343 @@
+[
+  {
+    "id": "1042607",
+    "author": "Igor_S",
+    "object": "Узел связи",
+    "card": "https://wikimapia.org/2714556",
+    "original": "https://photos.wikimapia.org/p/00/01/04/26/07_full.jpg",
+    "dateTaken": null,
+    "sourceSha256": "0edb120a56d137d8f7e2800acc272aea1ca5c5849a03d202cc8207ea0050bf65",
+    "width": 600,
+    "height": 450,
+    "redactions": [
+      [
+        0,
+        221,
+        600,
+        289
+      ],
+      [
+        564,
+        265,
+        600,
+        320
+      ]
+    ],
+    "license": "CC BY-SA 3.0",
+    "cameraPosition": "unknown; object centroid",
+    "sourceLicense": "https://wikimapia.org/terms_reference.html"
+  },
+  {
+    "id": "1042617",
+    "author": "Igor_S",
+    "object": "Красная 84",
+    "card": "https://wikimapia.org/5401081",
+    "original": "https://photos.wikimapia.org/p/00/01/04/26/17_full.jpg",
+    "dateTaken": null,
+    "sourceSha256": "125bba8d870ccffd2715ad80993ff51389fd0b6dc9c4bd9fbc336ae81abd328e",
+    "width": 600,
+    "height": 400,
+    "redactions": [
+      [
+        315,
+        203,
+        442,
+        258
+      ]
+    ],
+    "license": "CC BY-SA 3.0",
+    "cameraPosition": "unknown; object centroid",
+    "sourceLicense": "https://wikimapia.org/terms_reference.html"
+  },
+  {
+    "id": "1042609",
+    "author": "Igor_S",
+    "object": "Универмаг",
+    "card": "https://wikimapia.org/14851660",
+    "original": "https://photos.wikimapia.org/p/00/01/04/26/09_big.jpg",
+    "dateTaken": null,
+    "sourceSha256": "19466ecc3edd738ac169b04ef8f416e9986880adaeee01667cdfd877200657a3",
+    "width": 600,
+    "height": 400,
+    "redactions": [
+      [
+        32,
+        272,
+        586,
+        314
+      ],
+      [
+        10,
+        311,
+        593,
+        382
+      ]
+    ],
+    "license": "CC BY-SA 3.0",
+    "cameraPosition": "unknown; object centroid",
+    "sourceLicense": "https://wikimapia.org/terms_reference.html"
+  },
+  {
+    "id": "3701218",
+    "author": "osadvol",
+    "object": "Универмаг",
+    "card": "https://wikimapia.org/14851660",
+    "original": "https://photos.wikimapia.org/p/00/03/70/12/18_full.jpg",
+    "dateTaken": "2013:09:12 13:22:03",
+    "sourceSha256": "d5b34b10901bebc4a52e203237b9b9bf9a24c119e9b509d2920c870a96bf80e9",
+    "width": 1024,
+    "height": 762,
+    "redactions": [
+      [
+        16,
+        534,
+        162,
+        661
+      ],
+      [
+        976,
+        597,
+        1024,
+        680
+      ]
+    ],
+    "license": "CC BY-SA 3.0",
+    "cameraPosition": "unknown; object centroid",
+    "sourceLicense": "https://wikimapia.org/terms_reference.html"
+  },
+  {
+    "id": "3701219",
+    "author": "osadvol",
+    "object": "Лицей",
+    "card": "https://wikimapia.org/5383882",
+    "original": "https://photos.wikimapia.org/p/00/03/70/12/19_full.jpg",
+    "dateTaken": "2013:09:12 13:13:13",
+    "sourceSha256": "631a85d3968be630b9f4a78e352a0c7cb2c698e95e0634fc772a7ef8b353e2d5",
+    "width": 768,
+    "height": 1024,
+    "redactions": [],
+    "license": "CC BY-SA 3.0",
+    "cameraPosition": "unknown; object centroid",
+    "sourceLicense": "https://wikimapia.org/terms_reference.html"
+  },
+  {
+    "id": "1042633",
+    "author": "Igor_S",
+    "object": "Юриал",
+    "card": "https://wikimapia.org/5401858",
+    "original": "https://photos.wikimapia.org/p/00/01/04/26/33_full.jpg",
+    "dateTaken": null,
+    "sourceSha256": "0c9a5b4996ae5d4f6420c41fd526c1979dad24e8d8393cd08775ca662f216976",
+    "width": 600,
+    "height": 450,
+    "redactions": [
+      [
+        17,
+        268,
+        578,
+        365
+      ]
+    ],
+    "license": "CC BY-SA 3.0",
+    "cameraPosition": "unknown; object centroid",
+    "sourceLicense": "https://wikimapia.org/terms_reference.html"
+  },
+  {
+    "id": "3547937",
+    "author": "osadvol",
+    "object": "Рынок",
+    "card": "https://wikimapia.org/2713752",
+    "original": "https://photos.wikimapia.org/p/00/03/54/79/37_full.jpg",
+    "dateTaken": "2013:09:10 12:27:57",
+    "sourceSha256": "46f25c423895e00cdc4b8f0c321d45ba099638f7303867c02224889231833527",
+    "width": 1024,
+    "height": 768,
+    "redactions": [
+      [
+        8,
+        380,
+        1024,
+        610
+      ]
+    ],
+    "license": "CC BY-SA 3.0",
+    "cameraPosition": "unknown; object centroid",
+    "sourceLicense": "https://wikimapia.org/terms_reference.html"
+  },
+  {
+    "id": "3547948",
+    "author": "osadvol",
+    "object": "Рынок",
+    "card": "https://wikimapia.org/2713752",
+    "original": "https://photos.wikimapia.org/p/00/03/54/79/48_full.jpg",
+    "dateTaken": "2013:09:10 12:30:12",
+    "sourceSha256": "8b6621119d44b0686c031efdb8fa4a21421eb3282a6cc61188ade1eebb119231",
+    "width": 1024,
+    "height": 768,
+    "redactions": [
+      [
+        0,
+        391,
+        1019,
+        581
+      ]
+    ],
+    "license": "CC BY-SA 3.0",
+    "cameraPosition": "unknown; object centroid",
+    "sourceLicense": "https://wikimapia.org/terms_reference.html"
+  },
+  {
+    "id": "3547952",
+    "author": "osadvol",
+    "object": "Рынок",
+    "card": "https://wikimapia.org/2713752",
+    "original": "https://photos.wikimapia.org/p/00/03/54/79/52_full.jpg",
+    "dateTaken": "2013:09:10 12:30:22",
+    "sourceSha256": "f324d1b1e03eb4f56edddb2298952ec42b5a08a664ce45f709117147ac7a7569",
+    "width": 1024,
+    "height": 768,
+    "redactions": [
+      [
+        0,
+        383,
+        925,
+        591
+      ]
+    ],
+    "license": "CC BY-SA 3.0",
+    "cameraPosition": "unknown; object centroid",
+    "sourceLicense": "https://wikimapia.org/terms_reference.html"
+  },
+  {
+    "id": "3547956",
+    "author": "osadvol",
+    "object": "Рынок",
+    "card": "https://wikimapia.org/2713752",
+    "original": "https://photos.wikimapia.org/p/00/03/54/79/56_full.jpg",
+    "dateTaken": "2013:09:10 12:31:54",
+    "sourceSha256": "97140ed7db092970b8686b853400eaa34948b7d1c180b035139d831eee84e6ad",
+    "width": 1024,
+    "height": 768,
+    "redactions": [
+      [
+        265,
+        300,
+        968,
+        495
+      ]
+    ],
+    "license": "CC BY-SA 3.0",
+    "cameraPosition": "unknown; object centroid",
+    "sourceLicense": "https://wikimapia.org/terms_reference.html"
+  },
+  {
+    "id": "3547975",
+    "author": "osadvol",
+    "object": "Рынок",
+    "card": "https://wikimapia.org/2713752",
+    "original": "https://photos.wikimapia.org/p/00/03/54/79/75_full.jpg",
+    "dateTaken": "2013:09:10 12:44:28",
+    "sourceSha256": "51771bb7d2fe728f09401ab368fc692bfb22b97b63ee9b49549cd0da6fac9bd9",
+    "width": 1024,
+    "height": 768,
+    "redactions": [
+      [
+        3,
+        409,
+        1024,
+        594
+      ]
+    ],
+    "license": "CC BY-SA 3.0",
+    "cameraPosition": "unknown; object centroid",
+    "sourceLicense": "https://wikimapia.org/terms_reference.html"
+  },
+  {
+    "id": "1042639",
+    "author": "Igor_S",
+    "object": "Фонтан",
+    "card": "https://wikimapia.org/14851967",
+    "original": "https://photos.wikimapia.org/p/00/01/04/26/39_big.jpg",
+    "dateTaken": null,
+    "sourceSha256": "0f6750d1186d6f5998db3be24e0271cf568599548fac084f9277b7d8edf1ec32",
+    "width": 600,
+    "height": 450,
+    "redactions": [
+      [
+        132,
+        224,
+        551,
+        329
+      ]
+    ],
+    "license": "CC BY-SA 3.0",
+    "cameraPosition": "unknown; object centroid",
+    "sourceLicense": "https://wikimapia.org/terms_reference.html"
+  },
+  {
+    "id": "3701178",
+    "author": "osadvol",
+    "object": "Вечерний рынок",
+    "card": "https://wikimapia.org/5383152",
+    "original": "https://photos.wikimapia.org/p/00/03/70/11/78_full.jpg",
+    "dateTaken": "2013:09:12 12:32:14",
+    "sourceSha256": "68747d6113dfc7898979465319f07145a460e100174a4163b668e84faa09ea49",
+    "width": 1024,
+    "height": 683,
+    "redactions": [
+      [
+        0,
+        424,
+        1017,
+        612
+      ]
+    ],
+    "license": "CC BY-SA 3.0",
+    "cameraPosition": "unknown; object centroid",
+    "sourceLicense": "https://wikimapia.org/terms_reference.html"
+  },
+  {
+    "id": "3701179",
+    "author": "osadvol",
+    "object": "Вечерний рынок",
+    "card": "https://wikimapia.org/5383152",
+    "original": "https://photos.wikimapia.org/p/00/03/70/11/79_full.jpg",
+    "dateTaken": "2013:09:12 12:33:18",
+    "sourceSha256": "37722e48f54c050b434681733fdd00c18963b29b801f59d7ffc37513b0b2ae9f",
+    "width": 1024,
+    "height": 683,
+    "redactions": [
+      [
+        0,
+        421,
+        1024,
+        652
+      ]
+    ],
+    "license": "CC BY-SA 3.0",
+    "cameraPosition": "unknown; object centroid",
+    "sourceLicense": "https://wikimapia.org/terms_reference.html"
+  },
+  {
+    "id": "1042528",
+    "author": "Igor_S",
+    "object": "Кассандра",
+    "card": "https://wikimapia.org/14850792",
+    "original": "https://photos.wikimapia.org/p/00/01/04/25/28_big.jpg",
+    "dateTaken": null,
+    "sourceSha256": "178d360e52fd1b69c9792aac65b8f8b36b7394eaf19e5b85f078f6765d47c418",
+    "width": 600,
+    "height": 450,
+    "redactions": [
+      [
+        2,
+        328,
+        597,
+        394
+      ]
+    ],
+    "license": "CC BY-SA 3.0",
+    "cameraPosition": "unknown; object centroid",
+    "sourceLicense": "https://wikimapia.org/terms_reference.html"
+  }
+]

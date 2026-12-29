@@ -59,6 +59,7 @@ import './blocks/himik-gymnasium.js';
 import './blocks/elna-plaza.js';
 import './blocks/school-9-grounds.js';
 import './blocks/lenina-footpath.js';
+import './blocks/lenina-85-yard.js';
 import './blocks/products-pharmacy.js';
 import './blocks/square-photo.js';
 import './blocks/mira-detail.js';

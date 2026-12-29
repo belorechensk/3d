@@ -12,6 +12,7 @@ import {RW,disc,rB,ribbon,roadLines} from './roads.js';
 import {AFG,CROSSINGS,CURB,SIGNALS,VZ,WK,isOneWay,paverTex,rd2Twin,wearTex} from './street-plan.js';
 import {emit,strip} from './junctions.js';
 import {marketAt,marketApron,kEntry,kDrive,kWalk,crossingPairs,southCrossings} from '../data/lenina-40-public-space.js';
+import {frontWalk,approaches} from '../data/lenina-85-yard.js';
 
 const walkStrips=[];// пешеходные полосы вне асфальта: дорожки парка подрезаются по их краю
 const NET=buildStreets();
@@ -132,6 +133,9 @@ if(at(411.9,459.5)&&a.ux>.3&&a.uz<-.6)a.noStop=true})});
  // Непрерывная кромка рядов, доступная для поиска пешеходных связей.
  walks.push({P:dense([marketAt(4,6.0),marketAt(116,6.0)],.6),w:1.8});
  walkStrips.push({P:walks[walks.length-1].P,w:1.8});
+ // Ленина 85: узкие мощёные дорожки на глубоком газоне у фасада (osadvol 3701186).
+ // Точки входов и связи с существующим тротуаром оценены, без новых проездов.
+ for(const q of[frontWalk,...approaches]){const P=dense(q.P,.6);if(P.some(p=>onAsph(p[0],p[1],.2)))continue;walks.push({P,w:q.w});pave_(P,q.w,'lena',-.004)}
  // низкий бортик по краям тротуара Ленина, с разрывом там, где примыкает другой тротуар
  walks.filter(q=>q.w>2.5).forEach(q=>{for(const sd of[1,-1])runs(offsetLine(q.P,sd*(q.w/2+.04)),p=>onAsph(p[0],p[1],.05)||hasBus&&inPolyL(p[0],p[1],deck)||walks.some(o=>o!==q&&o.P.some(a=>Math.hypot(a[0]-p[0],a[1]-p[1])<o.w/2-.1)),R=>ribbon(R,.1,.235,CURB,1))});
  arcs.forEach(([P,off])=>runs(dense(P,.5),p=>{for(const s of near(p[0],p[1]))if(segD(p[0],p[1],s)<s.hw+.02)return true;return false},R=>ribbon(R,.18,off+.077,CURB,1)));
