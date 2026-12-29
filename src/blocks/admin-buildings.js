@@ -2,7 +2,7 @@
 import {THREE} from '../core/loader.js';
 import {inPolyL,ll} from '../core/geo.js';
 import {H} from '../core/height.js';
-import {canvasTex,roofTex} from '../core/textures.js';
+import {canvasTex} from '../core/textures.js';
 import {geoFrom,polyTris} from '../core/draping.js';
 import {snowRoof} from '../buildings/houses.js';
 import {GM,LM,M,glowM} from '../landmarks/common.js';
@@ -10,6 +10,24 @@ import {flagTex} from '../landmarks/street-furniture.js';
 import {AF} from './admin-square.js';
 
  
+// Общие авторские карты для обоих зданий; пиксели фотографий не используются.
+// Wikimapia 3701207/3701208 (osadvol, 12.09.2013, CC BY-SA 3.0).
+let adminMaps;
+function townhallMaps(){
+ if(adminMaps)return adminMaps;
+ const plaster=canvasTex((c,w,h)=>{c.fillStyle='#efefeb';c.fillRect(0,0,w,h);let seed=913;
+  const r=()=>((seed=seed*48271%2147483647)/2147483647);
+  for(let i=0;i<14000;i++){c.fillStyle=r()<.5?'rgba(49,45,39,.045)':'rgba(255,255,255,.12)';c.fillRect(r()*w,r()*h,.5+r()*2,.5+r()*2)}
+ },256,256,true,true);
+ const glass=canvasTex((c,w,h)=>{const g=c.createLinearGradient(0,0,w*.23,h);g.addColorStop(0,'#b4c4ca');g.addColorStop(.38,'#687a83');g.addColorStop(.72,'#37464a');g.addColorStop(1,'#526064');c.fillStyle=g;c.fillRect(0,0,w,h);
+  c.fillStyle='rgba(240,242,235,.12)';c.fillRect(w*.06,0,w*.16,h);c.fillStyle='rgba(220,230,234,.09)';c.fillRect(w*.72,0,w*.09,h);
+ },128,128,true,false);
+ const roof=canvasTex((c,w,h)=>{c.fillStyle='#e8e8e8';c.fillRect(0,0,w,h);
+  // Повтор 2 м по ширине; четыре продольных фальца, шаг около 0.5 м (оценка).
+  for(let x=0;x<w;x+=w/4){c.fillStyle='#8f8f8f';c.fillRect(x,0,2,h);c.fillStyle='#fafafa';c.fillRect(x+2,0,2,h)}
+ },256,256,true,true);
+ return adminMaps={plaster,glass,roof};
+}
 function townhall({P,top,gx,gz}){
  const d2=ll(44.7618475,39.8714268);const district=Math.hypot(gx-d2[0],gz-d2[1])<20; // район (ул. Ленина, 66) — с гербом; город (Ленина, 64) — с портиком
  const ys=P.map(p=>H(p[0],p[1]));const g0=Math.min(...ys),g1=Math.max(...ys),h=top-g1;
@@ -19,7 +37,7 @@ function townhall({P,top,gx,gz}){
  const md=e=>Math.hypot(e.a[0]+e.dx*e.len/2-AF[0],e.a[1]+e.dz*e.len/2-AF[1]);
  const F=edges.filter(e=>e.len>25).sort((a,b)=>md(a)-md(b))[0];const L=F.len,C=L/2; // главный фасад — к фонтану
  const at=(E,s,off)=>[E.a[0]+E.dx*s+E.nx*off,E.a[1]+E.dz*s+E.nz*off];
- const G=new THREE.Group();LM.add(G);const add=m=>{m.castShadow=m.receiveShadow=true;G.add(m);return m};
+ const G=new THREE.Group();G.name=district?'district-townhall':'city-townhall';LM.add(G);const maps=townhallMaps();const add=m=>{m.castShadow=m.receiveShadow=true;G.add(m);return m};
  // всё повторяющееся — инстансы, по одному мешу на пару «геометрия + материал»
  const bins=new Map(),o=new THREE.Object3D();o.rotation.order='YXZ';
  const put=(geo,mat,x,y,z,ry,sx,sy,sz,rz=0,rx=0)=>{let m=bins.get(geo);if(!m)bins.set(geo,m=new Map());let l=m.get(mat);if(!l)m.set(mat,l=[]);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.set(sx,sy,sz);o.updateMatrix();l.push(o.matrix.clone())};
@@ -28,10 +46,10 @@ function townhall({P,top,gx,gz}){
  const Cy=(E,mat,s,y,off,r,hh,rz=0)=>{const[x,z]=at(E,s,off);put(cylG,mat,x,g1+y,z,E.ang,r*2,hh,r*2,rz)};
   
  const lit=(c,k)=>GM(c,c,k);
- const wallM=lit(district?'#e3d3a6':'#e6dab4',.022);wallM.side=THREE.DoubleSide;const stucM=lit('#cbc5b3',.02),trimM=lit('#ece9de',.03),plinM=M('#a79f90',{roughness:.9}),ironM=M('#1d1f22',{metalness:.5,roughness:.5}),
+ const wallM=lit(district?'#e3d3a6':'#e6dab4',.022);wallM.side=THREE.DoubleSide;wallM.map=maps.plaster;wallM.roughness=.86;wallM.metalness=0;const stucM=lit('#cbc5b3',.02),trimM=lit('#ece9de',.03),plinM=M('#a79f90',{roughness:.9}),ironM=M('#1d1f22',{metalness:.5,roughness:.5}),
   frameM=M('#fbfaf6',{roughness:.5}),steelM=M('#c4c9cd',{metalness:.8,roughness:.3}),stepM=M('#8d877e',{roughness:.85}),carpetM=M('#2f7a45',{roughness:.95}),woodM=M('#6e4326',{roughness:.55}),
   greenM=M('#3d6a54',{roughness:.5,metalness:.25}),woodStepM=M('#96764c',{roughness:.8}),brassM=M('#c9a75a',{metalness:.8,roughness:.3}),bronzeM=M('#6f685c',{metalness:.55,roughness:.45}),acM=M('#dfe1e0',{roughness:.6});
- const glass=(k,e)=>{const m=GM('#3b4856',e,k);m.metalness=.55;m.roughness=.14;return m};
+ const glass=(k,e)=>{const m=GM('#3b4856',e,k);m.map=maps.glass;m.color.set('#83959e');m.metalness=.18;m.roughness=.23;return m};
  const darkG=glass(0,0x000000),warmG=glass(.55,0xffc97f),coolG=glass(.45,0xcfdfff);darkG.userData.k=.001;
  const lampM=GM('#fff3d6',0xffdfa8,1.6);
  let wn=district?3:11;const pickG=()=>{const r=Math.abs(Math.sin(++wn*12.9898)*43758.5453)%1;return r<.3?warmG:r<.42?coolG:darkG}; // свой «случай», чтобы не сдвигать общий rnd
@@ -42,8 +60,8 @@ function townhall({P,top,gx,gz}){
   B(E,frameM,s,y,off+.055,.07,hh,.05);B(E,frameM,s,y0+hh*.7,off+.052,w,.06,.044);
   if(dress){B(E,trimM,s,y0-.13,off+.1,w+.34,.12,.2);B(E,trimM,s,y0+hh+.24,off+.09,w+.36,.14,.18)}};
  // коробка по контуру OSM
- {const pos=[];for(const e of edges){const a=e.a,b=at(e,e.len,0);const q=[[a[0],g0-.4,a[1]],[b[0],g0-.4,b[1]],[b[0],top,b[1]],[a[0],top,a[1]]];for(const i of[0,1,2,0,2,3])pos.push(...q[i])}
-  add(new THREE.Mesh(geoFrom(pos),wallM))}
+ {const pos=[],uvs=[];for(const e of edges){const a=e.a,b=at(e,e.len,0);const q=[[a[0],g0-.4,a[1]],[b[0],g0-.4,b[1]],[b[0],top,b[1]],[a[0],top,a[1]]];const uv=[[0,0],[e.len/2,0],[e.len/2,(top-g0+.4)/2],[0,(top-g0+.4)/2]];for(const i of[0,1,2,0,2,3]){pos.push(...q[i]);uvs.push(...uv[i])}}
+  add(new THREE.Mesh(geoFrom(pos,uvs),wallM))}
  for(const e of edges){const l=e.len;
   B(e,plinM,l/2,(.75+g0-g1-.4)/2,.02,l+.16,.75-(g0-g1-.4),.14);B(e,trimM,l/2,.8,.04,l+.2,.1,.18); // цоколь
   B(e,trimM,l/2,h-.78,.05,l+.1,.12,.16);B(e,trimM,l/2,h-.28,.1,l+.4,.22,.34);B(e,trimM,l/2,h-.06,.16,l+.64,.2,.5); // карниз
@@ -140,7 +158,7 @@ function townhall({P,top,gx,gz}){
    const fl=add(new THREE.Mesh(g,M('#ffffff',{map:tx,side:THREE.DoubleSide})));const[x,z]=at(F,C+d+.84,off);fl.position.set(x,g1+y+ph-.55,z);fl.rotation.y=F.ang})}
  // зелёная вальмовая кровля за парапетом — одна на весь контур: у всех скатов общий уклон, высота берётся как
  // max по прямоугольникам контура от расстояния до края (для прямых углов это straight skeleton: конёк крыла врезается в скат, ендовы чистые)
- {const rp=[],ru=[],rc=[],cc=new THREE.Color('#3f6b4c');const fr=p=>[(p[0]-F.a[0])*F.dx+(p[1]-F.a[1])*F.dz,(p[0]-F.a[0])*F.nx+(p[1]-F.a[1])*F.nz];
+ {const rp=[],ru=[],rc=[],cc=new THREE.Color('#365d56');const fr=p=>[(p[0]-F.a[0])*F.dx+(p[1]-F.a[1])*F.dz,(p[0]-F.a[0])*F.nx+(p[1]-F.a[1])*F.nz];
   const Q=P.map(fr);const depth=-Math.min(...Q.map(q=>q[1]));let md=depth;const inner=Q.filter(q=>q[1]<-16),rects=[];
   if(inner.length)md=Math.min(...Q.filter(q=>q[1]<-8&&q[1]>-16).map(q=>-q[1]));
   const m=.45;rects.push([m,L-m,-md+m,-m]);if(inner.length){const xs=inner.map(q=>q[0]);rects.push([Math.min(...xs)+m,Math.max(...xs)-m,-depth+m,-m])}
@@ -149,14 +167,14 @@ function townhall({P,top,gx,gz}){
   const clip=(poly,A,B,C)=>{const out=[];poly.forEach((p,i)=>{const q=poly[(i+1)%poly.length],u=A*p[0]+B*p[1]+C,v=A*q[0]+B*q[1]+C;if(u>=0)out.push(p);if(u*v<0){const t=u/(u-v);out.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}});return out};
   const face=(poly,f)=>{for(let i=1;i<poly.length-1;i++){let t=[poly[0],poly[i],poly[i+1]].map(([sx,z])=>{const[x,w]=at(F,sx,z);return[x,y0+k*(f[0]*sx+f[1]*z+f[2]),w]});
      const[a,b,c]=t,ny=(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]);if(Math.abs(ny)<1e-4)continue;if(ny<0)t=[a,c,b];
-     for(const p of t){rp.push(...p);ru.push((p[0]*F.dx+p[2]*F.dz)/3,(p[0]*F.nx+p[2]*F.nz)/3);rc.push(cc.r,cc.g,cc.b)}}};
+     for(const p of t){rp.push(...p);const [sx,z]=fr([p[0],p[2]]);ru.push((-f[1]*sx+f[0]*z)/2,(f[0]*sx+f[1]*z)*Math.hypot(1,k)/2);rc.push(cc.r,cc.g,cc.b)}}};
   planes.forEach((own,ri)=>own.forEach((f,i)=>{const[x0,x1,z0,z1]=rects[ri];let poly=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
    own.forEach((g,j)=>{if(j!==i)poly=clip(poly,g[0]-f[0],g[1]-f[1],g[2]-f[2])});
    planes.forEach((other,oi)=>{if(oi===ri)return;let rest=poly;const keep=[]; // убираем часть, где соседняя крыша выше
     for(const g of other){const d=[g[0]-f[0],g[1]-f[1],g[2]-f[2]];const low=clip(rest,-d[0],-d[1],-d[2]-(oi<ri?1e-5:-1e-5));if(low.length>2)keep.push(low);rest=clip(rest,d[0],d[1],d[2]+(oi<ri?1e-5:-1e-5));if(rest.length<3)break}
     keep.forEach(q=>face(q,f));poly=null});
    if(poly)face(poly,f)}));
-  const rg=geoFrom(rp,ru,rc);add(new THREE.Mesh(rg,snowRoof(new THREE.MeshStandardNodeMaterial({side:THREE.DoubleSide,metalness:.15}),roofTex,1)));
+  const rg=geoFrom(rp,ru,rc);add(new THREE.Mesh(rg,snowRoof(new THREE.MeshStandardNodeMaterial({side:THREE.DoubleSide,metalness:.15}),maps.roof,1)));
   const fp=[],fc=[];const cc2=new THREE.Color('#3a6246'); // жёлоб между парапетом и скатом
   for(const p of polyTris(P,99)){fp.push(p[0],top+.01,p[1]);fc.push(cc2.r,cc2.g,cc2.b)}
   add(new THREE.Mesh(geoFrom(fp,null,fc),snowRoof(new THREE.MeshStandardNodeMaterial({side:THREE.DoubleSide}),null,1)))}
