@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {registerHooks} from 'node:module';
+import * as THREE from '../vendor/three/build/three.module.js';
+globalThis.matchMedia=()=>({matches:false});globalThis.location={search:''};globalThis.window={};
+const {H}=await import('../src/core/height.js');
+const LM=new THREE.Group(),scene=new THREE.Group(),M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,...o}),GM=(c,e)=>M(c,{emissive:e,emissiveIntensity:0}),nightHooks=[],foot=[],roadLines=[];
+const figs=readFileSync(new URL('../src/park/figures.js',import.meta.url),'utf8'),bake=new Function('THREE',figs.slice(figs.indexOf('function bake('),figs.indexOf('// сужающийся',figs.indexOf('function bake(')))+'\nreturn bake')(THREE);
+const canvasTex=(draw,w,h,srgb=true,rep=true)=>{const g={addColorStop(){}};const c=new Proxy({createLinearGradient:()=>g,createRadialGradient:()=>g},{get:(o,k)=>k in o?o[k]:()=>{}});draw(c,w,h);const t=new THREE.Texture({width:w,height:h});if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
+const mkB=()=>({p:[],u:[],c:[]}),geoFrom=(p,u)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));if(u?.length)g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.computeVertexNormals();return g};
+const drapedPoly=(P,off,maxE,uvScale,out)=>{for(const ix of THREE.ShapeUtils.triangulateShape(P.map(p=>new THREE.Vector2(...p)),[]))for(const j of ix){const p=P[j];out.p.push(p[0],H(...p)+off,p[1]);out.u.push(p[0]/uvScale,p[1]/uvScale)}};
+const offsetLine=(P,d)=>P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]);return[p[0]-(b[1]-a[1])/l*d,p[1]+(b[0]-a[0])/l*d]});
+const no=()=>{},tileTex=new THREE.Texture(),roadMat=(c,t)=>M(c,{map:t,side:THREE.DoubleSide});
+globalThis.__sch={THREE,LM,scene,M,GM,canvasTex,bake,nightHooks,foot,roadLines,mkB,geoFrom,drapedPoly,offsetLine,no,tileTex,paverTex:tileTex,roadMat,asphM:M('#777'),markM:M('#fff'),walkM:M('#aaa')};
+const mocks=new Map([['/core/loader.js','export const {THREE}=globalThis.__sch;'],['/core/textures.js','export const {canvasTex}=globalThis.__sch;'],['/core/scene.js','export const {scene}=globalThis.__sch;'],['/core/draping.js','export const {mkB,geoFrom,drapedPoly,offsetLine}=globalThis.__sch;'],['/core/surfaces.js','export const {tileTex}=globalThis.__sch;'],['/roads/roads.js','export const {roadLines}=globalThis.__sch;export const disc=globalThis.__sch.no,ribbon=globalThis.__sch.no;'],['/roads/street-plan.js','export const {paverTex}=globalThis.__sch;'],['/roads/streets.js','export const {roadMat,asphM,markM,walkM}=globalThis.__sch;'],['/landmarks/common.js','export const {LM,M,GM,nightHooks}=globalThis.__sch;export const pave=globalThis.__sch.no;'],['/landmarks/street-furniture.js','export const benchAt=globalThis.__sch.no,globeAt=globalThis.__sch.no;'],['/buildings/common.js','export const {foot}=globalThis.__sch;'],['/park/figures.js','export const {bake}=globalThis.__sch;']]);
+registerHooks({resolve(spec,ctx,next){const r=next(spec,ctx),m=[...mocks].find(([suffix])=>r.url.endsWith(suffix));return m?{url:'data:text/javascript,'+encodeURIComponent(m[1]),shortCircuit:true}:r}});
+function meshes(root){const out=[];root.traverse(o=>{if(o.isMesh){assert(o.geometry.attributes.position.array.every(Number.isFinite));assert(o.geometry.attributes.uv?.array.every(Number.isFinite)??true);out.push(o)}});return out;}
+await import('../src/blocks/lenina-129-licey.js');
+const g=LM.children[0],lm=meshes(g),by=n=>lm.find(o=>o.material.name===n);
+const brick=by('licey-photo-brick');assert(brick?.material.bumpMap&&brick?.material.map!==brick.material.bumpMap);
+let a=brick.geometry.attributes.position;assert(a.array.every(Number.isFinite));assert(a.getX(0)>33&&a.getX(0)<44,'brick patch limited to photographed entrance');
+const canopy=by('licey-photo-canopy');assert(canopy&&canopy.material.transparent);
+a=canopy.geometry.attributes.position;let xmin=Infinity,xmax=-Infinity,ymax=-Infinity;for(let i=0;i<a.count;i++){xmin=Math.min(xmin,a.getX(i));xmax=Math.max(xmax,a.getX(i));ymax=Math.max(ymax,a.getY(i))}
+assert(xmin>35&&xmax<42.1&&ymax>5.5,'arched canopy centered over the photographed entrance');
+const tile=by('licey-photo-tile');assert(tile?.material.map);a=tile.geometry.attributes.position;let left=0,right=0;for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),y=a.getY(i);if(z>2.2&&y>.2&&y<1.05){if(x>35.6&&x<38.68)left++;if(x>41.16&&x<42.36)right++;}}assert(left>100&&right>80,'two separate tiled stair flights');
+console.log('licey',lm.length,'material/instance meshes; verified photo brick, canopy, treads');
+scene.clear();LM.clear();
+await import('../src/blocks/himik-gymnasium.js');const gy=scene.getObjectByName('gymnasium-photo-facade'),gm=meshes(gy);assert(gm.length<=15);assert(gm.some(o=>o.material.name==='gym-photo-plaster')&&gm.some(o=>o.material.name==='gym-photo-stone'));
+assert.equal(new Set(gm.filter(o=>o.material.name.startsWith('gym-photo-pane-')).map(o=>o.material.name)).size,4);
+console.log('gymnasium',gm.length,'baked material groups');
+scene.clear();
+await import('../src/blocks/photo-fit/pwm159649.js');const dm=meshes(scene.getObjectByName('stadium-neighbor-206-photo'));assert(dm.length<=9);
+const roof=dm.find(o=>o.material.name==='db206-green-sheet'),uv=roof.geometry.attributes.uv;assert(roof.material.map&&Math.max(...uv.array)-Math.min(...uv.array)>5,'mansard UVs derive from metres, not zero-filled');
+console.log('DB206',dm.length,'baked material groups');
+const st=readFileSync(new URL('../src/blocks/stadium-himik.js',import.meta.url),'utf8');assert(st.includes("standStair=M('#c7c9c6'")&&st.includes('box(standStair,')&&st.includes("seatM=M('#2856af'"),'light aisles and blue seats on the existing geometry');

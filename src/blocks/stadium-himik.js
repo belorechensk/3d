@@ -21,7 +21,7 @@ import {GM,LM,M,glowM,nightHooks} from '../landmarks/common.js';
  const rod=(m,p,q,r)=>{vA.set(...p);vB.set(...q).sub(vA);const L=vB.length();if(L<.01)return;qq.setFromUnitVectors(vY,vB.normalize());let k=bat.get(m);if(!k)bat.set(m,k=new Map());let l=k.get(cylG);if(!l)k.set(cylG,l=[]);l.push(new THREE.Matrix4().compose(new THREE.Vector3((p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2),qq,new THREE.Vector3(r*2,L,r*2)))};
  const add=(g,m,x,y,z,ry=0)=>{const me=new THREE.Mesh(g,m);me.position.set(x,y,z);me.rotation.y=ry;me.castShadow=me.receiveShadow=true;LM.add(me);return me};
  const white=M('#eceae4',{roughness:.6}),conc=M('#b7b4ad',{roughness:.9}),concD=M('#77787a',{roughness:.9}),wall=M('#cfd2d3',{roughness:.85}),
-  seatM=M('#14338f',{roughness:.45}),green=M('#1f6a4c',{roughness:.5,metalness:.4}),gray=M('#8b9196',{roughness:.45,metalness:.55}),dark=M('#2c3138',{roughness:.55,metalness:.3}),
+  seatM=M('#2856af',{roughness:.55}),green=M('#1f6a4c',{roughness:.5,metalness:.4}),gray=M('#8b9196',{roughness:.45,metalness:.55}),dark=M('#2c3138',{roughness:.55,metalness:.3}),
   blueR=M('#1f58c4',{roughness:.45,metalness:.3});
  seatM.emissive.set('#14338f');seatM.emissiveIntensity=0;seatM.userData.k=.14;glowM.push(seatM);
 
@@ -132,6 +132,7 @@ import {GM,LM,M,glowM,nightHooks} from '../landmarks/common.js';
  for(const a of[-50,50])for(const b of[-30,30]){const p=W(a,b),y=H(...p);rod(white,[p[0],y,p[1]],[p[0],y+1.5,p[1]],.025);box(M('#d3342c'),p[0]+.22,y+1.35,p[1],0,.42,.28,.03)}
 
  /* ---- трибуны: бетонные ступени и синие кресла инстансами ---- */
+ const standStair=M('#c7c9c6',{roughness:.92}); // светлые проходы между синими секциями, видны на 159649
  const seatG=(()=>{const p=[];const add3=(sx,sy,sz,x,y,z)=>{const g=new THREE.BoxGeometry(sx,sy,sz).toNonIndexed();g.translate(x,y,z);p.push(...g.attributes.position.array)};add3(.42,.07,.38,0,.22,0);add3(.46,.46,.07,0,.46,.19);add3(.08,.22,.08,0,.1,.05);return geoFrom(p)})();
  /* sd: +1 восточная (спиной к дому вдоль Мира), -1 западная */
  function stand(sd,a0,a1,front,rows,rise,base){const d=.75,len=a1-a0,nSec=Math.max(1,Math.round(len/17.5)),sl=len/nSec;const ry=RYa;
@@ -140,7 +141,7 @@ import {GM,LM,M,glowM,nightHooks} from '../landmarks/common.js';
    for(let i=0;i<rows;i++){const b=sd*(front+i*d+d/2),h=base+i*rise,p=W(am,b);box(conc,p[0],y0+h/2-.2,p[1],ry,sl+.02,h+.4,d+.01);
     for(let a=-sl/2+1.15;a<sl/2-1.1;a+=.52){const q=W(am+a,b);inst(seatG,seatM,q[0],y0+h,q[1],ry+(sd>0?0:Math.PI),1,1,1)}
     /* проход-лестница на стыке секторов */
-    for(const t of[0,.5]){const q=W(am-sl/2+.6,sd*(front+i*d+d*(t+.25)));box(concD,q[0],y0+h+t*rise*.5+.02,q[1],ry,1.15,.05+t*rise,d/2)}}}
+    for(const t of[0,.5]){const q=W(am-sl/2+.6,sd*(front+i*d+d*(t+.25)));box(standStair,q[0],y0+h+t*rise*.5+.02,q[1],ry,1.15,.05+t*rise,d/2)}}}
   const back=front+rows*d;
   for(let k=0;k<nSec;k++){const am=a0+sl*(k+.5),p=W(am,sd*(back+.14)),y0=H(...p);box(wall,p[0],y0+(top+.95)/2-.2,p[1],ry,sl+.02,top+1.35,.26);box(white,p[0],y0+top+1.02,p[1],ry,sl+.04,.16,.42)}
   for(const a of[a0-.14,a1+.14]){const y0=H(...W(a,sd*(front+rows*d/2)));for(let i=0;i<rows;i++){const p=W(a,sd*(front+i*d+d/2));box(white,p[0],y0+(base+i*rise+.55)/2-.2,p[1],ry,.26,base+i*rise+.95,d+.02)}}
