@@ -6,6 +6,9 @@ import {renderer} from '../core/renderer.js';
 import {camera,ntLightDir,scene} from '../core/scene.js';
 import {CARSPEC,carMats,wheelChrome} from '../traffic/car-models.js';
 import {carMeshes,fleet,lightM,tailM} from '../traffic/traffic.js';
+import {mobile} from '../core/geo.js';
+// машины дальше этого не рисуются вовсе: в тумане их не видно, а при плотном потоке их сотни
+const CAR_HIDE=mobile?280:600;
 
 const on=!/[?&]d?lod=0/.test(location.search),frustum=new THREE.Frustum(),pm=new THREE.Matrix4(),sphere=new THREE.Sphere();
 /* расстояние, на котором отрезок len метров занимает px пикселей */
@@ -58,10 +61,10 @@ function carInit(){
 
 function carFrame(){
  if(!cars.st)carInit();
- const D=Math.max(55,farther(4,45)),c=camera.position,sy=Math.max(.1,ntLightDir.y),R=3+Math.min(40,2*Math.sqrt(Math.max(0,1-sy*sy))/sy);
+ const D=mobile?Math.max(30,farther(4,70)):Math.max(55,farther(4,45)),c=camera.position,sy=Math.max(.1,ntLightDir.y),R=3+Math.min(40,2*Math.sqrt(Math.max(0,1-sy*sy))/sy);
  const e=cars.body.map(([a,j])=>a.instanceMatrix.array.subarray(j*16,j*16+16));let changed=false;
  for(let i=0;i<fleet.length;i++){const m=e[i];sphere.center.set(m[12],m[13]+.7,m[14]);sphere.radius=R;let v=0;
-  if(frustum.intersectsSphere(sphere))v=Math.hypot(m[12]-c.x,m[13]-c.y,m[14]-c.z)>D*(cars.st[i]===2?.95:1)?2:1;
+  if(frustum.intersectsSphere(sphere)){const d=Math.hypot(m[12]-c.x,m[13]-c.y,m[14]-c.z);v=d>CAR_HIDE?0:d>D*(cars.st[i]===2?.95:1)?2:1}
   if(v!==cars.st[i]){cars.st[i]=v;changed=true}}
  const ver=cars.near.map(n=>n.src.instanceMatrix.version).join();
  if(!changed&&ver===cars.ver)return;cars.ver=ver;

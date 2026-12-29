@@ -33,7 +33,11 @@ const movers=[],lanes=[];
    NET.stops.forEach(st=>{const{j,a,d}=st;const c=[j.x+a.ux*d,j.z+a.uz*d];let best=-1,bd=4.5;for(let i=1;i<P.length;i++){const dx=P[i][0]-P[i-1][0],dz=P[i][1]-P[i-1][1],l=Math.hypot(dx,dz)||1;if((dx*st.hx+dz*st.hz)/l<.85)continue;const q=Math.hypot(P[i][0]-c[0],P[i][1]-c[1]);if(q<bd){bd=q;best=i}}if(best>=0)lane.stops.push({s:cum[best],st})});
    }});
  // едущих машин мало: начало и конец маршрута, номер полосы, доля пути
- [[L1,LS,0,.15],[L1,LS,1,.45],[LS,MS,0,.3],[GW_,GM,0,.2],[GM,GW_,0,.6],[MN,MS,0,.35],[IS,IN,0,.5]].forEach(([a,b,side,f])=>{const L=lanes.filter(l=>l.route[0]===a&&l.route[l.route.length-1]===b)[side];if(!L)return;const v=8+crnd()*4;movers.push({L,s:f*L.len,v,vmax:v,wait:0,x:1e9,z:1e9,dx:0,dz:1})});}
+ [[L1,LS,0,.15],[L1,LS,1,.45],[LS,MS,0,.3],[GW_,GM,0,.2],[GM,GW_,0,.6],[MN,MS,0,.35],[IS,IN,0,.5]].forEach(([a,b,side,f])=>{const L=lanes.filter(l=>l.route[0]===a&&l.route[l.route.length-1]===b)[side];if(!L)return;const v=8+crnd()*4;movers.push({L,s:f*L.len,v,vmax:v,wait:0,x:1e9,z:1e9,dx:0,dz:1})});
+ // плотный поток: по каждой полосе машины через ~45 м (на телефоне через ~110 м), не ближе 25 м к уже стоящим; ?cars=1 — прежние 7 машин
+ const GAPC=+(new URLSearchParams(location.search).get('carsGap'))||(mobile?110:45);
+ if(!/[?&]cars=1\b/.test(location.search))for(const L of lanes)for(let s=12+crnd()*GAPC;s<L.len-12;s+=GAPC*(.75+crnd()*.5)){
+  if(movers.some(m=>m.L===L&&Math.abs(m.s-s)<25))continue;const v=7.5+crnd()*5;movers.push({L,s,v,vmax:v,wait:0,x:1e9,z:1e9,dx:0,dz:1})}}
 /* фазы, цикл 40 с: 0..16 зелёный главной оси, 16..19 жёлтый, 20..36 зелёный поперечной, 36..39 жёлтый; перед зелёным 1 с красный+жёлтый */
 const CYC=40;let sigT=0;const sigPhase=(ji,g)=>(sigT+ji*13+(g?20:0))%CYC,sigState=(ji,g)=>{if(PEDX.has(ji))return pxState(ji,g);const t=sigPhase(ji,g);return t<16?'g':t<19?'y':t<39?'r':'ry'};
 /* перекрёсток с отдельной пешеходной фазой (Гоголя — Мира после реконструкции весной 2025): цикл 48 с,
@@ -46,10 +50,10 @@ const sigUpdate=buildSignals();
 let fseed=2107;const fcr=()=>{fseed=fseed*16807%2147483647;return fseed/2147483647};
 const carSpots=globalThis.carSpots||[];
 {const near=(x,z,P)=>{for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<4.5)return true}return false};
- const want=Math.max(8,22-carSpots.length),cand=parked.map(p=>({p,k:Math.hypot(p[0],p[1])+fcr()*420})).sort((a,b)=>a.k-b.k),keep=[];
- for(const{p}of cand){if(keep.length>=want)break;if(!inDetail(p[0],p[1])||movers.some(m=>near(p[0],p[1],m.L.P))||keep.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<38)||carSpots.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<9))continue;keep.push(p)}
+ const want=/[?&]cars=1\b/.test(location.search)?Math.max(8,22-carSpots.length):mobile?70:320,SP=/[?&]cars=1\b/.test(location.search)?38:mobile?20:11,cand=parked.map(p=>({p,k:Math.hypot(p[0],p[1])+fcr()*420})).sort((a,b)=>a.k-b.k),keep=[];
+ for(const{p}of cand){if(keep.length>=want)break;if(!inDetail(p[0],p[1])||movers.some(m=>near(p[0],p[1],m.L.P))||keep.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<SP)||carSpots.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<9))continue;keep.push(p)}
  // на телефоне — каждая третья машина на стоянках: машины самые тяжёлые объекты сцены (~7 тыс. треугольников каждая)
- parked.splice(0,parked.length,...(mobile?keep.slice(0,8):keep),...(mobile?carSpots.filter((q,i)=>i%3===0):carSpots))}
+ parked.splice(0,parked.length,...keep,...(mobile?carSpots.filter((q,i)=>i%3===0):carSpots))}
 const NCAR=parked.length+movers.length;
 const lightM=new THREE.MeshStandardMaterial({color:0x9ba8b0,roughness:.1,metalness:.6,emissive:0xfff2d6,emissiveIntensity:0});const tailM=new THREE.MeshStandardMaterial({color:0x8e0f0c,roughness:.2,emissive:0xff2a1a,emissiveIntensity:0});
 const fleet=[],carMeshes=[];
