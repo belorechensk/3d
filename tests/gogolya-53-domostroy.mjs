@@ -39,4 +39,8 @@ assert(blue.length>=6&&blue.every(c=>c[2]>c[0]),'у DB 21 скатная син�
 // новые детали Гоголя, 53 у SE фасада: синий фриз есть, общий буфер вырос мало
 let fr=0;for(let i=0;i<BP.p.length;i+=9){const x=BP.p[i],z=BP.p[i+2];if(x>-105&&x<-15&&z>250&&z<315){const r=BP.c[i],b=BP.c[i+2];if(b>.3&&r<.06&&b>4*r)fr++}}
 assert(fr>=10,'синий фриз и экраны лоджий у DB 16: '+fr);
+// «Улыбка» (нет в OSM): павильон стоит у Интернациональной, в реестре и ссылках
+{const o=ob('ulybka');assert(o&&o['откуда_известно'].includes('4731943')&&refs.ulybka&&doc.includes('4731943'),'«Улыбка» описана');
+ let n=0;for(let i=0;i<BRoof.p.length;i+=9){const x=BRoof.p[i],z=BRoof.p[i+2];if(Math.hypot(x-52,z-557.2)<11)n++}assert(n>=4,'синяя кровля «Улыбки»: '+n);
+ assert(ob('b-464')['откуда_известно'].includes('3701186'),'Ленина, 85 сверена')}
 console.log('PASS: houses.js builds; DB 21 blue pitched roof ('+blue.length+' tris), DB 16 blue details ('+fr+' tris), total detail tris '+BP.p.length/9);
