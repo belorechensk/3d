@@ -1,6 +1,7 @@
 // Точки с типами зданий (DT)
 
-const DT=`39.8722827,44.7644802,retail
+import {NORTH_BUILDINGS} from "./north-infill.js";
+const DT_BASE=`39.8722827,44.7644802,retail
 39.8667540,44.7579560,garages
 39.8675104,44.7579249,garages
 39.8668929,44.7578190,garages
@@ -35,4 +36,5 @@ const DT=`39.8722827,44.7644802,retail
 39.8777697,44.7524091,school
 `;
 
+const DT=DT_BASE.trimEnd()+"\n"+NORTH_BUILDINGS.filter(b=>b[3]==="shop").map(b=>[b[6],b[5],"retail"].join(",")).join("\n");
 export {DT};

@@ -1,5 +1,5 @@
 // Граница центра и отбор построек
-import {DB} from '../data/db.js';
+import {DB,DB_BASE} from '../data/db.js';
 import {DR} from '../data/dr.js';
 import {DA} from '../data/da.js';
 import {DT} from '../data/dt.js';
@@ -14,11 +14,11 @@ const OUTSIDE=new Set([474,475,476,477]);
 const centroid=P=>{let x=0,z=0;P.forEach(p=>{x+=p[0];z+=p[1]});return[x/P.length,z/P.length]};
 // мелкие домики и гаражи, стоящие кучками на краю, убираем
 const CLEAR=[[[60,240],[242,115],[445,450],[270,560],[105,298]],[[20,-175],[70,-200],[130,-105],[70,-85]],[[-195,-842],[-90,-750],[-40,-635],[24,-486],[53,-417],[52,-385],[18,-362],[-6,-385],[-33,-452],[-97,-600],[-204,-835]]];
-const bKeep=(()=>{const T=DT.trim().split('\n').map(l=>{const[a,b,t]=l.split(',');const[x,z]=ll(+b,+a);return{x,z,t}});
+const bKeep=(()=>{const originalCount=DB_BASE.trim().split('\n').length;const T=DT.trim().split('\n').map(l=>{const[a,b,t]=l.split(',');const[x,z]=ll(+b,+a);return{x,z,t}});
  return DB.trim().split('\n').map((line,i)=>{const[lv,cs]=line.split('|');const P=parse(cs);if(P.length<3)return null;const[x,z]=centroid(P);if(!inCenter(x,z)&&!OUTSIDE.has(i))return null;
   let tg=null,bd=12;T.forEach(t=>{const d=Math.hypot(t.x-x,t.z-z);if(d<bd){bd=d;tg=t.t}});
   let A=0;P.forEach((a,i)=>{const b=P[(i+1)%P.length];A+=a[0]*b[1]-b[0]*a[1]});A=Math.abs(A)/2;
-  const small=A<250&&+lv<3&&(!tg||/^(detached|garages?)$/.test(tg));return small&&CLEAR.some(C=>inPoly(x,z,C))?null:P})})();
+  const small=A<250&&+lv<3&&(!tg||/^(detached|garages?)$/.test(tg));return i<originalCount&&small&&CLEAR.some(C=>inPoly(x,z,C))?null:P})})();
 // отрезает ломаную по границе центра, возвращает куски внутри
 function clipCenter(P){const out=[];let cur=null;for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],ts=[0,1];
  CENTER.forEach((c,j)=>{const d=CENTER[(j+1)%CENTER.length];const rx=b[0]-a[0],rz=b[1]-a[1],sx=d[0]-c[0],sz=d[1]-c[1],den=rx*sz-rz*sx;if(!den)return;const t=((c[0]-a[0])*sz-(c[1]-a[1])*sx)/den,u=((c[0]-a[0])*rz-(c[1]-a[1])*rx)/den;if(t>0&&t<1&&u>=0&&u<=1)ts.push(t)});
