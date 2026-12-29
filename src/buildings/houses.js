@@ -23,7 +23,10 @@ const IQ={
  97:{f:1,h:7.2,w:'#dcdbd7',rc:'#c3c5c6'},121:{f:1,h:8,w:'#3a3f46',rc:'#c4c7ca'},122:{f:1,h:8,w:'#33373d',rc:'#c4c7ca'},
  425:{k:'shop',f:1,h:4.4,w:'#d9d6cc'},// не пятиэтажка: на снимках 2010 и 2013 годов перед гостиницей низкие магазины
  430:{k:'shop',f:1,h:4.4},// на снимках 11.03.2018 (745235259504138, 520539055626674) здесь не пятиэтажка: над низкой застройкой чистое небо
- 74:{g:2,h:6.2,w:'#e9e8e3',rc:'#2c4f94'},21:{f:1,h:7.4,w:'#e4e3de',rc:'#26467c'},197:{g:2,h:6.2,w:'#dcddd8',rc:'#3e7c78'},471:{f:1,w:'#e6e5e0',rc:'#284c8e'},
+ 74:{g:2,h:6.2,w:'#e9e8e3',rc:'#2c4f94'},
+ 21:{g:2,h:7.4,w:'#e4e3de',rc:'#26467c',gc:'#2a54a6'},// бывш. «Домострой»: синяя двускатная кровля и синие фронтоны (Wikimapia, Igor_S 1042533/1042622, nachsek 159652)
+ 16:{w:'#cfcbc1'},// Гоголя, 53: светло-серые панели (Wikimapia, Igor_S 1042566/1042568, 1042622)
+ 197:{g:2,h:6.2,w:'#dcddd8',rc:'#3e7c78'},471:{f:1,w:'#e6e5e0',rc:'#284c8e'},
  473:{f:1,k:'shop',h:2.1,w:'#d9d9d4',rc:'#b9bab8'}};// со стороны Первомайской — низкая белая пристройка (469336637622458, 26.01.2021)
 DB.trim().split('\n').forEach((line,idx)=>{
  const[lv,cs]=line.split('|');let P=parse(cs);if(!bKeep[idx])return;if(area2(P)<0)P.reverse();
@@ -82,7 +85,7 @@ DB.trim().split('\n').forEach((line,idx)=>{
  // plinth band
  walls(BP,P,y0,g1+.75,col2.copy(wc).multiplyScalar(.62),false,0,.06);
  let pitchedOk=false,R=P;
- if(roofType==='iq'){const o=obb(P);R=o.P;if(area2(R)<0)R.reverse();const rc=col2.set(iq.rc).clone();const rh=pitched(R,top,iq.g===2,rc,wc,.55);bInfo[bInfo.length-1].top=top+rh;
+ if(roofType==='iq'){const o=obb(P);R=o.P;if(area2(R)<0)R.reverse();const rc=col2.set(iq.rc).clone();const rh=pitched(R,top,iq.g===2,rc,iq.gc?col.set(iq.gc).clone():wc,.55);bInfo[bInfo.length-1].top=top+rh;
   if(kind==='panel'){const d=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]),Q=d(R[0],R[1])>d(R[1],R[2])?R:[R[1],R[2],R[3],R[0]],m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],a=m(Q[0],Q[3]),b=m(Q[1],Q[2]),L=d(a,b),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,n=Math.round(L/11);
    for(let k=0;k<n;k++){const s=(k+.5)*L/n,x=a[0]+ux*s,z=a[1]+uz*s,box=[[-.45,-.45],[.45,-.45],[.45,.45],[-.45,.45]].map(([u,v])=>[x+ux*u-uz*v,z+uz*u+ux*v]);if(area2(box)<0)box.reverse();walls(BP,box,top+rh-.6,top+rh+.9,col2.set('#9a5a48'),false);cap(BFlat,box,top+rh+.9,col2.set('#4a4a4c'))}}
   return}
@@ -112,6 +115,18 @@ DB.trim().split('\n').forEach((line,idx)=>{
  {const P=poly(21),g=base(P),sw=[-.83,.56];band(P,sw,g+3.2,g+4.2,['#c2458a'],4,.1);
   const a=[-111,325.7],b=[-125.5,304.2],L=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/L,(b[1]-a[1])/L],at=(s,d)=>[a[0]+u[0]*s+sw[0]*d,a[1]+u[1]*s+sw[1]*d];const T=[at(.3,0),at(9.5,0),at(9.5,1.6),at(.3,1.6)];if(area2(T)<0)T.reverse();
   walls(BP,T,g-.2,g+7.8,col2.set('#8fa9bd'),false);cap(BFlat,T,g+7.8,col2.set('#2f55a0'));for(const y of[.1,2.5,5,7.55])band(T,null,g+y,g+y+.22,['#24408a'],12,.06);for(let s=.3;s<=9.6;s+=1.55){const q=[at(s-.07,1.62),at(s+.07,1.62),at(s+.07,1.7),at(s-.07,1.7)];if(area2(q)<0)q.reverse();walls(BP,q,g,g+7.8,col2.set('#24408a'),false)}}
+ // бывш. «Домострой» (DB №21) по снимкам Wikimapia 2000-х: ленты витражей в синих рамах на обоих этажах (оценка на глаз)
+ {const P=poly(21),g=base(P);band(P,null,g+.85,g+2.95,['#2b4566','#e4e3de','#2b4566','#2b4566'],1.6,.08);band(P,null,g+2.95,g+3.15,['#2a54a6'],6,.1);
+  band(P,null,g+4.45,g+6.55,['#33506f','#e4e3de','#33506f'],1.6,.08);band(P,null,g+6.55,g+6.75,['#2a54a6'],6,.1)}
+ // Гоголя, 53 (DB №16): магазины на первом этаже со стороны Гоголя, синие фризы, красно-синий вход у западного угла,
+ // плиточные ступени с перилами; на западном торце — стопка лоджий с синими экранами (Wikimapia, Igor_S, 2000-е; размеры на глаз)
+ {const P=poly(16),g=base(P),se=[.561,.827],sw=[-.827,.564];
+  band(P,se,g+.7,g+2.95,['#26313c','#e8e7e2','#26313c','#26313c','#dedcd5'],2.4,.12);
+  band(P,se,g+2.95,g+3.7,['#1f4fa8','#1f4fa8','#1f4fa8','#e8e7e2','#c8342b','#1f4fa8'],8.2,.2);
+  for(let f=1;f<9;f++)band(P,sw,g+f*2.9+.05,g+f*2.9+1.05,['#3c62ad','#cfcbc1','#cfcbc1'],3.7,.1);
+  const a=[-101,309.5],u=[.827,-.561],at=(s,d)=>[a[0]+u[0]*s+se[0]*d,a[1]+u[1]*s+se[1]*d];
+  for(const s of[6,27,49,71,90]){const st=[at(s-2.2,0),at(s+2.2,0),at(s+2.2,1.7),at(s-2.2,1.7)];if(area2(st)<0)st.reverse();walls(BP,st,g-.3,g+.62,col2.set('#a5664a'),false);cap(BFlat,st,g+.62,col2.set('#b5775a'));
+   for(const e of[-2.25,2.25]){const r=[at(s+e-.03,0),at(s+e+.03,0),at(s+e+.03,1.7),at(s+e-.03,1.7)];if(area2(r)<0)r.reverse();walls(BP,r,g+.62,g+1.55,col2.set(s<10?'#2a54a6':'#eef0ee'),false)}}}
  // Щорса, 87 (дом DB №34): магазин на первом этаже; Ленина, 109 (дом DB №197): зелёный цоколь и козырёк входа
  {const P=poly(34),g=base(P);band(P,[.49,.87],g+.7,g+2.7,['#34424e','#34424e','#8a5b45'],2.4,.12);band(P,[.49,.87],g+2.75,g+3.25,['#8a5b45'],6,.35)}
  {const P=poly(197),g=base(P);band(P,null,g,g+.9,['#3d5b49'],5,.09);
