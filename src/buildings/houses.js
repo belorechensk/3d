@@ -172,7 +172,6 @@ DB.trim().split('\n').forEach((line,idx)=>{
   // западный торец глухой, серо-голубой; лоджии с синими ограждениями — на фасаде к Гоголя (съёмка 2019 года)
   // зелёная оградка двора вдоль тротуара
   for(let s=1;s<=34;s+=1.5){for(const[s0,s1,y0,y1]of[[s,s+.07,0,.95],[s,s+1.5,.82,.9],[s,s+1.5,.3,.36]]){const Q=[at(s0,7),at(s1,7),at(s1,7.06),at(s0,7.06)];if(area2(Q)<0)Q.reverse();const y=H(Q[0][0],Q[0][1]);walls(BP,Q,y+y0,y+y1,col2.set('#3f7352'),false)}}
-  band(P,sw,g,g+9*2.9+.8,['#6d7682'],12,.1);
   for(const s of[2.4,6.4,22,29,36,52,59,75,82,93]){const bx=(d0,d1,w)=>{const Q=[at(s-w,d0),at(s+w,d0),at(s+w,d1),at(s-w,d1)];if(area2(Q)<0)Q.reverse();return Q},O=bx(0,.9,1.5),G=bx(0,.84,1.45);
    for(let f=1;f<9;f++){const y=g+f*2.9+.05;walls(BP,O,y,y+1.05,col2.set((s>10&&f%3===0)?'#d5d6d1':'#2b4676'),false);walls(BP,G,y+1.05,y+2.55,col2.set((f+s|0)%3?'#596a78':'#c9cdca'),false);walls(BP,O,y+2.55,y+2.9,col2.set('#c4c5c0'),false)}cap(BFlat,O,g+9*2.9+.05,col2.set('#8f9294'))}
   for(const s of[6,27,49,71,90]){const st=[at(s-2.2,0),at(s+2.2,0),at(s+2.2,1.7),at(s-2.2,1.7)];if(area2(st)<0)st.reverse();walls(BP,st,g-.3,g+.62,col2.set('#a5664a'),false);cap(BFlat,st,g+.62,col2.set('#b5775a'));
