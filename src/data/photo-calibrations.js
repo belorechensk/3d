@@ -21,6 +21,9 @@ const PHOTO_CALIBRATIONS={
  'wm-3548070':{marker:[44.76518116,39.86829254],heading:9,pitch:3.5,eye:1.7,fov:39.35},
  'wm-3701215':{marker:[44.763949,39.869082],heading:356.31,pitch:10.56,eye:2.52,fov:38.7},
  'wm-3701210':{marker:[44.762811,39.869840],heading:72.71,pitch:13.78,eye:1.87,fov:38.7},
+ // Вечерний рынок: ракурс подобран по ряду павильонов и дому за ним, на глаз.
+ 'wm-3701178':{camera:[44.75537750,39.87561180],heading:286,pitch:10,eye:1.9,fov:42},
+ 'wm-3701179':{camera:[44.75499957,39.87492116],heading:271,pitch:10,eye:2.2,fov:48},
  'wm-159649':{marker:[44.761050,39.872760],heading:347.43,pitch:-6.93,eye:26.735,fov:37.74}
 };
 export {PHOTO_CALIBRATIONS};

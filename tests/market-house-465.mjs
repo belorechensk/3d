@@ -6,6 +6,6 @@ assert.equal(reg['этажей_OSM'],5);
 assert(reg['откуда_известно'].includes('3701178')&&reg['состояние'].includes('оценочно'));
 assert(JSON.parse(read('refs.json'))['b-465'].every(x=>x['источник']==='osadvol / Wikimapia, CC BY-SA 3.0'));
 const src=read('src/buildings/houses.js');
-assert(src.includes("465:{w:'#aeaeaa',g:1,rc:'#777975'}"));
+assert(src.includes("465:{w:'#96958f',g:1,rc:'#777975'}"));
 assert(src.includes('DB 465, пятиэтажка за Вечерним рынком'));
 console.log('PASS: DB465 five-storey OSM building, historical gray facade and balcony evidence recorded');

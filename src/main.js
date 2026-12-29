@@ -50,6 +50,7 @@ import './blocks/stomatology.js';
 import './blocks/lenina-50.js';
 import './blocks/krasnaya-smolevichi.js';
 import './blocks/central-market-rows.js';
+import './blocks/vecherniy-rynok.js';
 import './blocks/bus-stop-lenina.js';
 import './blocks/kosmos.js';
 import './blocks/polyclinic.js';
