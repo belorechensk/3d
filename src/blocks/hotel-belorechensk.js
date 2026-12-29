@@ -6,6 +6,7 @@ import {THREE} from '../core/loader.js';
 import {DB} from '../data/db.js';
 import {ll,parse,inPoly} from '../core/geo.js';
 import {H} from '../core/height.js';
+import {canvasTex} from '../core/textures.js';
 import {geoFrom} from '../core/draping.js';
 import {LM,M} from '../landmarks/common.js';
 import {bake} from '../park/figures.js';
@@ -13,9 +14,45 @@ import {bake} from '../park/figures.js';
 export function hotelBelorechensk(P){
  const g=new THREE.Group(),ground=Math.max(...P.map(p=>H(...p))),low=Math.min(...P.map(p=>H(...p)))-.4,
   floorH=3.2,top=ground+9*floorH+3.4,plaza=ll(44.766526,39.867979);
- const concrete=M('#bab5a7',{roughness:.92,side:THREE.DoubleSide}),light=M('#e1dbcd',{roughness:.83}),
-  seam=M('#aaa598',{roughness:.94}),frame=M('#cdd0c9',{roughness:.72}),glass=M('#57646e',{roughness:.35,metalness:.12}),
-  glassLight=M('#9b9b91',{roughness:.44}),recess=M('#69675f',{roughness:.91}),plinth=M('#777267',{roughness:.92}),
+ // На открытом кадре 2013 хорошо различимы светлый силикатный кирпич,
+ // потемневший бетон лоджий и неодинаковые окна. Карты полностью рисуются
+ // процедурно; никакие фрагменты фотографии не используются.
+ const rand=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ const brickMap=canvasTex((c,w,h)=>{const r=rand(424);c.fillStyle='#9b9b90';c.fillRect(0,0,w,h);
+  // 2×2 м, кладка 250×65 мм с раствором, швы вразбежку.
+  const bw=w/8,bh=h/26;
+  for(let j=0;j<26;j++)for(let i=-1;i<9;i++){
+   const x=(i+(j%2)*.5)*bw,y=j*bh,v=Math.floor(r()*16)-8;
+   c.fillStyle='rgb('+[197+v,196+v,183+v].join(',')+')';c.fillRect(x+1.1,y+1.1,bw-2.0,bh-2.0);
+   c.fillStyle='rgba(255,255,245,.14)';c.fillRect(x+2,y+1.1,bw-4,1);
+   c.fillStyle='rgba(69,69,61,.10)';c.fillRect(x+2,y+bh-2.2,bw-4,1);
+  }
+  for(let i=0;i<2800;i++){c.fillStyle=i%2?'rgba(65,64,55,.035)':'rgba(255,255,247,.05)';c.fillRect(r()*w,r()*h,1+r()*3,1+r()*2)}
+ },512,512);
+ const weatheredMap=canvasTex((c,w,h)=>{const r=rand(3551335);c.fillStyle='#85867d';c.fillRect(0,0,w,h);
+  for(let i=0;i<3000;i++){c.fillStyle=i%2?'rgba(52,56,54,.05)':'rgba(241,239,226,.065)';c.fillRect(r()*w,r()*h,1+r()*3,1+r()*2)}
+  for(let i=0;i<50;i++){const x=r()*w,dy=h*(.2+r()*.74),gr=c.createLinearGradient(0,0,0,dy);
+   gr.addColorStop(0,'rgba(39,46,41,.34)');gr.addColorStop(1,'rgba(47,53,49,0)');
+   c.fillStyle=gr;c.fillRect(x,0,1+r()*5,dy)}
+  c.fillStyle='rgba(240,240,224,.18)';c.fillRect(0,0,w,2);
+ },256,256);
+ // Атлас из восьми нейтральных вариантов стекла/шторы. Никаких людей
+ // и содержимого помещений; разный тон виден на фото и важен с улицы.
+ const glassMap=canvasTex((c,w,h)=>{const cw=w/4,ch=h/2,r=rand(812);
+  for(let j=0;j<2;j++)for(let i=0;i<4;i++){const x=i*cw,y=j*ch;
+   const gr=c.createLinearGradient(x,y,x+cw,y+ch);gr.addColorStop(0,'#869ca9');gr.addColorStop(.34,'#536a7c');
+   gr.addColorStop(.72,'#3c4d58');gr.addColorStop(1,'#303a41');
+   c.fillStyle=gr;c.fillRect(x,y,cw,ch);
+   if((i+j)%3!==0){const sx=x+(i%2?.50:.08)*cw,sw=cw*(.28+r()*.20);
+    c.fillStyle='rgba(213,211,198,.52)';c.fillRect(sx,y+ch*.04,sw,ch*.91);
+    for(let k=0;k<7;k++){c.fillStyle=k%2?'rgba(66,68,60,.13)':'rgba(245,244,232,.14)';c.fillRect(sx+k*sw/7,y+ch*.04,sw/14,ch*.91)}
+   }
+   c.fillStyle='rgba(211,229,236,.10)';c.fillRect(x+cw*.08,y+ch*.08,cw*.12,ch*.85);
+  }
+ },512,256,true,false);
+ const concrete=M('#fff',{map:brickMap,bumpMap:brickMap,bumpScale:.008,roughness:.92,side:THREE.DoubleSide}),light=M('#e1dbcd',{roughness:.83}),
+  frame=M('#cdd0c9',{roughness:.72}),glass=M('#fff',{map:glassMap,roughness:.35,metalness:.12}),
+  balcony=M('#fff',{map:weatheredMap,bumpMap:weatheredMap,bumpScale:.008,roughness:.92}),recess=M('#5e625c',{roughness:.91}),plinth=M('#777267',{roughness:.92}),
   roof=M('#686664',{roughness:.9,side:THREE.DoubleSide}),metal=M('#6e726f',{metalness:.4,roughness:.7});
  const centroid=P.reduce(([x,z],p)=>[x+p[0]/P.length,z+p[1]/P.length],[0,0]);
  const edges=P.map((a,i)=>{
@@ -26,14 +63,23 @@ export function hotelBelorechensk(P){
  });
  const visible=es=>es.sort((a,b)=>Math.hypot(a.m[0]-plaza[0],a.m[1]-plaza[1])-Math.hypot(b.m[0]-plaza[0],b.m[1]-plaza[1]))[0];
  const front=visible(edges.filter(e=>e.L>30)),end=visible(edges.filter(e=>e.L<20));
- const box=(w,h,d,mat,x,y,z,ry=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.rotation.y=ry;g.add(o);return o};
+ const box=(w,h,d,mat,x,y,z,ry=0)=>{
+  const geom=new THREE.BoxGeometry(w,h,d),uv=geom.attributes.uv,n=geom.attributes.normal;
+  if(mat===concrete||mat===balcony){
+   const tile=mat===concrete?2:1.6;
+   for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*(Math.abs(n.getX(i))>.5?d:w)/tile,uv.getY(i)*(Math.abs(n.getY(i))>.5?d:h)/tile);
+  }else if(mat===glass){
+   const cell=Math.abs(Math.floor(x*13+y*17+z*5))%8,ix=cell%4,iy=Math.floor(cell/4);
+   for(let i=0;i<uv.count;i++)uv.setXY(i,(ix+.02+.96*uv.getX(i))/4,1-(iy+.98-.96*uv.getY(i))/2);
+  }
+  const o=new THREE.Mesh(geom,mat);o.position.set(x,y,z);o.rotation.y=ry;g.add(o);return o;
+ };
  const on=(e,w,h,d,m,x,y,z)=>{const p=e.at(x,z);return box(w,h,d,m,p[0],y,p[1],e.ry)};
  const cap=(P,y,m)=>{const tris=THREE.ShapeUtils.triangulateShape(P.map(p=>new THREE.Vector2(...p)),[]);g.add(new THREE.Mesh(geoFrom(tris.flatMap(t=>t.flatMap(i=>[P[i][0],y,P[i][1]])),tris.flatMap(t=>t.flatMap(i=>[P[i][0]/5,P[i][1]/5]))),m))};
  for(const e of edges){
   on(e,e.L+.025,top-low,.28,concrete,0,(top+low)/2,-.14);
   on(e,e.L,.62,.26,plinth,0,ground+.22,-.045);
-  // Светлая кирпичная стена: пояса этажей и умеренные вертикальные швы.
-  for(let f=1;f<9;f++)on(e,e.L,.045,.025,seam,0,ground+f*floorH,.018);
+  // На торце кадра 2013 непрерывная кладка, без искусственных поэтажных полос.
   on(e,e.L,.45,.31,light,0,top+.23,-.06);
   // Низ здания на исторических снимках перекрыт торговыми павильонами.
   for(let x=-e.L/2+2.2;x<e.L/2-1.4;x+=4.4){
@@ -52,14 +98,16 @@ export function hotelBelorechensk(P){
      for(const u of [-w*.24,0,w*.24])on(e,.07,1.66,.13,frame,x+u,y+1.35,.12);
      on(e,w+.18,.19,.76,light,x,y+.085,.34);
      // На фото серые сплошные балконные панели, не открытая решётка.
-     on(e,w,.78,.16,seam,x,y+.54,.68);
-     for(const k of [-.23,0,.23])on(e,.04,.60,.05,plinth,x+k*w,y+.52,.782);
+     on(e,w,.78,.16,balcony,x,y+.54,.68);
+     for(const k of [-.23,0,.23])on(e,.025,.60,.028,plinth,x+k*w,y+.52,.77);
      on(e,w,.075,.22,light,x,y+.96,.65);
+     on(e,w-.28,.052,.13,frame,x,y+1.78,.121);
     }
     for(const x of [-e.L*.44,-e.L*.29]){
      on(e,e.L*.112,1.48,.08,frame,x,y+1.28,.033);
      on(e,e.L*.103,1.31,.10,glass,x,y+1.28,.075);
      on(e,.07,1.32,.11,frame,x,y+1.28,.12);
+     on(e,e.L*.103,.05,.11,frame,x,y+1.63,.12);
     }
     on(e,.86,1.44,.07,frame,b+.8,y+1.28,.045);
     on(e,.70,1.27,.09,glass,b+.8,y+1.28,.085);
@@ -89,7 +137,7 @@ export function hotelBelorechensk(P){
  const roofBox=(w,h,d,m,x,y,z)=>{const p=atRoof(x,z);box(w,h,d,m,p[0],y,p[1],front.ry)};
  roofBox(7.2,2.0,5.6,concrete,-15.5,top+1.0,1.1);roofBox(2.5,.85,2.6,light,7,top+.43,-1.4);
  for(const [i,x] of [-17,-13,-8,-2,5,10,15,18].entries()){
-  const z=i%2===0?4.1:-3.6,h=1.2+(i%3)*.4;
+  const z=i%2===0?4.1:-3.6,h=2.1+(i%3)*.55;
   roofBox(.07,h,.07,metal,x,top+.12+h/2,z);
   roofBox(.72,.055,.055,metal,x,top+h,z);
  }

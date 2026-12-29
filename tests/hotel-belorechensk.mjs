@@ -12,7 +12,7 @@ const LM=new THREE.Group();
 globalThis.__stationTest={
   THREE, LM, text,
   canvasTex(draw,w,h){
-    const ctx=new Proxy({fillText:s=>text.push(s)},{get:(o,k)=>k in o?o[k]:()=>{}});
+    const ctx=new Proxy({fillText:s=>text.push(s),createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>k in o?o[k]:()=>{}});
     draw(ctx,w,h);return new THREE.Texture();
   },
   M:(c,o)=>new THREE.MeshStandardMaterial({color:c,...o})
@@ -44,6 +44,9 @@ model.traverse(o=>{
  for(const k of ['position','normal','uv'])assert(a[k]&&a[k].array.every(Number.isFinite));
  assert.equal(a.position.count,a.normal.count);assert.equal(a.position.count,a.uv.count);vertices+=a.position.count;
 });
+assert(model.children.filter(o=>o.material.map).length===3,'brick, balcony, glass maps required');
+assert(model.children.filter(o=>o.material.bumpMap).length===2,'brick/ concrete relief required');
+assert(model.children.some(o=>o.material.map&&o.geometry.attributes.uv.array.some(v=>v>2)),'metric repeats missing');
 assert(vertices>7000&&vertices<60000);
 const bbox=new THREE.Box3().setFromObject(model);
 assert(bbox.min.x>-229&&bbox.max.x<-192&&bbox.min.z>-574&&bbox.max.z<-526);
