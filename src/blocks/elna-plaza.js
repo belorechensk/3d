@@ -9,6 +9,7 @@ import {foot} from '../buildings/common.js';
 import {GM,LM,M,curbB,glowM,nightHooks} from '../landmarks/common.js';
 import {bake} from '../park/figures.js';
 import {brick as poolBrick,plinth as poolPlinth} from './pool-materials.js';
+import {tiles,cream as plazaCream,graphite as plazaGraphite,gold as plazaGold,stair as plazaStair,reflection} from './plaza-materials.js';
 
 /* ================= bg: «Эльна Плаза» (DB 79), The Burger Gun в проходе, бассейн (DB 75), киоск «Роспечать», плитка до тротуара Ленина =================
    локальные оси: x — вдоль фасада «Эльны» от СЗ угла на ЮВ, y — вверх, z — вглубь квартала (наружу, к Ленина = -z) */
@@ -39,15 +40,21 @@ import {brick as poolBrick,plinth as poolPlinth} from './pool-materials.js';
 
  /* ---- «Эльна Плаза» ---- */
  const EW=19.2,ED=26.2,EH=14.6,low=Math.min(gy(0,0),gy(EW,0),gy(0,ED),gy(EW,ED))-.4;
- const beige=(c,w,h,cell)=>{c.fillStyle='#dcc9a0';c.fillRect(0,0,w,h);c.strokeStyle='rgba(120,108,85,.35)';c.lineWidth=1.5;for(let x=0;x<=w;x+=cell){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}for(let y=0;y<=h;y+=cell){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}};
+ // Повторяемые материалы: квадратная облицовка и швы продолжаются на цоколе и фронтоне.
+ const metricPlane=(w,h,m,x,y,z,ry=Math.PI)=>{const o=pl(w,h,m,x,y,z,ry),a=o.geometry.attributes.uv;for(let i=0;i<a.count;i++)a.setXY(i,a.getX(i)*w/2.4,a.getY(i)*h/2.4);return o};
+ const metricBox=(w,h,d,m,x,y,z)=>{const o=bx(w,h,d,m,x,y,z),a=o.geometry.attributes.position,n=o.geometry.attributes.normal,u=o.geometry.attributes.uv,k=m===plazaGold?1.2:m===plazaStair?1:2.4;
+  for(let i=0;i<a.count;i++)u.setXY(i,(Math.abs(n.getX(i))>.5?a.getZ(i):a.getX(i))/k,(Math.abs(n.getY(i))>.5?a.getZ(i):a.getY(i))/k);return o};
  // upper floors: canvas 1024×512 на всю грань, высота 9.6 м
- const upper=(seed,front,night)=>c=>{const w=1024,h=512;let q=seed;const r=()=>(q=(q*48271)%2147483647)/2147483647;
-   if(night){c.fillStyle='#000';c.fillRect(0,0,w,h)}else beige(c,w,h,32);
+ const upper=(seed,front,night,len)=>c=>{const w=1024,h=512;let q=seed;const r=()=>(q=(q*48271)%2147483647)/2147483647;
+   if(night){c.fillStyle='#000';c.fillRect(0,0,w,h)}else tiles(c,w,h,len,9.6);
    if(front){const m=w/EW,px=x=>(EW-x)*m,py=y=>h-(y-5)*h/9.6; // главный фасад по фото 2013: по тёмной полосе с окном на этаж по бокам арочного витража (photo-fit/wm3701202)
-     for(const x of[3.6,14.6]){if(!night){c.fillStyle='#5b5a50';c.fillRect(px(x)-1.8*m,py(14.2),3.6*m,h-py(14.2))}
+     for(const x of[3.6,14.6]){if(!night){c.save();c.translate(px(x)-1.8*m,py(14.2));tiles(c,3.6*m,h-py(14.2),3.6,9.2,true);c.restore()}
        for(const[a,b]of[[5.55,8.05],[8.95,11.35],[12.15,13.65]]){const X=px(x)-1.45*m,Y=py(b),W=2.9*m,H_=py(a)-py(b),on=r()<.38;
          if(night){if(on){c.fillStyle=r()<.7?'#ffcf86':'#cfe0ee';c.fillRect(X+4,Y+4,W-8,H_-8)}continue}
-         c.fillStyle='#eceae2';c.fillRect(X-5,Y-5,W+10,H_+10);c.fillStyle='#343d42';c.fillRect(X,Y,W,H_);if(a<12){c.fillStyle='#8a6440';for(let k=W*.33;k<W-6;k+=9)c.fillRect(X+k,Y+3,6,H_-6)}c.fillStyle='rgba(190,210,225,.18)';c.fillRect(X,Y,W*.28,H_);
+         c.fillStyle='#817f73';c.fillRect(X-6,Y-6,W+12,H_+12);c.fillStyle='#eceae2';c.fillRect(X-3,Y-3,W+6,H_+6);
+         c.save();c.beginPath();c.rect(X,Y,W,H_);c.clip();c.translate(X,Y);reflection(c,W,H_,seed+Math.round(x*10+a),'trees');
+         if(a>=12){c.fillStyle='rgba(128,117,100,.22)';for(let k=0;k<W;k+=6)c.fillRect(k,0,2,H_)}c.restore();
+         c.fillStyle='rgba(27,33,29,.22)';c.fillRect(X,Y,W,3);
          c.fillStyle='#e4e2da';c.fillRect(X+W*.33,Y,4,H_);c.fillRect(X+W*.66,Y,4,H_);c.fillRect(X,Y+H_*.34,W,4)}}
      return}
    const cols=[[.06,.09],[.22,.09],[.38,.09],[.54,.09],[.70,.09],[.85,.09]];
@@ -55,29 +62,44 @@ import {brick as poolBrick,plinth as poolPlinth} from './pool-materials.js';
      if(night){if(lit){c.fillStyle=r()<.7?'#ffcf86':'#cfe0ee';c.fillRect(px+4,py+4,pw-8,ph-8)}continue}
      c.fillStyle='#e9e6dc';c.fillRect(px-4,py-4,pw+8,ph+8);const gr=c.createLinearGradient(0,py,0,py+ph);gr.addColorStop(0,'#7b8b96');gr.addColorStop(1,'#3b464e');c.fillStyle=gr;c.fillRect(px,py,pw,ph);
      c.fillStyle='#cfccc2';c.fillRect(px+pw/2-2,py,4,ph);c.fillRect(px,py+ph*.3,pw,3)}};
- const face=(len,mx,mz,ry,front,seed)=>{const m=winM(1024,512,upper(seed,front,false),upper(seed,front,true),.6);pl(len,EH-5,m,mx,5+(EH-5)/2,mz,ry);
-   const b=M('#cfbc95',{roughness:.85});pl(len,5-low,b,mx,(5+low)/2,mz,ry)};
+ const face=(len,mx,mz,ry,front,seed)=>{const m=winM(1024,512,upper(seed,front,false,len),upper(seed,front,true,len),.6);pl(len,EH-5,m,mx,5+(EH-5)/2,mz,ry);
+   metricPlane(len,5-low,plazaCream,mx,(5+low)/2,mz,ry);
+   const z1=mz+.025*Math.cos(ry),x1=mx+.025*Math.sin(ry);metricPlane(len,1.3-low,plazaGraphite,x1,(1.3+low)/2,z1,ry)};
  face(EW,EW/2,0,Math.PI,true,31);face(EW,EW/2,ED,0,false,97);face(ED,EW,ED/2,Math.PI/2,false,53);face(ED,0,ED/2,-Math.PI/2,false,71);
  // крыша: низкая двускатная, белые парапеты спереди и сзади
  {const roof=M('#6f5348',{roughness:.7,side:THREE.DoubleSide});const s=Math.hypot(EW/2,1.3),a=Math.atan2(1.3,EW/2);for(const sd of[-1,1]){const o=bx(s,.14,ED-.3,roof,EW/2+sd*EW/4,EH+.65,ED/2);o.rotation.z=-sd*a}
-  const cream=M('#dcc9a0',{roughness:.85});bx(EW+.1,.95,.3,cream,EW/2,EH+.45,.12); // спереди — плитка и арочный фронтон (photo-fit/wm3701202)
+  metricBox(EW+.1,.95,.3,plazaCream,EW/2,EH+.45,.12); // спереди — плитка и арочный фронтон (photo-fit/wm3701202)
   for(const z of[ED-.12]){bx(EW+.1,.95,.3,white,EW/2,EH+.45,z);const t=new THREE.Shape();t.moveTo(0,0);t.lineTo(EW,0);t.lineTo(EW/2,1.4);t.closePath();add(new THREE.ExtrudeGeometry(t,{depth:.14,bevelEnabled:false}),white,0,EH+.3,z-.07)}
   for(const x of[.1,EW-.1])bx(.24,.3,ED,white,x,EH+.12,ED/2)}
  // цоколь-терраса, крыльцо с зелёными ступенями и пандус
- const FY=1.05,tile=M('#8b847a',{roughness:.9}),red=M('#8e5c50',{roughness:.85});
+ const FY=1.05,tile=M('#8b847a',{roughness:.9});
  bx(EW-3,FY-low,1.3,tile,3+(EW-3)/2,(FY+low)/2,-.65);
- for(let i=0;i<6;i++){const h=FY-i*FY/6,z=-1.3-.32*i-.16;bx(5.2,h-low,.32,red,8.8,(h+low)/2,z);for(const x of[5.65,11.95])bx(1.1,h-low,.32,green,x,(h+low)/2,z)}
+ for(let i=0;i<6;i++){const h=FY-i*FY/6,z=-1.3-.32*i-.16;metricBox(5.2,h-low,.32,plazaStair,8.8,(h+low)/2,z);for(const x of[5.65,11.95])bx(1.1,h-low,.32,green,x,(h+low)/2,z)}
  for(const x of[5.05,6.25,11.35,12.55]){bar([x,FY+.95,-1.35],[x,gy(x,-3.2)+.95,-3.15],.06,steel);for(const t of[0,.5,1]){const z=-1.35-1.8*t,y=FY*(1-t)+gy(x,z)*t;bar([x,y,z],[x,y+.95,z],.05,steel)}}
- for(let x=13;x<=EW;x+=1.2){bar([x,FY,-1.25],[x,FY+1,-1.25],.05,steel)}bar([13,FY+1,-1.25],[EW,FY+1,-1.25],.06,steel);bar([13,FY+.55,-1.25],[EW,FY+.55,-1.25],.04,steel);
- // пандус слева (ЮВ)
- {const o=bar([EW,FY-.05,-1.75],[13.4,gy(13.4,-1.75)+.05,-1.75],.01,tile);o.scale.x=1;const L=Math.hypot(EW-13.4,FY);const r=bx(L,.1,.9,tile,(EW+13.4)/2,FY/2,-1.75);r.rotation.z=Math.atan2(FY,EW-13.4);bar([EW,FY+.9,-2.25],[13.4,.9,-2.25],.05,steel);for(let i=0;i<=4;i++){const x=13.4+i*(EW-13.4)/4,y=FY*i/4;bar([x,y,-2.25],[x,y+.9,-2.25],.04,steel)}}
- // входной ряд: двери из тёмного дерева со стеклом
- {const door=c=>{c.fillStyle='#5a3b22';c.fillRect(0,0,512,256);for(let i=0;i<6;i++){const x=i*85+8;c.fillStyle='#b58a4a';c.fillRect(x,14,70,232);const gr=c.createLinearGradient(0,20,0,200);gr.addColorStop(0,'#566066');gr.addColorStop(1,'#2a2f33');c.fillStyle=gr;c.fillRect(x+7,22,56,170);c.fillStyle='#e8d9a8';c.fillRect(x+(i%2?8:56),120,6,34)}};
-  const night=c=>{c.fillStyle='#000';c.fillRect(0,0,512,256);c.fillStyle='#ffc57a';for(let i=0;i<6;i++)c.fillRect(i*85+15,22,56,170)};
-  pl(5.8,3,winM(512,256,door,night,.6),8.8,FY+1.5,-.03);bx(6.1,.18,.14,yellow,8.8,FY+3.08,-.05)}
+ // Пандусы с обеих сторон: кромка площадки FY, дальний конец на мощении.
+ // Приближённые уклон и ширина, без утверждения нормативной доступности.
+ const ramp=(x0,x1,z=-1.75)=>{const a=FY,b=gy(x1,z)+.13,dx=x1-x0,dy=b-a,L=Math.hypot(dx,dy),ang=Math.atan2(dy,dx);
+   const o=metricBox(L,.14,.9,plazaStair,(x0+x1)/2,(a+b)/2-.07,z);o.rotation.z=ang;o.name='plaza-ramp';
+   // Тёмные облицованные боковины пандуса закрывают промежуток над мощением.
+   const skirt=(zz,reverse)=>{const a0=[x0,gy(x0,zz)-.04,zz],a1=[x0,a-.13,zz],b0=[x1,gy(x1,zz)-.04,zz],b1=[x1,b-.13,zz];
+    const p=[a0,a1,b1,a0,b1,b0],q=reverse?[p[0],p[2],p[1],p[3],p[5],p[4]]:p;
+    const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(q.flat(),3));ge.setAttribute('uv',new THREE.Float32BufferAttribute(q.flatMap(([x,y])=>[x/2.4,y/2.4]),2));ge.computeVertexNormals();add(ge,plazaGraphite,0,0,0).name='plaza-ramp-skirt'};
+   skirt(z-.45,dx<0);skirt(z+.45,dx>0);
+   for(const zz of[z-.43,z+.43]){const t0=zz>z?.16:0;for(const h of[.47,.93])bar([x0+dx*t0,a+dy*t0+h,zz],[x1,b+h,zz],.048,steel);
+    for(let i=t0?1:0;i<=5;i++){const t=i/5,x=x0+dx*t,y=a+dy*t;bar([x,y,zz],[x,y+.93,zz],.05,steel)}}};
+ ramp(13.4,EW);ramp(4.2,.25);
+ // Остеклённый вход: четыре створки дверей, боковые стёкла и фрамуги.
+ {const door=c=>{const w=768,h=512;c.fillStyle='#a59565';c.fillRect(0,0,w,h);
+   c.save();c.beginPath();c.rect(10,10,w-20,h-20);c.clip();reflection(c,w,h,1203,'door');c.restore();
+   c.fillStyle='#a59565';for(const x of[0,127,254,381,508,635,762])c.fillRect(x,0,7,h);
+   for(const y of[0,76,147,504])c.fillRect(0,y,w,8);
+   c.fillStyle='#c7bb99';for(let i=1;i<=4;i++){const x=i*127+(i%2?105:18);c.fillRect(x,336,6,46);c.fillRect(x-3,336,12,4);c.fillRect(x-3,378,12,4)}
+   c.fillStyle='rgba(214,231,218,.13)';c.fillRect(9,10,w-18,52)};
+  const night=c=>{c.fillStyle='#000';c.fillRect(0,0,768,512);c.fillStyle='#b89454';c.fillRect(10,10,748,492)};
+  pl(5.8,3.15,winM(768,512,door,night,.38),8.8,FY+1.575,-.03);bx(6.1,.13,.14,yellow,8.8,FY+3.15,-.05)}
  // козырёк с вывеской
- bx(10.6,.95,2.4,yellow,8.8,4.75,-1.2);bx(10.8,.14,2.55,M('#5f4a1c',{roughness:.6}),8.8,5.29,-1.22);
- for(const x of[4.35,13.25])cy(.19,.21,4.3-gy(x,-2.15),12,yellow,x,(4.3+gy(x,-2.15))/2,-2.15);
+ metricBox(10.6,.95,2.4,plazaGold,8.8,4.75,-1.2);bx(10.8,.14,2.55,M('#5f4a1c',{roughness:.6}),8.8,5.29,-1.22);
+ for(const x of[4.35,13.25]){const b=gy(x,-2.15),h=4.3-b;metricBox(.52,h,.52,plazaGold,x,(4.3+b)/2,-2.15);metricBox(.62,.15,.62,plazaGraphite,x,b+.075,-2.15)}
  for(const x of[6,8.8,11.6])cy(.09,.09,.06,10,lantern,x,4.26,-1.6);
  {const d=c=>{c.clearRect(0,0,1280,256);c.lineJoin='round';c.lineCap='round';
    const wing=(x0,y0,x1,y1,x2,y2,col,w)=>{c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(x1,y1,x2,y2);c.strokeStyle='#f2efe4';c.lineWidth=w+8;c.stroke();c.strokeStyle=col;c.lineWidth=w;c.stroke()};
@@ -103,8 +125,8 @@ import {brick as poolBrick,plinth as poolPlinth} from './pool-materials.js';
   board(3.4,2.3,1.8,2.47,640,384,c=>{c.fillStyle='#a3332f';c.fillRect(0,0,640,384);c.fillStyle='#d2a58a';c.beginPath();c.ellipse(105,262,75,122,-.3,0,7);c.fill();c.fillStyle='#f1ece2';c.beginPath();c.arc(350,66,42,0,7);c.fill();c.fillRect(190,116,400,6);
     txt(c,'НЕ ПРО-БЕ-ГИ',390,160,58,'#fff',420);txt(c,'СВОИ БУРГЕРЫ',390,226,52,'#fff',420);txt(c,'И КАРТОФЕЛЬ ФРИ',390,296,38,'#ffe3a0',400)},.45,-.07);
  }
- bx(3.9,1.3-low,.1,dark,2.05,(1.3+low)/2,-.05);
- for(let x=.25;x<=4.2;x+=.98)bar([x,FY,-1.25],[x,FY+1,-1.25],.05,steel);bar([.25,FY+1,-1.25],[4.17,FY+1,-1.25],.06,steel);bar([.25,FY+.55,-1.25],[4.17,FY+.55,-1.25],.04,steel);
+ metricBox(3.9,1.3-low,.1,plazaGraphite,2.05,(1.3+low)/2,-.05);
+
  bx(3,FY-low,1.3,tile,1.5,(FY+low)/2,-.6);
 
  /* ---- The Burger Gun: остеклённая веранда в проходе x=-3.9…-0.1, крыльцо, навес ---- */
